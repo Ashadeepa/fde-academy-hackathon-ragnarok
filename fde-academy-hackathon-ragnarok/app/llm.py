@@ -23,6 +23,7 @@ class Chain:
     def __init__(self, models: list[tuple[str, str, str]], timeout: float = CALL_TIMEOUT):
         self.models = models  # (base_url, model, name of the key variable)
         self.timeout = timeout  # seconds for one model call
+        self.answered_by: str | None = None  # the model named in the last reply, or the requested id
 
     def __call__(self, prompt: str, *, system: str | None = None, max_tokens: int = 400,
                  deadline: float | None = None, image: tuple[bytes, str] | None = None) -> str | None:
@@ -51,6 +52,7 @@ class Chain:
                 out = client.chat.completions.create(model=model, messages=messages, max_tokens=max_tokens)
                 text = out.choices[0].message.content
                 if text and text.strip():
+                    self.answered_by = getattr(out, "model", None) or f"{model} (requested)"
                     return text
                 errors.append(f"{model}: empty reply")
             except Exception as e:  # rate limit, network error or timeout: try the next model

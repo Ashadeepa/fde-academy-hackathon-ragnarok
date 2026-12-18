@@ -71,3 +71,21 @@ def test_mock_mode_returns_the_context_without_a_call(monkeypatch):
     monkeypatch.setenv("KEY_A", "a")
     assert llm.Chain([("https://up/v1", "m1", "KEY_A")])("QUESTION: q\nCONTEXT:\nthe passages") == "the passages"
     assert FakeOpenAI.made == []
+
+
+def test_chain_records_the_model_that_answered(monkeypatch):
+    _patch(monkeypatch)
+    monkeypatch.setenv("KEY_A", "a")
+    chain = llm.Chain([("https://up/v1", "router/free", "KEY_A")])
+    chain("hello")
+    assert chain.answered_by == "router/free (requested)"  # the fake reply names no model
+
+    class Named(FakeOpenAI):
+        def _create(self, model, messages, max_tokens):
+            out = super()._create(model, messages, max_tokens)
+            out.model = "vendor/real-model"
+            return out
+
+    monkeypatch.setattr(llm, "OpenAI", Named)
+    chain("hello")
+    assert chain.answered_by == "vendor/real-model"

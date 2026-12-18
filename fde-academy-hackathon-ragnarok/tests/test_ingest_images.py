@@ -75,7 +75,8 @@ def test_reading_is_cached_and_the_model_is_not_asked_again(tmp_path):
     again = load_scan(FIELD_NOTE, read=lambda data, mime: pytest.fail("cached file read again"))
     assert again == first
     entry = json.loads((tmp_path / "vision.json").read_text(encoding="utf-8"))[FIELD_NOTE.name]
-    assert entry["pages"] == [{"locator": "image", "status": "read", "text": "Odometer 1,62,400 (corrected)"}]
+    assert entry["pages"] == [{"locator": "image", "status": "read", "text": "Odometer 1,62,400 (corrected)",
+                               "model": f"{config.load().vision_model} (requested)"}]
     assert len(entry["sha256"]) == 64
 
 
@@ -147,7 +148,8 @@ def test_default_reader_sends_the_image_to_the_configured_vision_model(monkeypat
 
         def _create(self, model, messages, max_tokens):
             made[-1].model, made[-1].messages = model, messages
-            return SimpleNamespace(choices=[SimpleNamespace(message=SimpleNamespace(content="Odometer 1,62,400"))])
+            return SimpleNamespace(model="vendor/actual-model:free",
+                                   choices=[SimpleNamespace(message=SimpleNamespace(content="Odometer 1,62,400"))])
 
     monkeypatch.setattr(llm, "OpenAI", FakeOpenAI)
     monkeypatch.setenv("OPENROUTER_API_KEY", "test-key")
@@ -158,6 +160,9 @@ def test_default_reader_sends_the_image_to_the_configured_vision_model(monkeypat
     parts = call.messages[-1]["content"]
     assert parts[0]["type"] == "text" and parts[1]["image_url"]["url"].startswith("data:image/jpeg;base64,")
     assert chunk.text == "Odometer 1,62,400"
+    assert chunk.meta["vision_model"] == "vendor/actual-model:free"  # the model that answered, not the router id
+    assert load_scan(FIELD_NOTE, read=lambda data, mime: pytest.fail("cached"))[0].meta["vision_model"] == \
+        "vendor/actual-model:free"
 
 
 def test_build_replaces_a_hidden_ocr_layer_with_the_vision_reading():

@@ -33,8 +33,8 @@ OPENROUTER_URL = "https://openrouter.ai/api/v1"
 KEY_ENV = "OPENROUTER_API_KEY"
 HASH_KEY_ENV = "LETTER_HASH_KEY"
 LETTER_MARK = "Authorisation"  # in the file name of a customer's authorisation letter
-VISION_TIMEOUT = 90  # seconds; a free model can take long over a full page
-VISION_MAX_TOKENS = 2000
+VISION_TIMEOUT = 180  # seconds; a free reasoning model can take long over a full page
+VISION_MAX_TOKENS = 8000  # room for a reasoning model to think and still transcribe a full page
 IMAGE_TYPES = {".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".png": "image/png"}
 UNREADABLE = "UNREADABLE"
 UNREADABLE_TEXT = "This page could not be read. Its content is not known; ask the sender for a fresh copy."
@@ -49,6 +49,7 @@ VISION_PROMPT = (
 )
 
 Reader = Callable[[bytes, str], str | None]  # (image bytes, MIME type) -> the reading, or None on failure
+# A reader may name the model that answered in an answered_by attribute (a router picks one per call).
 
 
 def load_scan(path: Path, read: Reader | None = None) -> list[Chunk]:
@@ -81,15 +82,20 @@ def load_scan(path: Path, read: Reader | None = None) -> list[Chunk]:
             return []
         readings = []
         for locator, page_images in pages:
-            replies = [read(data, mime) for data, mime in page_images]
+            replies, models = [], []
+            for data, mime in page_images:
+                replies.append(read(data, mime))
+                models.append(getattr(read, "answered_by", None) or f"{settings.vision_model} (requested)")
             if any(r is None or not r.strip() for r in replies):
                 _report(path, "vision failed")
                 return []  # nothing cached, so the next build asks again
+            model = ", ".join(dict.fromkeys(models))
             if all(_is_unreadable(r) for r in replies):
-                readings.append({"locator": locator, "status": "unreadable", "text": UNREADABLE_TEXT})
+                readings.append({"locator": locator, "status": "unreadable", "text": UNREADABLE_TEXT, "model": model})
             else:
                 text = "\n\n".join(r.strip() for r in replies if not _is_unreadable(r))
-                reading = {"locator": locator, "status": "read", "text": access.mask_all(withhold_password(text))}
+                reading = {"locator": locator, "status": "read", "text": access.mask_all(withhold_password(text)),
+                           "model": model}
                 if LETTER_MARK in path.name:
                     reading["mobile_hmac"] = [access.phone_hmac(p, hash_key) for p in access.phone_numbers(text)]
                 readings.append(reading)
@@ -111,6 +117,7 @@ def _chunks(path: Path, readings: list[dict]) -> list[Chunk]:
         page_meta = dict(meta)
         if r["status"] == "unreadable":
             page_meta["status"] = "unreadable"
+        page_meta["vision_model"] = r.get("model")
         if "mobile_hmac" in r:
             page_meta["mobile_hmac"] = r["mobile_hmac"]
         chunks.append(Chunk(path.name, r["locator"], r["text"], page_meta))
@@ -125,8 +132,18 @@ def _vision_reader(model: str) -> Reader | None:
     """The OpenRouter vision model as a reader, or None when OPENROUTER_API_KEY is not set."""
     if not os.environ.get(KEY_ENV):
         return None
-    chain = Chain([(OPENROUTER_URL, model, KEY_ENV)], timeout=VISION_TIMEOUT)
-    return lambda data, mime: chain(VISION_PROMPT, max_tokens=VISION_MAX_TOKENS, image=(data, mime))
+    return _VisionReader(Chain([(OPENROUTER_URL, model, KEY_ENV)], timeout=VISION_TIMEOUT))
+
+
+class _VisionReader:
+    def __init__(self, chain: Chain):
+        self.chain = chain
+        self.answered_by: str | None = None
+
+    def __call__(self, data: bytes, mime: str) -> str | None:
+        reply = self.chain(VISION_PROMPT, max_tokens=VISION_MAX_TOKENS, image=(data, mime))
+        self.answered_by = self.chain.answered_by
+        return reply
 
 
 def _images(path: Path) -> list[tuple[str, list[tuple[bytes, str]]]]:
