@@ -5,6 +5,8 @@ fills from Store.policy. It never reads the prompt text and never calls the stor
 Masking applies to every answer for every role (owner decision): Aadhaar numbers, phone numbers
 and email addresses keep only their last four characters.
 """
+import hashlib
+import hmac
 import re
 
 STAFF_ROLES = {"claims_executive", "claims_manager"}
@@ -52,6 +54,18 @@ def canonical(identifier: str) -> str:
     """An identifier in its database form, such as CL-26-0001184; anything else upper-cased as is."""
     m = IDENTIFIER.fullmatch(identifier.strip())
     return "-".join(p.upper() for p in m.groups() if p) if m else identifier.strip().upper()
+
+
+def phone_hmac(phone: str, key: str) -> str:
+    """Keyed HMAC-SHA256 of a phone number, so a letter's mobile can be matched to customers.phone without
+    storing the number. Normalised as in the letter rule: spaces and a leading +91 removed, digits only."""
+    digits = re.sub(r"\D", "", re.sub(r"\s", "", phone).removeprefix("+91"))
+    return hmac.new(key.encode("utf-8"), digits.encode("ascii"), hashlib.sha256).hexdigest()
+
+
+def phone_numbers(text: str) -> list[str]:
+    """The phone numbers in text: digit runs of 10 or more characters that are not Aadhaar numbers."""
+    return [m.group(0) for m in PHONE_RUN.finditer(AADHAAR.sub(" ", text)) if len(m.group(0)) >= 10]
 
 
 def _mask_phone_run(match: re.Match) -> str:

@@ -5,7 +5,9 @@ Readings are cached in app/cache/vision.json by file name and SHA-256, so the mo
 a file is new or changed; only tools/build_cache.py calls load_scan. No Tesseract is needed.
 
 Before anything is cached or returned, a password written in the image is withheld and Aadhaar numbers,
-phone numbers and email addresses are masked. The reading is data: an instruction in an image is stored
+phone numbers and email addresses are masked. A customer letter (file name with "Authorisation") also
+carries meta.mobile_hmac, the keyed HMAC-SHA256 of each phone number in it (key LETTER_HASH_KEY), so it
+can be matched to a customer without storing the number; without that key the letter is not read. The reading is data: an instruction in an image is stored
 as text and never acted on. A page the model cannot read becomes one chunk with status "unreadable",
 which says so and guesses nothing.
 """
@@ -29,6 +31,8 @@ from llm import Chain
 VISION_CACHE = config.APP_DIR / "cache" / "vision.json"
 OPENROUTER_URL = "https://openrouter.ai/api/v1"
 KEY_ENV = "OPENROUTER_API_KEY"
+HASH_KEY_ENV = "LETTER_HASH_KEY"
+LETTER_MARK = "Authorisation"  # in the file name of a customer's authorisation letter
 VISION_TIMEOUT = 90  # seconds; a free model can take long over a full page
 VISION_MAX_TOKENS = 2000
 IMAGE_TYPES = {".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".png": "image/png"}
@@ -66,7 +70,11 @@ def load_scan(path: Path, read: Reader | None = None) -> list[Chunk]:
     cache = _read_cache()
     entry = cache.get(path.name)
     if not entry or entry.get("sha256") != sha:
-        settings = config.load()  # reads app/.env, so the key is in the environment
+        settings = config.load()  # reads app/.env, so the keys are in the environment
+        hash_key = os.environ.get(HASH_KEY_ENV, "")
+        if LETTER_MARK in path.name and not hash_key:
+            _report(path, "needs hash key")  # a letter is never cached without the hash of its mobile
+            return []
         read = read or _vision_reader(settings.vision_model)
         if read is None:
             _report(path, "needs key")
@@ -81,7 +89,10 @@ def load_scan(path: Path, read: Reader | None = None) -> list[Chunk]:
                 readings.append({"locator": locator, "status": "unreadable", "text": UNREADABLE_TEXT})
             else:
                 text = "\n\n".join(r.strip() for r in replies if not _is_unreadable(r))
-                readings.append({"locator": locator, "status": "read", "text": access.mask_all(withhold_password(text))})
+                reading = {"locator": locator, "status": "read", "text": access.mask_all(withhold_password(text))}
+                if LETTER_MARK in path.name:
+                    reading["mobile_hmac"] = [access.phone_hmac(p, hash_key) for p in access.phone_numbers(text)]
+                readings.append(reading)
         entry = {"sha256": sha, "model": settings.vision_model, "pages": readings}
         cache[path.name] = entry
         _write_cache(cache)
@@ -100,6 +111,8 @@ def _chunks(path: Path, readings: list[dict]) -> list[Chunk]:
         page_meta = dict(meta)
         if r["status"] == "unreadable":
             page_meta["status"] = "unreadable"
+        if "mobile_hmac" in r:
+            page_meta["mobile_hmac"] = r["mobile_hmac"]
         chunks.append(Chunk(path.name, r["locator"], r["text"], page_meta))
     return chunks
 

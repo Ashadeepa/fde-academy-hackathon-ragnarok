@@ -70,3 +70,12 @@ def test_per_claim_scans_and_the_siu_file_are_internal_records():
     for source in ("Authorisation_CL-26-0002846_scan.pdf", "chat_screenshot_CL-26-0001886.png",
                    "SV-26-0002811_field_note.jpg", "fax_2026-12-11_0937.pdf", "23_SIU_Case_Summaries_Nov2026.pdf"):
         assert not customer_may_read(source, "no identifiers here", own), source
+
+
+def test_phone_hmac_matches_the_letter_form_and_the_database_form_only_with_the_same_key():
+    from access import phone_hmac
+
+    assert phone_hmac("02406 91381", "k") == phone_hmac("+91 02406 91381", "k") == phone_hmac("+9102406-91381", "k")
+    assert phone_hmac("02406 91381", "k") != phone_hmac("02406 91381", "other")
+    assert phone_hmac("02406 91381", "k") != phone_hmac("02406 91382", "k")
+    assert "0240691381" not in phone_hmac("02406 91381", "k") and len(phone_hmac("02406 91381", "k")) == 64

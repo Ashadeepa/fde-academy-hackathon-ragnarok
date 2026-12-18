@@ -176,3 +176,27 @@ def test_build_keeps_the_text_layer_beside_an_image_table():
 
     load_scan(RATE_CARD, read=Reader("Age of vehicle | Rate"))
     assert [c.locator for c in build_cache.chunks_for(RATE_CARD)] == ["page 1", "page 1 image"]
+
+
+LETTER = DOCS / "18_Customer_Letters" / "Authorisation_CL-26-0002846_scan.pdf"
+LETTER_READING = "I authorise my son Karan Bose, mobile 02406 91381, Aadhaar 5832 9071 4426, for this claim only."
+
+
+def test_letter_carries_a_keyed_hash_of_the_mobile_and_never_the_number(tmp_path, monkeypatch):
+    import access
+
+    monkeypatch.setenv("LETTER_HASH_KEY", "test-hash-key")
+    [chunk] = load_scan(LETTER, read=Reader(LETTER_READING))
+    cached = (tmp_path / "vision.json").read_text(encoding="utf-8")
+    assert chunk.meta["mobile_hmac"] == [access.phone_hmac("+91 02406 91381", "test-hash-key")]
+    for full in ("02406 91381", "0240691381", "5832 9071"):
+        assert full not in chunk.text and full not in cached
+    assert json.loads(cached)[LETTER.name]["pages"][0]["mobile_hmac"] == chunk.meta["mobile_hmac"]
+    assert load_scan(LETTER, read=lambda data, mime: pytest.fail("cached")) == [chunk]
+
+
+def test_letter_is_not_cached_without_the_hash_key(tmp_path, monkeypatch):
+    monkeypatch.delenv("LETTER_HASH_KEY", raising=False)
+    assert load_scan(LETTER, read=Reader(LETTER_READING)) == []
+    assert _report(tmp_path) == [{"file": LETTER.name, "reason": "needs hash key"}]
+    assert not (tmp_path / "vision.json").exists()

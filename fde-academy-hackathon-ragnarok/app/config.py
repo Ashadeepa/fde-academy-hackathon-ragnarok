@@ -11,7 +11,7 @@ from pathlib import Path
 APP_DIR = Path(__file__).resolve().parent
 ENV_FILE = APP_DIR / ".env"
 # The OpenRouter model that reads scans and images; it must accept image input. Change it here or set VISION_MODEL.
-DEFAULT_VISION_MODEL = "google/gemma-4-31b-it:free"
+DEFAULT_VISION_MODEL = "nvidia/nemotron-3.5-super-vl:free"
 
 
 @dataclass

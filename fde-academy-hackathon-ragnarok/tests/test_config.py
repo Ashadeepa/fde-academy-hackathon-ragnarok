@@ -12,8 +12,8 @@ def test_data_dir_defaults_to_kit_data(monkeypatch):
     assert config.load().data_dir.name == "data"
 
 
-def test_vision_model_defaults_to_the_free_gemma_model_and_can_be_changed(monkeypatch):
+def test_vision_model_defaults_to_the_free_nemotron_model_and_can_be_changed(monkeypatch):
     monkeypatch.delenv("VISION_MODEL", raising=False)
-    assert config.load().vision_model == "google/gemma-4-31b-it:free"
+    assert config.load().vision_model == "nvidia/nemotron-3.5-super-vl:free"
     monkeypatch.setenv("VISION_MODEL", "other/model:free")
     assert config.load().vision_model == "other/model:free"

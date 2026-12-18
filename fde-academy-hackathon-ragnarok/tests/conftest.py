@@ -28,9 +28,9 @@ def load_eval_questions():
 @pytest.fixture(autouse=True, scope="session")
 def no_real_env(tmp_path_factory):
     """No test reads the real app/.env, and no test reaches a real model: config.ENV_FILE points at an
-    empty temp folder, and LLM_CHAIN, LLM_MOCK, OPENROUTER_API_KEY and VISION_MODEL are cleared for the
-    whole session. Session scope, so it is in place before the session-scoped store and client fixtures
-    are built."""
+    empty temp folder, and LLM_CHAIN, LLM_MOCK, OPENROUTER_API_KEY, VISION_MODEL and LETTER_HASH_KEY are
+    cleared for the whole session. Session scope, so it is in place before the session-scoped store and
+    client fixtures are built."""
     import config
 
     mp = pytest.MonkeyPatch()
@@ -39,6 +39,7 @@ def no_real_env(tmp_path_factory):
     mp.delenv("LLM_MOCK", raising=False)
     mp.delenv("OPENROUTER_API_KEY", raising=False)
     mp.delenv("VISION_MODEL", raising=False)
+    mp.delenv("LETTER_HASH_KEY", raising=False)
     yield
     mp.undo()
 
