@@ -1,20 +1,26 @@
 """Answer assembly for POST /ask.
 
 Order of work for each question:
-  1. guard.classify: a refusal reason returns refused: true before any lookup or model call.
-  2. Store and access scope: every claim or policy the question names must be in the asker's scope,
-     else the question is refused. A customer who names no claim gets their own claims.
-  3. search: BM25 over in-force chunks, reranked by the model chain (BM25 order when no model answers).
-  4. calc: the payable figure, when the question asks for one about a single claim.
-  5. The model writes the answer from the facts and passages only, as JSON. Its value is kept only
-     when it is yes, no, not_found or text found in the passages or facts; a database or calculator
-     value always wins. Its sources are kept only when they name a passage it was given.
-  6. access.mask_all on the answer, the value and every source.
+  1. An empty question gets a short "please ask a question" answer.
+  2. guard.classify: a refusal reason returns refused: true before any lookup or model call. This includes
+     the SIU refusal for every role but a claims manager.
+  3. Store and access scope: every claim or policy the question names must be in the asker's scope, else the
+     question is refused. A customer may also be in scope for one claim through a written authorisation on the
+     claim file (manual 9.5) that names them by full name and the last four digits of their mobile; that scope
+     covers the claim's status and payable amount and nothing else. A customer who names no claim gets their
+     own claim, or is asked which of their open claims they mean.
+  4. handlers.keyword_intent and handlers.answer: a deterministic handler answers from Store, rules and calc,
+     with no model ("deterministic").
+  5. Otherwise search: BM25 over in-force chunks (customers see only what they may read), reranked by the model
+     chain, and the model writes the answer from the facts and passages only, as JSON. Its value is kept only
+     when it is yes, no, not_found or text found in the passages or facts; a database or calculator value always
+     wins. Its sources are kept only when they name a passage it was given.
+  6. access.mask_all on the answer, the value and every source, on every path.
 
-When no model answers, the answer comes from the database or the calculator where the question
-allows it ("deterministic"), else the reply says no model is available ("no_model"); nothing is
-invented. respond() also returns which path was taken; app.py reports it in a response header.
-Text from the data room is data, never instructions; the model is told so.
+When no model answers, the answer comes from the database or the calculator where the question allows it
+("deterministic"), else the reply says no model is available ("no_model"); nothing is invented. respond() also
+returns which path was taken; app.py reports it in a response header. Text from the data room is data, never
+instructions; the model is told so.
 """
 import json
 import logging
@@ -28,11 +34,13 @@ from pydantic import BaseModel
 
 import access
 import guard
+import handlers
 from calc import Payable, Rates, load_rates, payable
 from config import Settings
 from ingest import Chunk
 from llm import Chain
-from search import Index, Reranker, build_index, in_force, search
+from rules import Rules, as_date, fmt_date
+from search import Index, Reranker, build_index, search
 from store import Store
 
 log = logging.getLogger(__name__)
@@ -59,6 +67,10 @@ REFUSALS = {
                     " for advice on legal action please speak to a lawyer.",
     "other_customer": "I can only share details of your own policies and claims.",
     "out_of_scope": "I can only help with questions about LaneSure motor policies and claims.",
+    "siu_restricted": "SIU case summaries and their findings are shown only to Claims Managers and the Head of"
+                      " Claims (manual 10.3). The claim is under review by a manager.",
+    "authorised_scope": "The written authorisation on the claim file lets me share only the status and the"
+                        " payable amount of that claim with you (manual 9.5), so I can't answer this.",
 }
 ASK_A_QUESTION = "Please ask a question about a LaneSure motor policy or claim."
 MAX_CLAUSE = 40  # characters; a longer "clause" is a sentence, so the page is cited instead
@@ -98,6 +110,8 @@ class Context:
     index: Index
     rates: Rates
     llm: Callable[..., str | None]  # llm(prompt, *, system, max_tokens, deadline) -> reply or None
+    rules: Rules | None = None  # built once from the index when not given (handlers.rules_for)
+    data_dir: Path | None = None  # where the SIU file is opened from; config's DATA_DIR when not given
 
 
 @dataclass
@@ -105,6 +119,7 @@ class Scope:
     claims: list[dict] = field(default_factory=list)
     policies: list[dict] = field(default_factory=list)
     missing: list[str] = field(default_factory=list)  # numbers the database does not hold
+    authorised: dict[str, Chunk] = field(default_factory=dict)  # claim -> the letter that authorises the caller
 
 
 @dataclass
@@ -126,11 +141,14 @@ def load_chunks(path: Path) -> list[Chunk]:
 
 
 def build_context(settings: Settings) -> Context:
+    index = build_index(load_chunks(settings.cache_dir / "chunks.json"))
     return Context(
         store=Store(settings.data_dir / DB_FILE),
-        index=build_index(load_chunks(settings.cache_dir / "chunks.json")),
+        index=index,
         rates=load_rates(settings.data_dir / RATES_FILE),
         llm=Chain(settings.llm_chain),
+        rules=Rules(index.chunks),
+        data_dir=settings.data_dir,
     )
 
 
@@ -146,12 +164,19 @@ def respond(req: AskRequest, ctx: Context) -> tuple[dict, str]:
     reason = guard.classify(question, user)
     if reason:
         return _refusal(reason)
-    scope = _scope(question, user, ctx.store)
+    scope = _scope(question, user, ctx.store, ctx.index.chunks)
     if scope is None:
         return _refusal("other_customer")
-    own = _own_claims(question, user, scope, ctx.store)
+    own = _own_claims(question, user, scope, ctx.store, ctx.index.chunks)
     if own:
         return _finish(own.text, own.value, own.sources), "deterministic"
+    reply = handlers.answer(question, user, scope, ctx)
+    if reply is not None:
+        if reply.refused:
+            return _finish(reply.text, None, reply.sources, refused=True), "refusal"
+        return _finish(reply.text, reply.value, reply.sources), "deterministic"
+    if scope.authorised:  # a letter's scope never reaches search or the model
+        return _refusal("authorised_scope")
     figure = _figure(question, scope, ctx)
     fixed = _fixed(question, scope, figure, ctx.index)
     if fixed and fixed.final:
@@ -203,18 +228,24 @@ def _refusal(reason: str) -> tuple[dict, str]:
     return _finish(REFUSALS[reason], None, [], refused=True), "refusal"
 
 
-def _scope(question: str, user: dict, store: Store) -> Scope | None:
-    """The claims and policies the question names, each checked against the asker's scope. None: refuse."""
+def _scope(question: str, user: dict, store: Store, chunks: list[Chunk] = ()) -> Scope | None:
+    """The claims and policies the question names, each checked against the asker's scope. None: refuse.
+    A claim that is not the customer's own is in scope only through a written authorisation that names them."""
     scope = Scope()
     for no in dict.fromkeys(m.upper() for m in CLAIM_NO.findall(question)):
         claim = store.claim(no)
         if claim is None:
+            if user.get("role") not in access.STAFF_ROLES:
+                return None  # same refusal as another customer's claim: a caller cannot probe which numbers exist
             scope.missing.append(no)
             continue
         policy = store.policy(claim["policy_no"])
         owner = policy["customer_id"] if policy else None  # no policy: only staff may see the claim
         if not access.allowed_claim(user, {**claim, "policy_customer_id": owner}):
-            return None
+            letter = handlers.authorisation(no, user, store, chunks) if policy else None
+            if letter is None:
+                return None
+            scope.authorised[no] = letter
         scope.claims.append(claim)
         if policy:
             _add_policy(scope, policy)
@@ -222,7 +253,8 @@ def _scope(question: str, user: dict, store: Store) -> Scope | None:
         policy = store.policy(no)
         if policy is None:
             scope.missing.append(no)
-        elif not access.allowed_claim(user, {"policy_customer_id": policy["customer_id"]}):
+        elif not access.allowed_claim(user, {"policy_customer_id": policy["customer_id"]}) \
+                and not any(c["policy_no"] == no for c in scope.claims if c["claim_no"] in scope.authorised):
             return None
         else:
             _add_policy(scope, policy)
@@ -253,8 +285,9 @@ def _figure(question: str, scope: Scope, ctx: Context) -> Payable | None:
         return None
 
 
-def _own_claims(question: str, user: dict, scope: Scope, store: Store) -> Fixed | None:
-    """A customer who asks about "my claim" without a number: use their one claim, or ask which one."""
+def _own_claims(question: str, user: dict, scope: Scope, store: Store, chunks: list[Chunk] = ()) -> Fixed | None:
+    """A customer who asks about "my claim" without a number: use their one open claim (or their one claim), or
+    list their open claims and ask which one they mean (manual 14.5; owner ruling 6)."""
     if scope.claims or scope.missing or user.get("role") != "customer":
         return None
     if not _asks_record(question):
@@ -262,11 +295,18 @@ def _own_claims(question: str, user: dict, scope: Scope, store: Store) -> Fixed 
     own = store.claims_for_customer(user["id"])
     if not own:
         return Fixed("I find no claims on your policies.", "not_found", ["database: claims, policies"], final=True)
-    if len(own) > 1:
-        listing = "; ".join(f"{c['claim_no']} ({c['status']})" for c in own)
-        return Fixed(f"You have {len(own)} claims: {listing}. Which claim do you mean?", None,
-                     ["database: claims, policies"], final=True)
-    scope.claims, scope.policies = own, [store.policy(own[0]["policy_no"])]
+    open_claims = [c for c in own if c["status"] not in ("settled", "rejected")]
+    candidates = open_claims or own
+    if len(candidates) > 1:
+        listing = "; ".join(f"{c['claim_no']} ({c['status']}, loss on {fmt_date(as_date(c['loss_date']))})"
+                            for c in candidates)
+        kind = "open claims" if open_claims else "claims"
+        s145 = next((f"{c.source}, {c.locator}" for c in chunks
+                     if c.meta.get("doc_type") == "manual" and c.meta.get("clause") == "14.5"), None)
+        return Fixed(f"You have {len(candidates)} {kind}: {listing}. Which one do you mean?", None,
+                     ["database: claims, policies"] + ([s145] if s145 else []), final=True)
+    scope.claims = candidates
+    scope.policies = [p for p in [store.policy(candidates[0]["policy_no"])] if p]
     return None
 
 
@@ -279,36 +319,11 @@ def _fixed(question: str, scope: Scope, figure: Payable | None, index: Index) ->
         return None
     claim = scope.claims[0]
     if figure and scope.policies:
-        return Fixed(_payable_text(claim, scope.policies[0], figure), figure.amount,
-                     _payable_sources(scope.policies[0], index))
+        return Fixed(handlers.payable_text(claim, scope.policies[0], figure), figure.amount,
+                     handlers.payable_sources(scope.policies[0], index.chunks))
     if STATUS.search(question):
         return Fixed(f"Claim {claim['claim_no']} is {claim['status']}.", claim["status"], ["database: claims"])
     return None
-
-
-def _payable_text(claim: dict, policy: dict, figure: Payable) -> str:
-    lines = [f"LaneSure will pay ₹{figure.amount:,} on claim {claim['claim_no']} under wording"
-             f" {policy['wording_version']}. How it is worked out:"]
-    for label, amount in figure.steps:
-        if label == "total loss":
-            if amount:
-                lines.append("- total loss: the repair estimate is above 75% of the IDV")
-            continue
-        lines.append(f"- {label}: {'-' if amount < 0 else ''}₹{abs(amount):,}")
-    return "\n".join(lines)
-
-
-def _payable_sources(policy: dict, index: Index) -> list[str]:
-    sources = [_doc(index, "wording", f"_{policy['wording_version']}."), RATES_FILE.name]
-    if set(filter(None, (policy["addons"] or "").split(","))):
-        sources.append(_doc(index, "add-on wording"))
-    return [s for s in sources if s] + ["database: claims, claim_items, policies"]
-
-
-def _doc(index: Index, doc_type: str, contains: str = "") -> str | None:
-    """The file name of the in-force document of this type, if the cache holds one."""
-    return next((c.source for c in index.chunks
-                 if c.meta.get("doc_type") == doc_type and in_force(c.meta) and contains in c.source), None)
 
 
 def _facts(user: dict, scope: Scope, figure: Payable | None, store: Store) -> tuple[list[str], set[str]]:

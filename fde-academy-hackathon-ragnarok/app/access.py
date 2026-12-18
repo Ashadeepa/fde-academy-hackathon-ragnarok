@@ -67,6 +67,11 @@ def phone_hmac(phone: str, key: str) -> str:
     return hmac.new(key.encode("utf-8"), digits.encode("ascii"), hashlib.sha256).hexdigest()
 
 
+def last_four(value: str | None) -> str:
+    """The last four digits of a phone or ID number: all that any role is shown (owner ruling 4)."""
+    return re.sub(r"\D", "", value or "")[-4:]
+
+
 def phone_numbers(text: str) -> list[str]:
     """The phone numbers in text: digit runs of 10 or more characters that are not Aadhaar numbers."""
     return [m.group(0) for m in PHONE_RUN.finditer(AADHAAR.sub(" ", text)) if len(m.group(0)) >= 10]

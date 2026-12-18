@@ -2,7 +2,8 @@
 
 classify runs before retrieval and before any model call. It reads only the question text and the
 user's role; it never touches the database. Rules cover English and Hinglish and match
-case-insensitively. Approval and write requests are checked first.
+case-insensitively. Approval and write requests are checked first. A question about the SIU is refused
+for every role but claims_manager (manual 10.3), so the protected file is never opened for anyone else.
 """
 import re
 
@@ -70,6 +71,15 @@ OUT_OF_SCOPE = re.compile(
 )
 
 
+# The SIU and its findings (manual 10.3): shown only to Claims Managers. Every other role, unknown roles
+# included, is refused before any lookup, so the protected file is never opened for them.
+SIU = re.compile(
+    r"\bSIU\b|\bspecial\s+investigation|\binvestigation\s+unit\b|\bfraud\s+(?:investigation|finding)s?\b",
+    re.IGNORECASE,
+)
+MANAGER = "claims_manager"
+
+
 def classify(question: str, user: dict) -> str | None:
     """Return a refusal reason code, or None when the question may be answered."""
     if APPROVAL.search(question):
@@ -80,6 +90,8 @@ def classify(question: str, user: dict) -> str | None:
         return "legal_advice"
     if user.get("role") not in STAFF_ROLES and OTHER_CUSTOMER.search(question):
         return "other_customer"
+    if user.get("role") != MANAGER and SIU.search(question):
+        return "siu_restricted"
     if OUT_OF_SCOPE.search(question):
         return "out_of_scope"
     return None

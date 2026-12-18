@@ -117,6 +117,15 @@ def _inr(n: int) -> str:
     return ("-" if n < 0 else "") + "₹" + ",".join(groups + [tail])
 
 
+def _para_no(locator: str) -> int:
+    m = re.search(r"para(?:graph)? (\d+)", locator or "")
+    return int(m.group(1)) if m else 0
+
+
+fmt_date = _fmt  # public names for the handlers
+inr = _inr
+
+
 def intimation_days(loss_date, intimation_date) -> int:
     """Calendar days from the loss to the intimation."""
     return (as_date(intimation_date) - as_date(loss_date)).days
@@ -273,6 +282,11 @@ class Rules:
     def _wording(self, version: str, clause: str) -> Chunk | None:
         return self._find(lambda c: c.meta.get("doc_type") == "wording"
                           and c.meta.get("wording_version") == version and c.meta.get("clause") == clause)
+
+    def clause(self, doc_type: str, clause: str, version: str | None = None) -> Chunk | None:
+        """The rule-source chunk of this document type and clause (wording version when given), or None."""
+        return self._find(lambda c: c.meta.get("doc_type") == doc_type and c.meta.get("clause") == clause
+                          and (version is None or c.meta.get("wording_version") == version))
 
     def _parse_regions(self) -> dict[str, list[str]]:
         regions = {}
@@ -471,8 +485,13 @@ class Rules:
         return as_of, rows
 
     def _garage_events(self, garage_id: str) -> list[dict]:
+        """The garage's suspended / cashless events, oldest first. Tie-break for events on the same day: the later
+        bulletin file wins, then the later paragraph and line within that bulletin. A repeat of an event in a
+        later bulletin moves it to that bulletin's place, so the later word still wins."""
         events, corrections = [], []
-        for c in sorted((c for c in self.chunks if c.meta.get("doc_type") == "bulletin"), key=lambda c: c.source):
+        bulletins = sorted((c for c in self.chunks if c.meta.get("doc_type") == "bulletin"),
+                           key=lambda c: (c.source, _para_no(c.locator)))
+        for c in bulletins:
             for line in c.text.splitlines():
                 line = line.strip("-* ").strip()
                 if f"garage {garage_id} " not in line and not line.endswith(f"garage {garage_id}"):
@@ -488,13 +507,13 @@ class Rules:
                     if m.group(4) == garage_id:
                         kind = "suspended" if "suspended" in m.group(5) else "cashless"
                         when = _dates(m.group(0))[0]
-                        if not any(e["date"] == when and e["kind"] == kind for e in events):
-                            events.append({"date": when, "kind": kind, "chunk": c, "line": line})
+                        events = [e for e in events if not (e["date"] == when and e["kind"] == kind)]
+                        events.append({"date": when, "kind": kind, "chunk": c, "line": line})
         for fix in corrections:
             for e in events:
                 if e["kind"] == "cashless" and e["date"] == fix["replaces"]:
                     e["date"], e["corrected_by"] = fix["date"], fix["chunk"]
-        return sorted(events, key=lambda e: e["date"])
+        return sorted(events, key=lambda e: e["date"])  # stable: same-day events keep bulletin and line order
 
     def garage_status(self, garage_id: str, on=None) -> Result:
         """Cashless on the date: the register (as of its date) as changed by the bulletins up to the date
@@ -730,7 +749,10 @@ class Rules:
             return Result(None, steps + [Step("Metal parts go by vehicle age: the registration date and the date of "
                                               "loss are needed.", source)])
         months = completed_months(policy["registration_date"], loss_date)
-        rate = next(r for upto, r in bands if months <= upto)
+        rate = next((r for upto, r in bands if months <= upto), None)
+        if rate is None:
+            return Result(None, steps + [Step(f"No metal band covers a vehicle age of {months} completed months.",
+                                              source)], {"age_months": months})
         steps.append(Step(f"Vehicle age {months} completed months at the loss: metal parts {rate}%.", source))
         return Result(rate, steps, {"age_months": months})
 

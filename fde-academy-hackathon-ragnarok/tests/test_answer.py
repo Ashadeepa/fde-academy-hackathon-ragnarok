@@ -4,11 +4,14 @@ import re
 import pytest
 
 import answer
+import handlers
 from answer import AskRequest, Context
 from conftest import load_all_text_chunks
 from search import build_index
 
-A1 = "how soon after a loss must an own-damage claim be intimated"
+# M5: the A1 wording ("how soon after a loss must ... be intimated") is now answered by the intimation handler with
+# no model, so the model-path tests use a document question that no handler takes and that still finds clause F1.
+A1 = "What does the wording require the insured to do to intimate an own-damage claim after a loss?"
 F1_TEXT = "F1 The insured must intimate an own-damage claim to LaneSure within 48 hours"
 
 
@@ -105,20 +108,20 @@ def test_payable_value_comes_from_the_calculator_not_the_model(store, index, rat
     assert "99,999" not in body["answer"] and "35,970" in body["answer"]
 
 
-def test_model_prose_is_kept_when_it_quotes_the_calculator_figure(store, index, rates):
+def test_payable_is_answered_by_the_calculator_without_asking_the_model(store, index, rates):
+    # M5: the payable handler answers from calc.payable alone (no model prose), so the model is never asked
     llm = FakeLLM(reply=json.dumps({"answer": "LaneSure will pay ₹35,970 after depreciation.", "value": 1, "sources": []}))
     body, path = ask(store, index, rates, llm, "Work out the payable amount on claim CL-26-0004802 under the policy terms.")
-    assert body["answer"] == "LaneSure will pay ₹35,970 after depreciation."
-    assert body["value"] == 35970 and path == "model"
+    assert body["value"] == 35970 and "35,970" in body["answer"] and path == "deterministic"
+    assert llm.calls == []
 
 
 def test_model_rerank_order_reaches_the_answer_prompt(store, index, rates):
-    # BM25 ranks manual section 3.5 sixth for this question (inside the rerank pool, not first), so only the
-    # reranker can make it passage 1. M2: chunks are clause-level now, so the v4 page 1 chunk this test used
-    # no longer exists (v4 clause F1 is first, and v4 clause B2 is at the edge of the pool).
-    llm = FakeLLM(reply="ok", rerank=put_first("16_Motor_Claims_Manual_2026.pdf, page 4, section 3.5"))
+    # BM25 ranks manual section 1.1 ninth for this question (inside the rerank pool, not first), so only the
+    # reranker can make it passage 1. M5: retargeted with the new A1 question (v4 clause F1 is first).
+    llm = FakeLLM(reply="ok", rerank=put_first("16_Motor_Claims_Manual_2026.pdf, page 1, section 1.1"))
     ask(store, index, rates, llm, A1)
-    assert "[P1] 16_Motor_Claims_Manual_2026.pdf, page 4, section 3.5\n" in llm.answer_prompts()[0]
+    assert "[P1] 16_Motor_Claims_Manual_2026.pdf, page 1, section 1.1\n" in llm.answer_prompts()[0]
 
 
 def test_cited_passage_and_its_clause_become_a_source(store, index, rates):
@@ -172,7 +175,7 @@ def test_archive_and_draft_text_never_reach_the_model(store, index, rates):
 
 
 def test_fraud_flag_reaches_the_model_for_managers_only(store, index, rates):
-    question = "What is the status of claim CL-26-0004802?"
+    question = "Tell me about claim CL-26-0004802."  # M5: a status question is now answered with no model
     executive, manager = FakeLLM(reply="ok"), FakeLLM(reply="ok")
     ask(store, index, rates, executive, question)
     ask(store, index, rates, manager, question, "ST-031", "claims_manager")
@@ -266,6 +269,7 @@ def test_calculator_failure_does_not_break_the_answer(store, index, rates, monke
     def broken(*args):
         raise RuntimeError("bad rate table")
     monkeypatch.setattr(answer, "payable", broken)
+    monkeypatch.setattr(handlers, "payable", broken)  # M5: the payable handler calls the calculator too
     body, _ = ask(store, index, rates, FakeLLM(), "What is the status and payable amount of claim CL-26-0004802?")
     assert body["value"] == "surveyed"
 

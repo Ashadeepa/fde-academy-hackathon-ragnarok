@@ -424,3 +424,51 @@ def test_every_step_names_its_source_file_and_locator(rules):
     r = rules.towing_limit("Pune", TODAY)
     assert r.steps and all(s.source is None or (s.source.file and s.source.locator) for s in r.steps)
     assert replace(r.sources[0]) == r.sources[0]  # sources are frozen values
+
+
+# ---------------------------------------------------------------- M5: review rulings on M4
+
+def _bulletin(name, para, *lines):
+    from ingest import Chunk
+
+    return Chunk(name, f"para {para}", "\n".join(f"- {line}" for line in lines),
+                 {"doc_type": "bulletin", "status": "in_force", "doc_date": name[9:19]})
+
+
+def test_same_day_suspension_and_reinstatement_the_later_bulletin_file_wins(chunks):
+    """Tie-break (M4 review): two events for one garage on the same day. The later bulletin file wins; within one
+    bulletin, the later line wins. A repeat in a later bulletin counts as that bulletin's word."""
+    from rules import Rules
+
+    sus = "From 15 December 2026, garage G-777 Test Motors Pune is suspended from the cashless network."
+    back = "From 15 December 2026, garage G-777 Test Motors Pune is back in the cashless network."
+    first, second, third = "bulletin_2026-12-14.md", "bulletin_2026-12-16.md", "bulletin_2026-12-18.md"
+    assert Rules(chunks + [_bulletin(first, 3, sus), _bulletin(second, 3, back)], today=TODAY) \
+        .garage_status("G-777", TODAY).value is True
+    assert Rules(chunks + [_bulletin(first, 3, back), _bulletin(second, 3, sus)], today=TODAY) \
+        .garage_status("G-777", TODAY).value is False
+    # the input order of the chunks does not matter: the file name decides
+    assert Rules(chunks + [_bulletin(second, 3, sus), _bulletin(first, 3, back)], today=TODAY) \
+        .garage_status("G-777", TODAY).value is False
+    # within one bulletin, the later line wins, and so does a later paragraph
+    assert Rules(chunks + [_bulletin(first, 3, sus, back)], today=TODAY).garage_status("G-777", TODAY).value is True
+    assert Rules(chunks + [_bulletin(first, 4, sus), _bulletin(first, 3, back)], today=TODAY) \
+        .garage_status("G-777", TODAY).value is False
+    # a later bulletin that repeats the suspension overrides the reinstatement between them
+    assert Rules(chunks + [_bulletin(first, 3, sus), _bulletin(second, 3, back), _bulletin(third, 3, sus)],
+                 today=TODAY).garage_status("G-777", TODAY).value is False
+
+
+def test_metal_rate_with_no_band_for_the_age_is_none_with_a_step(rules):
+    """M4 review: a metal band table with no open-ended band gives None and a step, never StopIteration."""
+    from rules import Step
+
+    r = rules._metal({"registration_date": "2000-01-01"}, "2026-12-10", [(6, 0), (12, 5)], [], None)
+    assert r.value is None
+    assert r.steps and "no metal band" in r.steps[-1].text.lower()
+
+
+def test_labour_rate_for_an_unknown_operation_or_tier_is_none_with_a_step(rules):
+    assert rules.labour_rate("Polishing", tier=1).value is None
+    r = rules.labour_rate("Painting", tier=7)
+    assert r.value is None and r.steps

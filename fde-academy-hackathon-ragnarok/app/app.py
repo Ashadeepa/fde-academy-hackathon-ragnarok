@@ -3,8 +3,8 @@
 The work for each question is in answer.py. At startup the service loads the committed chunk cache
 (app/cache/chunks.json), builds the search index once, opens the claims database read-only and loads
 the rate tables. The X-Answer-Path response header says how each answer was made: refusal,
-deterministic (database or calculator), model, no_model, or error (an unexpected failure, answered
-with a fixed safe text instead of a 500).
+deterministic (a handler in handlers.py, from the database, the rules and the calculator, with no model),
+model, no_model, or error (an unexpected failure, answered with a fixed safe text instead of a 500).
 
 Run (from the repository folder):
        pip install -r app/requirements.txt

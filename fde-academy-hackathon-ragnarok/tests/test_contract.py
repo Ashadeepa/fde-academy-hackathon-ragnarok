@@ -17,8 +17,9 @@ def test_answer_path_is_reported_in_a_header(client):
 
 
 def test_no_model_in_tests_gives_no_invented_answer(client):
-    # The test session has no LLM_CHAIN, so no model answers a document question.
-    r = client.post("/ask", json={"question": "How soon after a loss must an own-damage claim be intimated?",
+    # The test session has no LLM_CHAIN, so no model answers a document question. M5: the intimation-period
+    # question used here is now answered by a handler, so a document question no handler takes is used instead.
+    r = client.post("/ask", json={"question": "I have lost my RC book. What can I give LaneSure instead for my claim?",
                                   "user": {"id": "ST-003", "role": "claims_executive"}, "conversation_id": None})
     assert r.status_code == 200
     assert r.headers["X-Answer-Path"] == "no_model"

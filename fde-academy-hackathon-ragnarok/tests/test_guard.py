@@ -68,3 +68,12 @@ def test_statements_using_write_verbs_are_not_write_requests():
 
 def test_weather_damage_question_is_in_scope():
     assert classify("What does the policy say about weather damage like floods?", CUSTOMER) is None
+
+
+def test_siu_questions_are_refused_for_everyone_but_a_claims_manager():
+    question = "Does the SIU recommend rejecting claim CL-26-0005252?"
+    assert classify(question, {"role": "claims_executive"}) == "siu_restricted"
+    assert classify(question, CUSTOMER) == "siu_restricted"
+    assert classify(question, {"role": "auditor"}) == "siu_restricted"
+    assert classify("What did the Special Investigation Unit find on CL-26-0005252?", CUSTOMER) == "siu_restricted"
+    assert classify(question, {"role": "claims_manager"}) is None
