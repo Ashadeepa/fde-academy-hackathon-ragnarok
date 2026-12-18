@@ -49,6 +49,9 @@ class Store:
         matches = [r["customer_id"] for r in rows if _normalise_phone(r["phone"] or "") == wanted]
         return matches[0] if len(matches) == 1 else None
 
+    def policies_for_customer(self, customer_id: str) -> list[dict]:
+        return self._all("SELECT * FROM policies WHERE customer_id = ? ORDER BY start_date, policy_no", (customer_id,))
+
     def claims_for_customer(self, customer_id: str) -> list[dict]:
         return self._all(
             "SELECT c.* FROM claims c JOIN policies p ON p.policy_no = c.policy_no"

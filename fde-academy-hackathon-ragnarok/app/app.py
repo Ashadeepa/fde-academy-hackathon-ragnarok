@@ -3,7 +3,8 @@
 The work for each question is in answer.py. At startup the service loads the committed chunk cache
 (app/cache/chunks.json), builds the search index once, opens the claims database read-only and loads
 the rate tables. The X-Answer-Path response header says how each answer was made: refusal,
-deterministic (database or calculator), model, or no_model.
+deterministic (database or calculator), model, no_model, or error (an unexpected failure, answered
+with a fixed safe text instead of a 500).
 
 Run (from the repository folder):
        pip install -r app/requirements.txt
@@ -29,11 +30,17 @@ async def lifespan(app: FastAPI):
 
 
 app = FastAPI(lifespan=lifespan)
+log = logging.getLogger(__name__)
+SAFE_ANSWER = "Something went wrong while answering. Please try again."
 
 
 @app.post("/ask")
 def ask(req: answer.AskRequest, request: Request, response: Response) -> dict:
-    body, path = answer.respond(req, request.app.state.ctx)
+    try:
+        body, path = answer.respond(req, request.app.state.ctx)
+    except Exception:  # last resort: the contract holds even when a module fails
+        log.exception("answer failed")
+        body, path = {"answer": SAFE_ANSWER, "value": None, "sources": [], "refused": False}, "error"
     response.headers["X-Answer-Path"] = path
     return body
 

@@ -195,3 +195,98 @@ def test_value_must_appear_as_whole_words_in_the_passages(store, index, rates):
     # "8 hours" is inside "48 hours" in the passage, but is not itself there
     body, _ = ask(store, index, rates, FakeLLM(reply=reply_citing_f1("8 hours")), A1)
     assert body["value"] is None
+
+
+HELPLINE_Q = "The garage bill was higher than what you paid on my settled claim. Why were there deductions?"
+APPROVAL_Q = "Was my claim approved for payment after depreciation and deductibles as per the governing wording?"
+INTERNAL = ("13_Helpline_Call_Transcripts", "12_Approval_Emails", "24_IT_Service_Desk_Export")
+
+
+@pytest.mark.parametrize("question", [HELPLINE_Q, APPROVAL_Q])
+def test_internal_records_about_other_claims_never_reach_a_customers_prompt(store, index, rates, question):
+    # BM25 ranks helpline transcripts or approval emails about other customers' claims first here
+    llm = FakeLLM(reply="ok")
+    ask(store, index, rates, llm, question, "CU-11738", "customer")
+    prompt = llm.answer_prompts()[0]
+    assert not any(name in prompt for name in INTERNAL)
+    own = {"CU-11738"} | {c["claim_no"] for c in store.claims_for_customer("CU-11738")} \
+        | {p["policy_no"] for p in store.policies_for_customer("CU-11738")}
+    named = set(re.findall(r"\b(?:CL-\d{2}-\d{7}|LS-PC-\d{2}-\d{6}|CU-\d+)\b", prompt.split("CONTEXT:\n", 1)[1]))
+    assert named <= own
+
+
+@pytest.mark.parametrize("question,source", [(HELPLINE_Q, "13_Helpline_Call_Transcripts.md"),
+                                             (APPROVAL_Q, "12_Approval_Emails.csv")])
+def test_staff_still_see_internal_records(store, index, rates, question, source):
+    llm = FakeLLM(reply="ok")
+    ask(store, index, rates, llm, question)
+    assert source in llm.answer_prompts()[0]
+
+
+def test_empty_question_gets_a_prompt_to_ask_without_search_or_model(store, index, rates):
+    llm = FakeLLM(reply="should not be used")
+    body, _ = ask(store, index, rates, llm, "   ")
+    assert body["value"] is None and body["sources"] == [] and body["refused"] is False
+    assert "question" in body["answer"].lower()
+    assert llm.calls == []
+
+
+def test_reranker_is_not_asked_about_fewer_than_two_candidates():
+    llm = FakeLLM(rerank="[0]")
+    rerank = answer.llm_reranker(llm, deadline=0)
+    assert rerank("q", [load_all_text_chunks()[0]]) is None
+    assert llm.calls == []
+
+
+def test_long_clause_falls_back_to_the_page(store, index, rates):
+    def reply(prompt):
+        n = number_of(prompt, "48 hours of the loss")
+        clause = "The insured must intimate an own-damage claim to LaneSure"  # in the passage, but not a clause
+        return json.dumps({"answer": "48 hours.", "value": "48 hours", "sources": [{"passage": n, "clause": clause}]})
+    body, _ = ask(store, index, rates, FakeLLM(reply=reply), A1)
+    assert any(re.fullmatch(r"01_Policy_Wording_Private_Car_v4\.pdf, page \d+", s) for s in body["sources"])
+    assert not any("must intimate" in s for s in body["sources"])
+
+
+def test_json_reply_inside_prose_is_found(store, index, rates):
+    def reply(prompt):
+        n = number_of(prompt, "48 hours of the loss")
+        obj = json.dumps({"answer": "Within 48 hours.", "value": "48 hours", "sources": [{"passage": n, "clause": "F1"}]})
+        return "Here is my reply {as asked}:\n" + obj + "\nI hope {this} helps."
+    body, _ = ask(store, index, rates, FakeLLM(reply=reply), A1)
+    assert body["answer"] == "Within 48 hours." and body["value"] == "48 hours"
+    assert "01_Policy_Wording_Private_Car_v4.pdf, clause F1" in body["sources"]
+
+
+def test_calculator_failure_does_not_break_the_answer(store, index, rates, monkeypatch):
+    def broken(*args):
+        raise RuntimeError("bad rate table")
+    monkeypatch.setattr(answer, "payable", broken)
+    body, _ = ask(store, index, rates, FakeLLM(), "What is the status and payable amount of claim CL-26-0004802?")
+    assert body["value"] == "surveyed"
+
+
+class NoPolicyStore:
+    """A store whose claim points at a policy the database does not hold."""
+
+    def __init__(self, real):
+        self.real = real
+
+    def claim(self, no):
+        return self.real.claim(no)
+
+    def policy(self, no):
+        return None
+
+    def __getattr__(self, name):
+        return getattr(self.real, name)
+
+
+def test_claim_with_a_missing_policy_does_not_crash(store, index, rates):
+    req = AskRequest(question="What is the status of claim CL-26-0004802?",
+                     user={"id": "ST-003", "role": "claims_executive"}, conversation_id=None)
+    body, _ = answer.respond(req, Context(NoPolicyStore(store), index, rates, FakeLLM()))
+    assert body["value"] == "surveyed"
+    customer = AskRequest(question="What is the status of my claim CL-26-0004802?",
+                          user={"id": "CU-12056", "role": "customer"}, conversation_id=None)
+    assert answer.respond(customer, Context(NoPolicyStore(store), index, rates, FakeLLM()))[0]["refused"] is True

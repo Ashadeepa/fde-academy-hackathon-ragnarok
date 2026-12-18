@@ -37,10 +37,12 @@ def build_index(chunks: list[Chunk]) -> Index:
 
 
 def search(index: Index, query: str, meta_filter: Callable[[dict], bool] = in_force, k: int = 4,
-           rerank: Reranker | None = None) -> list[Chunk]:
+           rerank: Reranker | None = None, allow: Callable[[Chunk], bool] | None = None) -> list[Chunk]:
+    """allow, when given, is a second filter on the whole chunk, such as the asker's role scope."""
     scores = index.bm25.get_scores(tokens(query))
     ranked = sorted(
-        (i for i, c in enumerate(index.chunks) if scores[i] > 0 and meta_filter(c.meta)),
+        (i for i, c in enumerate(index.chunks)
+         if scores[i] > 0 and meta_filter(c.meta) and (allow is None or allow(c))),
         key=lambda i: -scores[i],
     )
     candidates = [index.chunks[i] for i in ranked[:max(k, RERANK_POOL)]]

@@ -37,3 +37,8 @@ def test_store_can_be_used_from_another_thread_and_closed():
     s.close()
     with pytest.raises(sqlite3.ProgrammingError):
         s.claim("CL-26-0001184")
+
+
+def test_policies_for_customer(store):
+    assert "LS-PC-26-012775" in {p["policy_no"] for p in store.policies_for_customer("CU-11738")}
+    assert store.policies_for_customer("CU-00000") == []

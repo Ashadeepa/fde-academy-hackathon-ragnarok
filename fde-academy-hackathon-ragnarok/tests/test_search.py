@@ -69,3 +69,8 @@ def test_reranker_gets_a_copy_of_the_candidates():
         return None
 
     assert [c.source for c in search(idx, "towing charges", rerank=greedy)] == bm25
+
+
+def test_allow_filter_drops_chunks():
+    hits = search(build_index(TOY), "towing charges", allow=lambda c: c.source != "a.md")
+    assert "a.md" not in {c.source for c in hits} and "b.md" in {c.source for c in hits}

@@ -60,6 +60,8 @@ REFUSALS = {
     "other_customer": "I can only share details of your own policies and claims.",
     "out_of_scope": "I can only help with questions about LaneSure motor policies and claims.",
 }
+ASK_A_QUESTION = "Please ask a question about a LaneSure motor policy or claim."
+MAX_CLAUSE = 40  # characters; a longer "clause" is a sentence, so the page is cited instead
 NO_MODEL = ("No model is available to answer this from LaneSure's documents right now, so I have not"
             " answered it. Please try again shortly.")
 
@@ -139,6 +141,8 @@ def answer(req: AskRequest, ctx: Context) -> dict:
 def respond(req: AskRequest, ctx: Context) -> tuple[dict, str]:
     """The response and the path taken: refusal, deterministic, model or no_model."""
     user, question = req.user.model_dump(), req.question
+    if not question.strip():
+        return _finish(ASK_A_QUESTION, None, []), "deterministic"
     reason = guard.classify(question, user)
     if reason:
         return _refusal(reason)
@@ -154,7 +158,8 @@ def respond(req: AskRequest, ctx: Context) -> tuple[dict, str]:
         return _finish(fixed.text, fixed.value, fixed.sources), "deterministic"
 
     deadline = time.monotonic() + TIME_BUDGET
-    passages = search(ctx.index, question, rerank=llm_reranker(ctx.llm, deadline))
+    passages = search(ctx.index, question, rerank=llm_reranker(ctx.llm, deadline),
+                      allow=_readable_by(user, ctx.store))
     facts, tables = _facts(user, scope, figure, ctx.store)
     reply = ctx.llm(_prompt(question, user, facts, passages), system=ANSWER_SYSTEM, max_tokens=1000, deadline=deadline)
     if reply is None:
@@ -174,12 +179,24 @@ def respond(req: AskRequest, ctx: Context) -> tuple[dict, str]:
 def llm_reranker(llm: Callable[..., str | None], deadline: float) -> Reranker:
     """A search reranker that asks the model chain for an order; None (BM25 order) when no model answers."""
     def rerank(query: str, candidates: list[Chunk]) -> list[int] | None:
+        if len(candidates) < 2:
+            return None
         listing = "\n".join(f"[{i}] {c.source}, {c.locator}: {_flat(access.mask_all(c.text))[:RERANK_CHARS]}"
                             for i, c in enumerate(candidates))
         out = llm(f"QUESTION: {query}\nCONTEXT:\n{listing}", system=RERANK_SYSTEM, max_tokens=300, deadline=deadline)
         m = re.search(r"\[[\d,\s]*\]", out or "")
         return json.loads(m.group(0)) if m else None
     return rerank
+
+
+def _readable_by(user: dict, store: Store) -> Callable[[Chunk], bool] | None:
+    """Staff search every in-force chunk. Anyone else sees no internal record, and no chunk that names
+    a claim, policy or customer other than their own."""
+    if user.get("role") in access.STAFF_ROLES:
+        return None
+    own = {user.get("id")} | {c["claim_no"] for c in store.claims_for_customer(user.get("id"))} \
+        | {p["policy_no"] for p in store.policies_for_customer(user.get("id"))}
+    return lambda chunk: access.customer_may_read(chunk.source, chunk.text, own)
 
 
 def _refusal(reason: str) -> tuple[dict, str]:
@@ -195,10 +212,12 @@ def _scope(question: str, user: dict, store: Store) -> Scope | None:
             scope.missing.append(no)
             continue
         policy = store.policy(claim["policy_no"])
-        if not access.allowed_claim(user, {**claim, "policy_customer_id": policy["customer_id"]}):
+        owner = policy["customer_id"] if policy else None  # no policy: only staff may see the claim
+        if not access.allowed_claim(user, {**claim, "policy_customer_id": owner}):
             return None
         scope.claims.append(claim)
-        _add_policy(scope, policy)
+        if policy:
+            _add_policy(scope, policy)
     for no in dict.fromkeys(m.upper() for m in POLICY_NO.findall(question)):
         policy = store.policy(no)
         if policy is None:
@@ -229,7 +248,7 @@ def _figure(question: str, scope: Scope, ctx: Context) -> Payable | None:
         return None
     try:
         return payable(scope.claims[0]["claim_no"], ctx.store, ctx.rates)
-    except ValueError as e:  # a claim the calculator cannot price is left to the documents
+    except Exception as e:  # a claim the calculator cannot price is left to the documents
         log.warning("no payable figure for %s: %s", scope.claims[0]["claim_no"], e)
         return None
 
@@ -259,7 +278,7 @@ def _fixed(question: str, scope: Scope, figure: Payable | None, index: Index) ->
     if len(scope.claims) != 1:
         return None
     claim = scope.claims[0]
-    if figure:
+    if figure and scope.policies:
         return Fixed(_payable_text(claim, scope.policies[0], figure), figure.amount,
                      _payable_sources(scope.policies[0], index))
     if STATUS.search(question):
@@ -327,17 +346,34 @@ def _prompt(question: str, user: dict, facts: list[str], passages: list[Chunk]) 
 def _parse(reply: str, passages: list[Chunk], facts: list[str]) -> tuple[str, object, list[str]]:
     """The answer text, a value that passed the checks, and the sources the reply validly cites."""
     every = [f"{c.source}, {c.locator}" for c in passages]
-    m = re.search(r"\{.*\}", reply, re.DOTALL)
-    try:
-        data = json.loads(m.group(0)) if m else None
-    except ValueError:
-        data = None
-    if not isinstance(data, dict) or not isinstance(data.get("answer"), str):
+    data = _json_reply(reply)
+    if data is None:
         return reply.strip(), None, every  # free text: shown, but no value is taken from it
     grounding = " ".join([c.text for c in passages] + facts)
     value = _checked_value(data.get("value"), grounding)
     cited = [s for s in (_cited(item, passages) for item in data.get("sources") or []) if s]
     return data["answer"].strip(), value, cited or ([] if value == "not_found" else every)
+
+
+def _json_reply(reply: str) -> dict | None:
+    """The reply as a JSON object with an "answer": the whole reply, else the last such object in it."""
+    def usable(data) -> bool:
+        return isinstance(data, dict) and isinstance(data.get("answer"), str)
+    try:
+        data = json.loads(reply.strip())
+        if usable(data):
+            return data
+    except ValueError:
+        pass
+    found, decoder = None, json.JSONDecoder()
+    for start in (i for i, ch in enumerate(reply) if ch == "{"):
+        try:
+            data, _ = decoder.raw_decode(reply, start)
+        except ValueError:
+            continue
+        if usable(data):
+            found = data
+    return found
 
 
 def _checked_value(value, grounding: str):
@@ -360,7 +396,7 @@ def _cited(item, passages: list[Chunk]) -> str | None:
         return None
     chunk = passages[n - 1]
     clause = re.sub(r"(?i)^(?:clause|section|para(?:graph)?)\s+", "", str(item.get("clause") or "")).strip()
-    if clause and re.search(r"(?<![\w.])" + re.escape(clause) + r"(?!\w)", chunk.text):
+    if clause and len(clause) <= MAX_CLAUSE and re.search(r"(?<![\w.])" + re.escape(clause) + r"(?!\w)", chunk.text):
         if re.fullmatch(r"[A-Z]{1,2}\d+[A-Z]?", clause):
             return f"{chunk.source}, clause {clause}"
         if re.fullmatch(r"\d+(?:\.\d+)+", clause):

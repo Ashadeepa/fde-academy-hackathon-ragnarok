@@ -31,3 +31,17 @@ def test_mask_all_hides_phone_aadhaar_and_email():
     for full in ("+91 08002 44002", "08002", "5832", "9071", "karan.bose5@example.com", "karan"):
         assert full not in out
     assert "X4002" in out and "XXXX XXXX 4426" in out and "X.com" in out
+
+
+def test_customer_may_not_read_internal_records_or_other_customers_identifiers():
+    from access import customer_may_read
+
+    own = {"CU-10006", "CL-26-0001184", "LS-PC-26-012775"}
+    assert customer_may_read("01_Policy_Wording_Private_Car_v4.pdf", "F1 The insured must intimate", own)
+    assert customer_may_read("bulletin.md", "Claim CL-26-0001184 on LS-PC-26-012775 for CU-10006", own)
+    assert not customer_may_read("bulletin.md", "Claim CL-26-0009999 was settled", own)
+    assert not customer_may_read("bulletin.md", "Policy LS-PC-26-000001", own)
+    assert not customer_may_read("bulletin.md", "Customer CU-10004 called", own)
+    for source in ("12_Approval_Emails.csv", "13_Helpline_Call_Transcripts.md",
+                   "24_IT_Service_Desk_Export_Dec2026.csv", "helpline_recording_0412.wav"):
+        assert not customer_may_read(source, "no identifiers here", own)

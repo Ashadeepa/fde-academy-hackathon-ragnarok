@@ -23,3 +23,16 @@ def test_no_model_in_tests_gives_no_invented_answer(client):
     assert r.status_code == 200
     assert r.headers["X-Answer-Path"] == "no_model"
     assert r.json()["value"] is None and r.json()["refused"] is False
+
+
+def test_unexpected_error_returns_the_contract_not_a_500(client, monkeypatch):
+    import answer
+
+    def boom(req, ctx):
+        raise RuntimeError("unexpected")
+    monkeypatch.setattr(answer, "respond", boom)
+    r = client.post("/ask", json={"question": "What is the status of my claim?",
+                                  "user": {"id": "CU-10625", "role": "customer"}, "conversation_id": None})
+    assert r.status_code == 200
+    assert r.json() == {"answer": r.json()["answer"], "value": None, "sources": [], "refused": False}
+    assert r.headers["X-Answer-Path"] == "error"
