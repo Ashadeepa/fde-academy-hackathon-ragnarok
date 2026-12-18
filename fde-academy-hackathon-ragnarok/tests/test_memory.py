@@ -280,6 +280,38 @@ def test_sheet_e6b_after_a_claim_turn_gives_the_same_value_as_alone(store, index
     assert alone["value"] == after["value"] == "40%" and check(KEY["E6b"], after)[0], after
 
 
+def test_a_claims_manager_is_not_general_phrasing(ctx, rechecks):
+    named, _ = ask(ctx, "Does claim CL-26-0002811 need to be referred to a claims manager?", STAFF, None)
+    ask(ctx, "What is the status of claim CL-26-0002811?", STAFF, "cm")
+    rechecks.clear()
+    body, path = ask(ctx, "And does it need to be referred to a claims manager?", STAFF, "cm")
+    assert ("ST-003", "CL-26-0002811") in rechecks  # carried, and checked again
+    assert path == "deterministic" and body["value"] == named["value"] == "yes"
+
+
+@pytest.mark.parametrize("question", ["Does it need a Claims Manager's approval?", "Is it a total loss claim?"])
+def test_a_question_about_it_carries_the_claim(ctx, rechecks, question):
+    ask(ctx, "What is the status of claim CL-26-0002811?", STAFF, "it")
+    rechecks.clear()
+    ask(ctx, question, STAFF, "it")
+    assert ("ST-003", "CL-26-0002811") in rechecks
+
+
+def test_sheet_d6b_and_e6b_through_one_memory(store, index, rates):
+    """Both sheet rows through the same memory: D6b carries its claim; E6b, asked by the same staff user after a claim
+    turn, carries nothing and keeps its own basis."""
+    ctx = Context(store, index, rates, NoModel(), memory=Memory())
+    for row in ("D6a", "D6b"):
+        q = QUESTIONS[row]
+        body, _ = ask(ctx, q["question"], q["user"], q["conversation_id"])
+        assert check(KEY[row], body)[0], (row, body)
+    assert body["value"] == 19940
+    e6b = QUESTIONS["E6b"]
+    ask(ctx, "What is the status of claim CL-26-0002811?", e6b["user"], "Pconv1")
+    body, _ = ask(ctx, e6b["question"], e6b["user"], "Pconv1")
+    assert body["value"] == "40%" and check(KEY["E6b"], body)[0], body
+
+
 def test_approver_follow_up_with_a_real_follow_up_word_carries_the_claim(ctx):
     ask(ctx, "What is the status of claim CL-26-0002811?", STAFF, "appr")
     body, path = ask(ctx, "And who has the authority to approve it?", STAFF, "appr")

@@ -93,12 +93,20 @@ STATUS = re.compile(r"\bstatus\b", re.IGNORECASE)
 FOLLOW_UP_LEAD = re.compile(r"^\s*(?:and|also|then|so|what about|how about|same for|it|its|it's)\b", re.IGNORECASE)
 FOLLOW_UP_REF = re.compile(r"\b(?:this one|that one|(?:this|that|the same|the) (?:claim|policy))\b", re.IGNORECASE)
 PRONOUN = re.compile(r"\b(?:it|its|it's)\b", re.IGNORECASE)
-# A question that gives its own basis, so nothing is carried into it: a policy start (a date, or today), or general
-# phrasing about "a policy", "a claim", "a customer"... An amount (handlers.MONEY_Q) is checked too.
-OWN_BASIS = re.compile(r"(?:start(?:s|ed|ing)?|commenc\w*|began|begins|incepted|on or after|from)\D{0,25}?" + DATE
-                       + r"|\b(?:start(?:s|ed|ing)?|commenc\w*|begins|began)\s+(?:today|tomorrow|yesterday)\b"
-                       r"|\b(?:a|an|any|every|each)\s+(?:[\w-]+\s+){0,2}"
-                       r"(?:polic(?:y|ies)|claims?|customers?|policyholders?|cars?|vehicles?)\b", re.IGNORECASE)
+# A question whose subject is "it": "Is it a total loss claim?", "Does it need ...". Not "Is it true that ...", where
+# "it" stands for nothing.
+IT_SUBJECT = re.compile(r"^\s*(?:is|was|does|did|has|had|will|would|can|could|should|must|may)\s+it\b"
+                        r"(?!\s+(?:true|right|correct|possible|necessary|mandatory|compulsory|allowed|ok|okay)\b)",
+                        re.IGNORECASE)
+# A question that gives its own basis, so nothing is carried into it: a policy start (a date, or today), an amount
+# (handlers.MONEY_Q), or general phrasing about "a policy", "a claim", "a customer"... ("a claims manager" is a role,
+# not general phrasing). General phrasing yields to a question whose subject is "it" ("Is it a total loss claim?").
+START_BASIS = re.compile(r"(?:start(?:s|ed|ing)?|commenc\w*|began|begins|incepted|on or after|from)\D{0,25}?" + DATE
+                         + r"|\b(?:start(?:s|ed|ing)?|commenc\w*|begins|began)\s+(?:today|tomorrow|yesterday)\b",
+                         re.IGNORECASE)
+GENERAL_BASIS = re.compile(r"\b(?:a|an|any|every|each)\s+(?:[\w-]+\s+){0,2}"
+                           r"(?:polic(?:y|ies)|claims?(?!\s+manager)|customers?|policyholders?|cars?|vehicles?)\b",
+                           re.IGNORECASE)
 
 REFUSALS = {
     "approval_request": "I can't approve, settle or release payment on a claim. Those decisions are made by"
@@ -411,10 +419,15 @@ def _carried(question: str, user: dict, conversation_id: str | None, memory: Mem
 
 
 def _follows_up(question: str) -> bool:
-    """A true follow-up: never a question that gives its own basis (a start date, an amount, "a policy"...); then one
-    that opens with a follow-up word or says "the claim" or "this one"; else a claim question with no number, where an
-    approver question also needs an "it" (a bare approver question may be about any amount)."""
-    if handlers.MONEY_Q.search(question) or OWN_BASIS.search(question):
+    """A true follow-up: never a question with a start date or an amount; then one whose subject is "it" ("Is it a
+    total loss claim?"); never one with general phrasing ("a policy", "a claim"...); then one that opens with a
+    follow-up word or says "the claim" or "this one"; else a claim question with no number, where an approver question
+    also needs an "it" (a bare approver question may be about any amount)."""
+    if handlers.MONEY_Q.search(question) or START_BASIS.search(question):
+        return False
+    if IT_SUBJECT.search(question):
+        return True
+    if GENERAL_BASIS.search(question):
         return False
     if FOLLOW_UP_LEAD.search(question) or FOLLOW_UP_REF.search(question):
         return True
