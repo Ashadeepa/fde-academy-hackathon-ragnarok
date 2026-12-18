@@ -2,7 +2,7 @@
 
 **Built at FDE Academy Hackathon RAGnarök** · FDE Academy Founding Summit, Goa · 18 to 19 December 2026 · Hiring partner: Algoleap
 
-An assistant for LaneSure's own-damage claims desk. Customers, claims executives and claims managers ask in plain words. It answers from the policy documents and the claims database, names the clause behind every answer, and declines what it must. TypeSafe's **Jev** makes the judgments: what is being asked, whether to decline, and which clause decides it. Plain code does every lookup and every rupee, and writes every sentence.
+An assistant for LaneSure's own-damage claims desk. Customers, claims executives and claims managers ask in plain words. It answers from the policy documents and the claims database, names the clause behind every answer, and declines what it must. TypeSafe's **Jev** makes the judgments: what is being asked, whether to decline, and which clause decides it. Plain code does every lookup and every rupee. For document questions, an LLM (Sarvam Token Factory, `glm5.3-flash`) writes the answer from the retrieved clauses, and code checks it before it is used.
 
 | | |
 |---|---|
@@ -63,6 +63,13 @@ flowchart LR
   - A follow-up ("and…", "what about…", "it", or a short question without its own topic) takes the missing claim, policy, garage, city or part from earlier turns.
   - "And on a policy that starts today?" also inherits the last question's intent.
   - A carried claim still passes the access check.
+- **Augmented answers** (`app/generate.py`) for document questions: the LLM sees only the top clauses, labelled [p1] to [p3], and answers in plain English with citations. Code rejects the draft, and keeps the quoted clause, if:
+  - it cites a passage it wasn't given
+  - it uses any number that isn't in those passages
+  - its yes/no disagrees with the value code worked out
+  - it says NOT_FOUND
+
+  The scored value and sources stay deterministic. Amounts, approvers and dates are never written by the LLM.
 - **Voice** (`app/voice.py`) uses Sarvam AI. Speech in goes through Saaras v4, which handles Hinglish and code-mixed speech; spoken IDs like "claim zero zero zero one one eight four" come back as `CL-26-0001184`. Speech out goes through Bulbul v4 Flash, in an Indian English voice.
   - The key stays on the server behind `/voice/stt` and `/voice/tts`, and `/ask` is unchanged.
   - Without `SARVAM_API_KEY` the UI uses the browser's Web Speech API and speechSynthesis.

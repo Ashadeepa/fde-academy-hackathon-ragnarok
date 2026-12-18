@@ -11,6 +11,7 @@ import re
 
 from rank_bm25 import BM25Okapi
 
+import generate
 import jev
 from memory import ConversationMemory
 from vectors import VectorSearch
@@ -1018,6 +1019,13 @@ class Assistant:
         lead = {"yes": "Yes.", "no": "No."}.get(value, "")
         quote = top["text"][:500]
         ans = f"{lead} {top['file'].split('/')[-1]}, {top['locator']}: \"{quote}\"".strip()
+        # augmentation: an LLM writes the answer from the top clauses; code checks it, else the quote above stands
+        support = [top] + [c for c in cands[1:4] if c.get("p", 0) >= (0.5 if a else 0.6) and c["doc_type"] not in ("faq", "brochure")][:2]
+        gen = generate.generate(q, [dict(id=f"p{i + 1}", file=c["file"], locator=c["locator"], text=c["text"]) for i, c in enumerate(support)], value)
+        if gen:
+            ans = gen["text"]
+            cited = [support[int(x[1:]) - 1] for x in gen["cited"]]
+            sources = list(dict.fromkeys(sources + [f"{c['file']}, {c['locator']}" for c in cited]))
         conflict = [c for c in cands[1:4] if c["doc_type"] in ("faq", "brochure")]
         if re.search(r"\bfaq|brochure|website\b", q, re.I):
             ans += " The FAQ and brochure simplify the wording and are out of date in places; the policy wording prevails (clause A3, manual 2.1)."

@@ -8,7 +8,8 @@
   3. TypeSafe Jev for typed judgments (intent Choice, decline Nouls, clause rerank Nouls) with deterministic handlers and templates.
 - **Chosen because:** Every number and source comes from code, so it is reproducible and auditable. The payable calculator matches all 815 approved amounts and the approver logic all 815 recorded approvers. Jev returns probabilities that code thresholds, instead of text to parse.
 - **Trade-off:** Answers are templated and less conversational, and open questions are answered by quoting the deciding clause rather than paraphrasing it. Each new kind of question needs a handler or falls back to the clause quote.
-- **Revisit when:** Judges' unseen questions show many open "explain" questions where a quote is not enough. Then add a generative step that may only rephrase the chosen clause, checked by a Jev citation-support Noul.
+- **Revisit when:** Judges' unseen questions show many open "explain" questions where a quote is not enough.
+- **Revisited:** a quoted clause read poorly, so document questions now get a generated answer (`app/generate.py`, Sarvam Token Factory `glm5.3-flash`, about 0.5 to 1 s). It is grounded in the top 1 to 3 clauses and accepted only if its citations and every number check out against those clauses. Scenario points are unchanged.
 
 ## Decision 2: Rules are parsed from the documents at startup, not hard-coded
 - **Context:** The hidden test points `DATA_DIR` at a changed data room. Hard-coded rates or circular effects would silently answer from the old rules.
