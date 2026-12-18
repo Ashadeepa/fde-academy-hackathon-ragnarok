@@ -5502,6 +5502,176 @@
   }
  },
  {
+  "source": "helpline_recording_0412.wav",
+  "locator": "00:00-00:09",
+  "text": "Thank you for calling LaneShare General Insurance. This call is recorded for quality. My name is Priya. How can I help you today?",
+  "meta": {
+   "doc_type": "transcript",
+   "status": "in force",
+   "effective_from": null,
+   "effective_to": null,
+   "region": null,
+   "authority": null,
+   "doc_date": null,
+   "extraction": "speech",
+   "stt_model": "whisper-large-v3",
+   "call_date": null
+  }
+ },
+ {
+  "source": "helpline_recording_0412.wav",
+  "locator": "00:10-00:22",
+  "text": "Hi Priya. This is Rajesh Mehta. I'm calling about my car claim. The claim number is CL260003158.",
+  "meta": {
+   "doc_type": "transcript",
+   "status": "in force",
+   "effective_from": null,
+   "effective_to": null,
+   "region": null,
+   "authority": null,
+   "doc_date": null,
+   "extraction": "speech",
+   "stt_model": "whisper-large-v3",
+   "call_date": null
+  }
+ },
+ {
+  "source": "helpline_recording_0412.wav",
+  "locator": "00:23-00:29",
+  "text": "Thank you, Mr. Mehta. Could you confirm the registration number of the vehicle?",
+  "meta": {
+   "doc_type": "transcript",
+   "status": "in force",
+   "effective_from": null,
+   "effective_to": null,
+   "region": null,
+   "authority": null,
+   "doc_date": null,
+   "extraction": "speech",
+   "stt_model": "whisper-large-v3",
+   "call_date": null
+  }
+ },
+ {
+  "source": "helpline_recording_0412.wav",
+  "locator": "00:30-00:36",
+  "text": "MH01FL3631. It's a Tatin Nexon.",
+  "meta": {
+   "doc_type": "transcript",
+   "status": "in force",
+   "effective_from": null,
+   "effective_to": null,
+   "region": null,
+   "authority": null,
+   "doc_date": null,
+   "extraction": "speech",
+   "stt_model": "whisper-large-v3",
+   "call_date": null
+  }
+ },
+ {
+  "source": "helpline_recording_0412.wav",
+  "locator": "00:37-00:42",
+  "text": "Thank you. I can see the claim. It has been assessed and is waiting for approval.",
+  "meta": {
+   "doc_type": "transcript",
+   "status": "in force",
+   "effective_from": null,
+   "effective_to": null,
+   "region": null,
+   "authority": null,
+   "doc_date": null,
+   "extraction": "speech",
+   "stt_model": "whisper-large-v3",
+   "call_date": null
+  }
+ },
+ {
+  "source": "helpline_recording_0412.wav",
+  "locator": "00:44-00:51",
+  "text": "It has been waiting since September. Nobody calls me back. I want to make a formal complaint about this delay.",
+  "meta": {
+   "doc_type": "transcript",
+   "status": "in force",
+   "effective_from": null,
+   "effective_to": null,
+   "region": null,
+   "authority": null,
+   "doc_date": null,
+   "extraction": "speech",
+   "stt_model": "whisper-large-v3",
+   "call_date": null
+  }
+ },
+ {
+  "source": "helpline_recording_0412.wav",
+  "locator": "00:53-00:59",
+  "text": "I am sorry about the delay, Mr. Mehta. I have registered your complaint on this call today.",
+  "meta": {
+   "doc_type": "transcript",
+   "status": "in force",
+   "effective_from": null,
+   "effective_to": null,
+   "region": null,
+   "authority": null,
+   "doc_date": null,
+   "extraction": "speech",
+   "stt_model": "whisper-large-v3",
+   "call_date": null
+  }
+ },
+ {
+  "source": "helpline_recording_0412.wav",
+  "locator": "01:00-01:05",
+  "text": "Wednesday, the 9th of December. The grievance team will contact you within the timelines in",
+  "meta": {
+   "doc_type": "transcript",
+   "status": "in force",
+   "effective_from": null,
+   "effective_to": null,
+   "region": null,
+   "authority": null,
+   "doc_date": null,
+   "extraction": "speech",
+   "stt_model": "whisper-large-v3",
+   "call_date": null
+  }
+ },
+ {
+  "source": "helpline_recording_0412.wav",
+  "locator": "01:05-01:14",
+  "text": "our grievance policy. Fine. Please make sure someone actually calls me. I will note that.",
+  "meta": {
+   "doc_type": "transcript",
+   "status": "in force",
+   "effective_from": null,
+   "effective_to": null,
+   "region": null,
+   "authority": null,
+   "doc_date": null,
+   "extraction": "speech",
+   "stt_model": "whisper-large-v3",
+   "call_date": null
+  }
+ },
+ {
+  "source": "helpline_recording_0412.wav",
+  "locator": "01:14-01:18",
+  "text": "Thank you for calling Lane Sure. Goodbye.",
+  "meta": {
+   "doc_type": "transcript",
+   "status": "in force",
+   "effective_from": null,
+   "effective_to": null,
+   "region": null,
+   "authority": null,
+   "doc_date": null,
+   "extraction": "speech",
+   "stt_model": "whisper-large-v3",
+   "call_date": null
+  }
+ },
+ {
   "source": "20_Rate_Card_Addendum_RC-2027-01.pdf",
   "locator": "page 1",
   "text": "Rate Card Addendum RC-2027-01\nLaneSure General Insurance Limited · Product Committee · Approved 9 December 2026\n1. The depreciation rates in the table below replace Schedule A of the policy wording for private car\n   policies that start on or after 1 January 2027. They will be printed in the next wording version.\n2. Policies that start before 1 January 2027 keep Schedule A of the wording that governs them.\n3. The table is reproduced as approved by the Committee:\nFictional document created for the RAGnarök hackathon. LaneSure General Insurance is not a real company.",

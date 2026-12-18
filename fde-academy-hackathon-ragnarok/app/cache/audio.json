@@ -1,0 +1,59 @@
+{
+ "helpline_recording_0412.wav": {
+  "call_date": null,
+  "model": "whisper-large-v3",
+  "segments": [
+   {
+    "end": 9.58,
+    "start": 0.0,
+    "text": "Thank you for calling LaneShare General Insurance. This call is recorded for quality. My name is Priya. How can I help you today?"
+   },
+   {
+    "end": 22.5,
+    "start": 10.679999,
+    "text": "Hi Priya. This is Rajesh Mehta. I'm calling about my car claim. The claim number is CL260003158."
+   },
+   {
+    "end": 29.119999,
+    "start": 23.619999,
+    "text": "Thank you, Mr. Mehta. Could you confirm the registration number of the vehicle?"
+   },
+   {
+    "end": 36.14,
+    "start": 30.0,
+    "text": "MH01FL3631. It's a Tatin Nexon."
+   },
+   {
+    "end": 42.92,
+    "start": 37.16,
+    "text": "Thank you. I can see the claim. It has been assessed and is waiting for approval."
+   },
+   {
+    "end": 51.84,
+    "start": 44.079998,
+    "text": "It has been waiting since September. Nobody calls me back. I want to make a formal complaint about this delay."
+   },
+   {
+    "end": 59.559998,
+    "start": 53.14,
+    "text": "I am sorry about the delay, Mr. Mehta. I have registered your complaint on this call today."
+   },
+   {
+    "end": 65.68,
+    "start": 60.0,
+    "text": "Wednesday, the 9th of December. The grievance team will contact you within the timelines in"
+   },
+   {
+    "end": 74.159996,
+    "start": 65.68,
+    "text": "our grievance policy. Fine. Please make sure someone actually calls me. I will note that."
+   },
+   {
+    "end": 78.04,
+    "start": 74.98,
+    "text": "Thank you for calling Lane Sure. Goodbye."
+   }
+  ],
+  "sha256": "0d3e18f878a8b07409267ace5a3e559604c9e5fa37b2449ae7cae2b7d60ad8ea"
+ }
+}

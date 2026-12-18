@@ -33,6 +33,7 @@ DOC_TYPES = [
     ("11_Weekly_Bulletins/", "bulletin"),
     ("Approval_Emails", "email"),
     ("Call_Transcripts", "transcript"),
+    ("Helpline_Recordings/", "transcript"),
     ("Grievance_Redressal", "grievance policy"),
     ("Motor_Claims_Manual", "manual"),
     ("Rate_Card", "rate table"),

@@ -12,6 +12,8 @@ APP_DIR = Path(__file__).resolve().parent
 ENV_FILE = APP_DIR / ".env"
 # The OpenRouter model that reads scans and images; it must accept image input. Change it here or set VISION_MODEL.
 DEFAULT_VISION_MODEL = "nvidia/nemotron-3.5-super-vl:free"
+# The Groq Whisper model that transcribes the helpline recording (owner's choice). Set WHISPER_MODEL to change it.
+DEFAULT_WHISPER_MODEL = "whisper-large-v3"
 
 
 @dataclass
@@ -21,6 +23,7 @@ class Settings:
     llm_chain: list[tuple[str, str, str]]  # (base_url, model, name of the key variable)
     cache_dir: Path
     vision_model: str
+    whisper_model: str
 
 
 def _read_env_file(path: Path) -> None:
@@ -45,4 +48,5 @@ def load() -> Settings:
         llm_chain=_parse_llm_chain(os.environ.get("LLM_CHAIN", "")),
         cache_dir=APP_DIR / "cache",
         vision_model=os.environ.get("VISION_MODEL", DEFAULT_VISION_MODEL),
+        whisper_model=os.environ.get("WHISPER_MODEL", DEFAULT_WHISPER_MODEL),
     )

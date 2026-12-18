@@ -5,6 +5,7 @@ The whole cache is rebuilt each time. Both files are committed, so the service n
 data room at startup. Files in _archive/ are cached and tagged "archive", never dropped here.
 Scans and images are read through app/cache/vision.json; the vision model is asked only for a file
 that is not in it yet, and only when OPENROUTER_API_KEY is set (in app/.env).
+Audio is transcribed through app/cache/audio.json the same way, by Groq Whisper with GROQ_API_KEY.
 """
 import json
 import sys
@@ -14,12 +15,14 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "app"))
 
 import config  # noqa: E402
-from ingest import Chunk, images, text  # noqa: E402
+from ingest import Chunk, audio, images, text  # noqa: E402
 
 
 def chunks_for(path: Path) -> list[Chunk]:
     """Every chunk of one file. An image file goes to vision only. For a PDF, a page's vision reading
     replaces its text-layer chunk when both have the same locator (a scan with a hidden OCR layer)."""
+    if path.suffix.lower() in audio.AUDIO_TYPES:
+        return audio.load_audio(path)
     if path.suffix.lower() in images.IMAGE_TYPES:
         return images.load_scan(path)
     from_text = text.load_text(path)
