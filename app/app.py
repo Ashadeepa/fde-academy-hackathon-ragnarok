@@ -39,6 +39,8 @@ _t = time.time()
 ASSISTANT = Assistant(DATA_DIR)
 print(f"indexed {len(ASSISTANT.kb.chunks)} chunks from {DATA_DIR} in {time.time() - _t:.1f}s; Jev {'on' if jev.enabled() else 'off (keyword fallback)'}")
 
+jev.start_keepalive()  # warm the Jev connection in the background; the first cold connection is slow
+
 app = FastAPI(title="LaneSure claims assistant", description="Ask about LaneSure motor policies and claims. Jev judges, code computes.")
 
 

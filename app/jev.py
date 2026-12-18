@@ -20,6 +20,46 @@ import httpx
 
 API = os.environ.get("TYPESAFE_API_URL", "https://api.typesafe.ai/v1/systemone")
 _cache: dict[str, dict] = {}
+# One persistent connection. Opening a new connection to the API costs 25-75 s; a reused one answers in about 0.5 s.
+_client: httpx.Client | None = None
+_client_lock = __import__("threading").Lock()
+
+
+def client() -> httpx.Client:
+    global _client
+    with _client_lock:
+        if _client is None:
+            _client = httpx.Client(timeout=None, limits=httpx.Limits(max_keepalive_connections=4, keepalive_expiry=600),
+                                   headers={"Authorization": f"Bearer {os.environ.get('TYPESAFE_API_KEY', '')}",
+                                            "Content-Type": "application/json"})
+        return _client
+
+
+def _ping():
+    body = {"model": os.environ.get("JEV_MODEL", "jev-latest"), "state": "ping",
+            "questions": {"ok": {"type": "noul", "instructions": "Is this a ping?"}}}
+    try:
+        client().post(API, json=body, timeout=120)
+        return True
+    except Exception as e:
+        print(f"jev warm-up: {type(e).__name__}")
+        return False
+
+
+def start_keepalive(every: int = 60):
+    """Warm the connection at startup (in the background), then keep it warm with a tiny request every minute."""
+    if not enabled():
+        return
+    import threading
+
+    def loop():
+        t = time.time()
+        ok = _ping()
+        print(f"jev: connection {'warm' if ok else 'not ready'} after {time.time() - t:.1f}s")
+        while True:
+            time.sleep(every)
+            _ping()
+    threading.Thread(target=loop, daemon=True).start()
 _last_error = {"error": None, "at": 0.0}
 
 
@@ -52,8 +92,7 @@ def ask(state, questions: dict[str, dict], timeout: float | None = None) -> dict
     if _last_error["error"] and time.time() - _last_error["at"] < 60:
         return None
     try:
-        r = httpx.post(API, json=body, timeout=timeout,
-                       headers={"Authorization": f"Bearer {os.environ['TYPESAFE_API_KEY']}", "Content-Type": "application/json"})
+        r = client().post(API, json=body, timeout=timeout)
         r.raise_for_status()
         answers = r.json().get("answers", {})
         _cache[key] = answers
