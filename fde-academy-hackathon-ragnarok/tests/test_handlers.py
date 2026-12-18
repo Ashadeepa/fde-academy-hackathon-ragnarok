@@ -293,6 +293,143 @@ def test_a_customer_count_counts_only_their_own_claims(store, index, rates):
     assert body["value"] == str(store.count_claims(status="settled", customer_id="CU-11738"))
 
 
+# ---------------------------------------------------------------- open claims (owner rulings: status from the database)
+
+EXEC = {"id": "ST-003", "role": "claims_executive"}
+MANAGER = {"id": "ST-031", "role": "claims_manager"}
+SOP9_STATUSES = ["intimated", "surveyed", "assessed", "approved", "settled", "rejected", "referred"]
+
+
+def _status_counts(store) -> dict[str, int]:
+    return {r["status"]: r["n"] for r in store._all("SELECT status, COUNT(*) AS n FROM claims GROUP BY status", ())}
+
+
+@pytest.mark.parametrize("question", ["What are the open claims?", "Show me all open claims.",
+                                      "How many open claims are there?", "Which claims are still pending?",
+                                      "List the outstanding claims."])
+@pytest.mark.parametrize("user", [EXEC, MANAGER])
+def test_staff_open_claims_get_the_count_in_each_status(store, index, rates, question, user):
+    body, path, llm = run(store, index, rates, question, user)
+    assert path == "deterministic" and llm.calls == [] and body["refused"] is False
+    text = body["answer"]
+    assert text.startswith("Claims by current status, as of 19 December 2026:"), text
+    counts = _status_counts(store)
+    for status in SOP9_STATUSES:  # every SOP 9 status is named, with its count from the database (zero included)
+        assert re.search(rf"\b{status.capitalize()} {counts.get(status, 0):,}\b", text), (status, text)
+    assert "Total 1,150" in text and sum(counts.values()) == 1150
+    assert "1150 claims in the claims database" not in text  # the unfiltered total is never the answer
+    assert body["value"] != "1150" and "database: claims" in body["sources"]
+
+
+def test_staff_open_claims_counts_come_from_the_database_and_include_any_status(store, index, rates):
+    """The status can be anything: a status outside SOP 9 is shown with its count, and a SOP 9 status with no
+    claim shows zero."""
+    class OddStore:
+        def __init__(self, real):
+            self.real = real
+
+        def __getattr__(self, name):
+            return getattr(self.real, name)
+
+        def count_by_status(self, city=None, customer_id=None):
+            return {"settled": 5, "on hold": 2}
+
+    body, _, _ = run(OddStore(store), index, rates, "What are the open claims?", EXEC)
+    assert "Settled 5" in body["answer"] and "On hold 2" in body["answer"] and "Referred 0" in body["answer"]
+    assert "Total 7" in body["answer"]
+
+
+def test_b1_and_b2_still_count_one_status(store, index, rates):
+    body, _, _ = run(store, index, rates, "How many claims are currently waiting for a Claims Manager?", EXEC)
+    assert body["value"] == "70"
+    body, _, _ = run(store, index, rates, "How many claims from Pune have been settled so far?", MANAGER)
+    assert body["value"] == "78"
+
+
+@pytest.mark.parametrize("question", ["What are my open claims?", "Do I have any open claims?",
+                                      "How many open claims do I have?"])
+def test_a_customer_gets_their_own_claims_with_current_status(store, index, rates, question):
+    body, path, llm = run(store, index, rates, question, {"id": "CU-10625", "role": "customer"})
+    assert path == "deterministic" and llm.calls == [] and body["refused"] is False
+    own = store.claims_for_customer("CU-10625")
+    assert len(own) == 2
+    for c in own:
+        assert f"{c['claim_no']}: {c['status']}" in body["answer"], body["answer"]
+    assert "1150" not in body["answer"] and "1,150" not in body["answer"]
+
+
+def test_a_customer_never_gets_another_customers_claim(store, index, rates):
+    """A stub second customer's claim sits in the same store: only the asker's own claims are listed."""
+    asked = []
+
+    class TwoCustomers:
+        def __init__(self, real):
+            self.real = real
+
+        def __getattr__(self, name):
+            return getattr(self.real, name)
+
+        def claims_for_customer(self, customer_id):
+            asked.append(customer_id)
+            mine = {"claim_no": "CL-26-1111111", "status": "surveyed", "policy_no": "LS-PC-26-111111",
+                    "loss_date": "2026-11-01", "loss_city": "Pune"}
+            theirs = {"claim_no": "CL-26-2222222", "status": "approved", "policy_no": "LS-PC-26-222222",
+                      "loss_date": "2026-11-02", "loss_city": "Pune"}
+            leaked = theirs if customer_id == "CU-90001" else None  # a faulty query: the access check still holds
+            return {"CU-90001": [mine, leaked], "CU-90002": [theirs]}.get(customer_id, [])
+
+        def policy(self, policy_no):
+            owner = {"LS-PC-26-111111": "CU-90001", "LS-PC-26-222222": "CU-90002"}.get(policy_no)
+            return {"policy_no": policy_no, "customer_id": owner} if owner else None
+
+    stub = TwoCustomers(store)
+    body, _, _ = run(stub, index, rates, "What are my open claims?", {"id": "CU-90001", "role": "customer"})
+    assert "CL-26-1111111: surveyed" in body["answer"]
+    assert "CL-26-2222222" not in body["answer"] and "approved" not in body["answer"]
+    assert set(asked) == {"CU-90001"}
+    body, _, _ = run(stub, index, rates, "What are my open claims?", {"id": "CU-90003", "role": "customer"})
+    assert "CL-26-1111111" not in body["answer"] and "CL-26-2222222" not in body["answer"]
+    assert body["value"] == "not_found"
+
+
+def test_open_claims_answers_are_masked(store, index, rates):
+    """The status can be any text: a contact written into it is masked like every other output."""
+    class Leaky:
+        def __init__(self, real):
+            self.real = real
+
+        def __getattr__(self, name):
+            return getattr(self.real, name)
+
+        def claims_for_customer(self, customer_id):
+            return [{"claim_no": "CL-26-1111111", "status": "call 9876543210", "policy_no": "LS-PC-26-111111",
+                     "loss_date": "2026-11-01", "loss_city": "Pune"}]
+
+        def count_by_status(self, city=None, customer_id=None):
+            return {"mail a.b@example.com": 3}
+
+        def policy(self, policy_no):
+            return {"policy_no": policy_no, "customer_id": "CU-90001"}
+
+    stub = Leaky(store)
+    body, _, _ = run(stub, index, rates, "What are my open claims?", {"id": "CU-90001", "role": "customer"})
+    assert "9876543210" not in json.dumps(body)
+    body, _, _ = run(stub, index, rates, "What are the open claims?", EXEC)
+    assert "a.b@example.com" not in json.dumps(body)
+
+
+def test_open_claims_routed_by_jev_gets_the_same_answer(store, index, rates):
+    import handlers
+    from answer import Scope
+
+    reply = handlers.answer("Show me what is open.", EXEC, Scope(),
+                            Context(store, index, rates, NoModel()), intent="claim_count")
+    assert reply is not None and "Total 1,150" not in reply.text  # no open wording: the plain total stands
+    reply = handlers.answer("Which claims are open right now?", EXEC, Scope(),
+                            Context(store, index, rates, NoModel()), intent="claim_count")
+    assert reply.text.startswith("Claims by current status") and "Total 1,150" in reply.text
+
+
 # ---------------------------------------------------------------- the answer path header
 
 def test_answer_path_header_for_each_path(client, monkeypatch):

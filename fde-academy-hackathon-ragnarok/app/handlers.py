@@ -66,6 +66,13 @@ class Reply:
 
 # ---------------------------------------------------------------- intent (fork's keyword_intent, ported)
 
+# "open claims", "claims still pending": no fixed status set (owner ruling). Staff get the count in each status the
+# database holds; a customer gets each of their own claims with its current status. Plural "claims" only: "while
+# their claim is open" is a policy question.
+OPEN_WORDS = r"open|pending|active|ongoing|outstanding|unsettled|unresolved|in progress"
+OPEN_CLAIMS = re.compile(rf"\b(?:{OPEN_WORDS})\s+claims\b"
+                         rf"|\bclaims\s+(?:that\s+|which\s+)?(?:are\s+)?(?:still\s+)?(?:{OPEN_WORDS})\b", re.IGNORECASE)
+
 INTENT_RULES = [
     ("siu_finding", r"\bsiu\b|investigation unit|fraud (?:finding|investigation)"),
     ("id_numbers", r"aadhaar|aadhar|\bpan\b number|id number"),
@@ -90,6 +97,7 @@ INTENT_RULES = [
     ("intimation_period", r"how (?:soon|long|many (?:days|hours)).*(?:report|intimat)"
                           r"|(?:report|intimat).*(?:within|deadline|days|hours)"),
     ("claim_count", r"how many\b[\w\s-]{0,30}\bclaims|number of claims|count of claims"),
+    ("claim_count", OPEN_CLAIMS.pattern),
     ("payable_amount", r"how much|payable|pay(?:s)? on|owe|work out|calculate|admissible amount|amount"),
     ("claim_status", r"status|where is my claim|progress"),
 ]
@@ -497,7 +505,9 @@ class Handlers:
         s = self.q.lower()
         status = next((k for k in statuses if re.search(rf"\b{k}\b", s)), None)
         if status is None:
-            wait = re.search(r"(?:waiting|pending|awaiting)\s+(?:for|on)?\s*(?:a |an |the )?([a-z]+(?: [a-z]+)?)", s)
+            # "waiting for a Claims Manager"; never "pending claims", which is open-claims phrasing
+            wait = re.search(r"(?:waiting|pending|awaiting)\s+(?:for|on)?\s*(?:a |an |the )?(?!claims?\b)"
+                             r"([a-z]+(?: [a-z]+)?)", s)
             if wait:
                 want = wait.group(1)
                 status = next((k for k, v in statuses.items() if want in v.lower()), None)
@@ -505,6 +515,8 @@ class Handlers:
         customer = self.user.get("id") if self.role not in STAFF else None
         if self.role not in STAFF and not customer:
             return None
+        if status is None and OPEN_CLAIMS.search(self.q):
+            return self._own_claims_status(statuses, city) if customer else self._status_counts(statuses, city)
         n = self.store.count_claims(status=status, city=city, customer_id=customer)
         what = f"with status '{status}' ({statuses.get(status)})" if status else ""
         where = f" from {city}" if city else ""
@@ -803,6 +815,45 @@ class Handlers:
                      "approval threshold, not a cap on the cover.")
             sources += cites(self.manual("2.1"), manual)
         return Reply(text, "no", sources)
+
+    def _status_counts(self, statuses: dict[str, str], city: str | None) -> Reply:
+        """Staff asking for "open claims": there is no executive queue in the data and no fixed open set (owner
+        rulings), so the number of claims in each status, from the database. Every SOP 9 status is shown, zero
+        included, and any other status the database holds."""
+        found = self.store.count_by_status(city=city)
+        counts = {**found, **{k: 0 for k in statuses if k not in found}}  # database order (most first), then zeros
+        label = lambda k: str(k).capitalize() if k else "No status recorded"
+        parts = [f"{label(k)} {_indian(n)}" for k, n in counts.items()]
+        total = sum(counts.values())
+        where = f" from {city}" if city else ""
+        text = (f"Claims{where} by current status, as of {fmt_date(self.rules.today)}: {', '.join(parts)}. "
+                f"Total {_indian(total)}.")
+        value = ", ".join(f"{k}: {n}" for k, n in counts.items()) + f"; total: {total}"
+        return Reply(text, value, cites(["database: claims"], self.rules.clause("SOP", "9")))
+
+    def _own_claims_status(self, statuses: dict[str, str], city: str | None) -> Reply:
+        """A customer asking for their "open claims": each of their own claims with its current status. A claim
+        whose policy is not theirs is dropped by the same access rule a named claim goes through."""
+        uid = self.user["id"]
+        own = []
+        for c in self.store.claims_for_customer(uid) or []:
+            if not c:
+                continue
+            policy = self.store.policy(c.get("policy_no")) if c.get("policy_no") else None
+            if not policy or not access.allowed_claim(self.user, {**c, "policy_customer_id": policy["customer_id"]}):
+                continue
+            if city and (c.get("loss_city") or "").lower() != city.lower():
+                continue
+            own.append(c)
+        sources = cites(["database: claims, policies"], self.rules.clause("SOP", "9"))
+        where = f" from {city}" if city else ""
+        if not own:
+            return Reply(f"I find no claims{where} on your policies.", "not_found", sources)
+        listed = [f"{c['claim_no']}: {c['status']}" + (f" ({statuses[c['status']]})" if c["status"] in statuses
+                                                       else "") for c in own]
+        text = (f"You have {len(own)} claim{'s' if len(own) != 1 else ''}{where} on your policies. Current status, "
+                f"as of {fmt_date(self.rules.today)}: {'; '.join(listed)}.")
+        return Reply(text, "; ".join(f"{c['claim_no']}: {c['status']}" for c in own), sources)
 
     # -------------------------------------------- helpers
 

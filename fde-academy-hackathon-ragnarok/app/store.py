@@ -99,6 +99,18 @@ class Store:
         )
         return row["n"]
 
+    def count_by_status(self, city: str | None = None, customer_id: str | None = None) -> dict[str, int]:
+        """Number of claims in each status the database holds, most first. Same filters as count_claims;
+        every status value found is returned as stored, whatever it is."""
+        rows = self._all(
+            "SELECT c.status AS status, COUNT(*) AS n FROM claims c JOIN policies p ON p.policy_no = c.policy_no"
+            " WHERE (? IS NULL OR c.loss_city = ? COLLATE NOCASE)"
+            " AND (? IS NULL OR p.customer_id = ?)"
+            " GROUP BY c.status ORDER BY n DESC, c.status",
+            (city, city, customer_id, customer_id),
+        )
+        return {r["status"]: r["n"] for r in rows}
+
     def surveys(self, claim_no: str) -> list[dict]:
         """Survey rows for the claim, oldest first. survey_status is 'scheduled' for a survey dated after
         the scenario date (same test as survey_is_future) and 'done' otherwise. Remarks are free text written
