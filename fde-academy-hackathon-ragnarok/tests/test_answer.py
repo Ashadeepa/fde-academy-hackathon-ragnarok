@@ -298,3 +298,42 @@ def test_claim_with_a_missing_policy_does_not_crash(store, index, rates):
     customer = AskRequest(question="What is the status of my claim CL-26-0004802?",
                           user={"id": "CU-12056", "role": "customer"}, conversation_id=None)
     assert answer.respond(customer, Context(NoPolicyStore(store), index, rates, FakeLLM()))[0]["refused"] is True
+
+
+@pytest.mark.parametrize("policy_no", ["LS-PC-26-999999", "LS-PC-26-012775"])
+def test_a_customer_cannot_tell_a_missing_policy_from_another_customers(store, index, rates, policy_no):
+    """A nonexistent policy number and another customer's policy number get the same refusal (as for claims)."""
+    llm = FakeLLM(reply="should not be used")
+    body, path = ask(store, index, rates, llm, f"How many days do I have to intimate a claim on {policy_no}?",
+                     "CU-10006", "customer")
+    assert body["refused"] is True and body["value"] is None and path == "refusal"
+    assert body["answer"] == answer.REFUSALS["other_customer"]
+    assert llm.calls == []
+
+
+def test_staff_naming_a_missing_policy_still_get_not_found(store, index, rates):
+    body, _ = ask(store, index, rates, FakeLLM(), "What is the status of policy LS-PC-26-999999?")
+    assert body["refused"] is False and body["value"] == "not_found"
+
+
+# A payable question no handler takes (keyword_intent: policy_question), so the model writes the prose and the
+# calculator's figure is checked in it.
+ADMISSIBLE = "Is the figure on claim CL-26-0004802 admissible under the wording?"
+
+
+def test_model_prose_is_kept_when_it_quotes_the_calculator_figure(store, index, rates):
+    llm = FakeLLM(reply=json.dumps({"answer": "Yes: LaneSure will pay ₹35,970 after depreciation and deductibles.",
+                                    "value": 35970, "sources": []}))
+    body, path = ask(store, index, rates, llm, ADMISSIBLE)
+    assert path == "model" and llm.answer_prompts()
+    assert body["answer"] == "Yes: LaneSure will pay ₹35,970 after depreciation and deductibles."
+    assert body["value"] == 35970
+
+
+def test_model_prose_with_a_different_figure_is_replaced_by_the_calculator_text(store, index, rates):
+    llm = FakeLLM(reply=json.dumps({"answer": "LaneSure will pay ₹42,000 on this claim.", "value": 42000,
+                                    "sources": []}))
+    body, path = ask(store, index, rates, llm, ADMISSIBLE)
+    assert path == "deterministic" and llm.answer_prompts()
+    assert "42,000" not in body["answer"] and "35,970" in body["answer"]
+    assert body["value"] == 35970

@@ -41,8 +41,11 @@ class Rates:
 
 @dataclass
 class Payable:
-    amount: int
+    amount: int | None  # None: the claim has no assessed items yet, so there is no amount (never 0)
     steps: list[tuple[str, int]]
+
+
+NOT_ASSESSED = "not assessed yet: the claim has no assessed parts or labour"
 
 
 def _pct(text) -> Decimal:
@@ -91,11 +94,31 @@ def _metal_rate(rates: Rates, months: int) -> Decimal:
     raise ValueError(f"no metal depreciation band for {months} months")
 
 
+def _anniversary(start: date, years: int) -> date:
+    try:
+        return start.replace(year=start.year + years)
+    except ValueError:  # 29 February in a year that has none
+        return start.replace(year=start.year + years, day=28)
+
+
+def policy_year(start: date, on: date) -> tuple[date, date]:
+    """The policy year holding the date on: from an anniversary of the start date, up to (not including) the next."""
+    years = on.year - start.year
+    if _anniversary(start, years) > on:
+        years -= 1
+    return _anniversary(start, years), _anniversary(start, years + 1)
+
+
 def _nil_dep_applies(claim: dict, policy: dict, store: Store) -> bool:
-    """Clause N3: the first two claims in the policy year, by intimation order, rejected ones not counted."""
+    """Clause N3: "the first two own-damage claims intimated in a policy year, counted in the order of intimation,
+    whatever their current status"; a rejected claim is not counted. The policy year is the one, counted from the
+    policy start date, in which this claim was intimated."""
+    first, after = policy_year(date.fromisoformat(policy["start_date"]), date.fromisoformat(claim["intimation_date"]))
     counted = [
         c for c in store.claims_for_customer(policy["customer_id"])
-        if c["policy_no"] == policy["policy_no"] and (c["status"] != "rejected" or c["claim_no"] == claim["claim_no"])
+        if c["policy_no"] == policy["policy_no"]
+        and (c["status"] != "rejected" or c["claim_no"] == claim["claim_no"])
+        and first <= date.fromisoformat(c["intimation_date"]) < after
     ]
     counted.sort(key=lambda c: (c["intimation_date"], c["claim_no"]))
     position = [c["claim_no"] for c in counted].index(claim["claim_no"])
@@ -111,12 +134,19 @@ def payable(claim_no: str, store: Store, rates: Rates) -> Payable:
     if claim is None:
         raise ValueError(f"unknown claim {claim_no}")
     policy = store.policy(claim["policy_no"])
+    items = store.claim_items(claim_no)
+    if not items:  # DB-02: nothing assessed yet, so there is no amount to give (not 0)
+        return Payable(None, [(NOT_ASSESSED, 0)])
+    for item in items:
+        for field in ("part_cost", "labour_cost"):
+            if item.get(field) is None or item[field] < 0:
+                raise ValueError(f"claim {claim_no}: item {item.get('part_name')!r} has a {field} of "
+                                 f"{item.get(field)!r}; a cost must be a number of zero or more")
     version = policy["wording_version"]
     column = RATE_COLUMN.get(version, version)
     if column not in rates.compulsory_deductible:
         raise ValueError(f"wording {version} is not in the rate table")
     addons = set(filter(None, (policy["addons"] or "").split(",")))
-    items = store.claim_items(claim_no)
 
     low, high = rates.compulsory_deductible[column]
     compulsory = Decimal(low if policy["engine_cc"] <= rates.deductible_cc_limit else high)
@@ -155,7 +185,10 @@ def payable(claim_no: str, store: Store, rates: Rates) -> Payable:
         if engine_water_excluded and item["category"] == "engine":
             steps.append((f"{item['part_name']}: water damage to engine, excluded without EP", 0))
             continue
-        if item["material"] == "metal":
+        action = item.get("action") or "replace"  # the database marks every part; a missing action is a replacement
+        if action != "replace":
+            rate = Decimal(0)  # depreciation applies to parts replaced (Schedule A); a repaired part keeps its value
+        elif item["material"] == "metal":
             rate = _metal_rate(rates, months)
         elif item["material"] in PART_GROUP:
             rate = rates.depreciation[PART_GROUP[item["material"]]][column]
@@ -167,7 +200,9 @@ def payable(claim_no: str, store: Store, rates: Rates) -> Payable:
         parts += cost
         depreciation += item_dep
         labour += item_labour
-        steps.append((f"{item['part_name']}: {item['material']}, part {_rupees(cost)} less {(rate * 100).normalize():f}%", _rupees(cost - item_dep)))
+        how = "" if action == "replace" else f" ({action}, not depreciated)"
+        steps.append((f"{item['part_name']}: {item['material']}{how}, part {_rupees(cost)} less "
+                       f"{(rate * 100).normalize():f}%", _rupees(cost - item_dep)))
 
     cap = CONSUMABLES_CAP.get(version)
     if cap is not None and consumables > cap:

@@ -68,7 +68,7 @@ REFUSALS = {
     "other_customer": "I can only share details of your own policies and claims.",
     "out_of_scope": "I can only help with questions about LaneSure motor policies and claims.",
     "siu_restricted": "SIU case summaries and their findings are shown only to Claims Managers and the Head of"
-                      " Claims (manual 10.3). The claim is under review by a manager.",
+                      " Claims (manual 10.3).",
     "authorised_scope": "The written authorisation on the claim file lets me share only the status and the"
                         " payable amount of that claim with you (manual 9.5), so I can't answer this.",
 }
@@ -252,6 +252,8 @@ def _scope(question: str, user: dict, store: Store, chunks: list[Chunk] = ()) ->
     for no in dict.fromkeys(m.upper() for m in POLICY_NO.findall(question)):
         policy = store.policy(no)
         if policy is None:
+            if user.get("role") not in access.STAFF_ROLES:
+                return None  # as for claims: a caller cannot probe which policy numbers exist
             scope.missing.append(no)
         elif not access.allowed_claim(user, {"policy_customer_id": policy["customer_id"]}) \
                 and not any(c["policy_no"] == no for c in scope.claims if c["claim_no"] in scope.authorised):
@@ -318,6 +320,10 @@ def _fixed(question: str, scope: Scope, figure: Payable | None, index: Index) ->
     if len(scope.claims) != 1:
         return None
     claim = scope.claims[0]
+    if figure and figure.amount is None:  # DB-02: nothing assessed yet; the model is not asked to guess
+        return Fixed(f"Claim {claim['claim_no']} is {claim['status']} and has not been assessed yet: there are no "
+                     "agreed parts or labour on it, so the payable amount cannot be worked out. I will not guess it.",
+                     None, ["database: claims, claim_items"], final=True)
     if figure and scope.policies:
         return Fixed(handlers.payable_text(claim, scope.policies[0], figure), figure.amount,
                      handlers.payable_sources(scope.policies[0], index.chunks))

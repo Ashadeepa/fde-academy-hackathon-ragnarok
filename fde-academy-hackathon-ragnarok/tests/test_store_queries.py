@@ -156,3 +156,18 @@ def test_unknown_garage_is_none(store):
 def test_writes_through_the_connection_raise(store, sql):
     with pytest.raises(sqlite3.OperationalError):
         store.conn.execute(sql)
+
+
+# Named queries the handlers use (M6: moved out of handlers.py, which called the private store._all)
+
+def test_cities_holds_claim_and_garage_cities(store):
+    cities = store.cities()
+    assert "Pune" in cities and "Kolhapur" in cities
+    assert len(cities) == len(set(cities))
+
+
+def test_customers_by_name_and_last4(store):
+    assert store.customers_by_name_and_last4("Karan Bose", "1381") == ["CU-10006"]
+    assert store.customers_by_name_and_last4("karan bose", "1381") == ["CU-10006"]
+    assert store.customers_by_name_and_last4("Karan Bose", "0000") == []
+    assert store.customers_by_name_and_last4("Nobody Here", "1381") == []

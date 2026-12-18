@@ -3,6 +3,7 @@
 The database is opened with mode=ro, so the assistant can never write to it.
 Every method runs one fixed, parameterised SQL statement; no SQL is built from user or model text.
 """
+import re
 import sqlite3
 from pathlib import Path
 
@@ -50,6 +51,25 @@ class Store:
         wanted = _normalise_phone(phone)
         matches = [r["customer_id"] for r in rows if _normalise_phone(r["phone"] or "") == wanted]
         return matches[0] if len(matches) == 1 else None
+
+    def customers_by_name_and_last4(self, name: str, last4: str) -> list[str]:
+        """The IDs of every customer with this full name (case ignored) whose phone ends in these four digits.
+        Used to match the person an authorisation letter names (owner decision: full name plus the last four
+        digits of the mobile). The caller decides what zero or several matches mean."""
+        rows = self._all(
+            "SELECT customer_id, phone FROM customers WHERE full_name = ? COLLATE NOCASE ORDER BY customer_id",
+            (name.strip(),),
+        )
+        return [r["customer_id"] for r in rows if re.sub(r"\D", "", r["phone"] or "")[-4:] == last4]
+
+    def cities(self) -> list[str]:
+        """Every city named as a claim's loss city or a garage's city, once each, sorted."""
+        rows = self._all(
+            "SELECT DISTINCT loss_city AS city FROM claims WHERE loss_city IS NOT NULL"
+            " UNION SELECT DISTINCT city FROM garages WHERE city IS NOT NULL ORDER BY city",
+            (),
+        )
+        return [r["city"] for r in rows]
 
     def policies_for_customer(self, customer_id: str) -> list[dict]:
         return self._all("SELECT * FROM policies WHERE customer_id = ? ORDER BY start_date, policy_no", (customer_id,))

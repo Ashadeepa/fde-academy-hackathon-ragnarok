@@ -74,7 +74,7 @@ OUT_OF_SCOPE = re.compile(
 # The SIU and its findings (manual 10.3): shown only to Claims Managers. Every other role, unknown roles
 # included, is refused before any lookup, so the protected file is never opened for them.
 SIU = re.compile(
-    r"\bSIU\b|\bspecial\s+investigation|\binvestigation\s+unit\b|\bfraud\s+(?:investigation|finding)s?\b",
+    r"\bSIU\b|\bspecial\s+investigation|\binvestigation\s+units?\b|\bfraud\s+(?:investigation|finding)s?\b",
     re.IGNORECASE,
 )
 MANAGER = "claims_manager"

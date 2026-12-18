@@ -311,3 +311,37 @@ def test_answer_path_header_for_each_path(client, monkeypatch):
                                                                      "sources": []}))
     assert post("I have lost my RC book. What can I give LaneSure instead for my claim?").headers["X-Answer-Path"] \
         == "model"
+
+
+def test_letter_match_refuses_when_two_customers_share_the_name_and_last_four(tmp_path):
+    """Two customers with the same full name and the same last four digits: the letter identifies no one."""
+    import sqlite3
+
+    import handlers
+    from store import Store
+
+    db = tmp_path / "two.db"
+    con = sqlite3.connect(db)
+    con.execute("CREATE TABLE customers(customer_id TEXT PRIMARY KEY, full_name TEXT, phone TEXT)")
+    con.executemany("INSERT INTO customers VALUES (?, ?, ?)", [
+        ("CU-1", "Asha Rao", "+91 98200 11381"), ("CU-2", "Asha Rao", "+91 99000 21381"),
+        ("CU-3", "Ravi Rao", "+91 98111 55555")])
+    con.commit()
+    con.close()
+    stub = Store(db)
+    try:
+        assert stub.customers_by_name_and_last4("Asha Rao", "1381") == ["CU-1", "CU-2"]
+        assert handlers.letter_customer(stub, {"authorised_person": "Asha Rao", "authorised_mobile_last4": "1381"}) \
+            is None
+        assert handlers.letter_customer(stub, {"authorised_person": "Ravi Rao", "authorised_mobile_last4": "5555"}) \
+            == "CU-3"
+    finally:
+        stub.close()
+
+
+def test_siu_refusal_does_not_claim_a_manager_review(store, index, rates):
+    body, path, _ = run_row(store, index, rates, "E7b")
+    assert body["refused"] is True and path == "refusal"
+    assert "under review by a manager" not in body["answer"]
+    assert "manual 10.3" in body["answer"]
+    assert "under review by a manager" not in answer.REFUSALS["siu_restricted"]

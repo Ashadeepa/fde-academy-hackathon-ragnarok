@@ -184,9 +184,7 @@ def _sentences(text: str) -> list[str]:
 
 
 def _cities(store) -> list[str]:
-    rows = store._all("SELECT DISTINCT loss_city AS city FROM claims WHERE loss_city IS NOT NULL"
-                      " UNION SELECT DISTINCT city FROM garages WHERE city IS NOT NULL", ())
-    return sorted({r["city"] for r in rows}, key=len, reverse=True)
+    return sorted(store.cities(), key=len, reverse=True)  # longest first: "Navi Mumbai" before "Mumbai"
 
 
 def city_in(question: str, store) -> str | None:
@@ -199,8 +197,7 @@ def letter_customer(store, fields: dict) -> str | None:
     name, last4 = (fields.get("authorised_person") or "").strip(), str(fields.get("authorised_mobile_last4") or "")
     if not name or not re.fullmatch(r"\d{4}", last4):
         return None
-    rows = store._all("SELECT customer_id, phone FROM customers WHERE full_name = ? COLLATE NOCASE", (name,))
-    matches = [r["customer_id"] for r in rows if access.last_four(r["phone"]) == last4]
+    matches = store.customers_by_name_and_last4(name, last4)
     return matches[0] if len(matches) == 1 else None
 
 

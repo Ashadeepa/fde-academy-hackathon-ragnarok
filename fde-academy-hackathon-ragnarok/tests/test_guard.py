@@ -77,3 +77,10 @@ def test_siu_questions_are_refused_for_everyone_but_a_claims_manager():
     assert classify(question, {"role": "auditor"}) == "siu_restricted"
     assert classify("What did the Special Investigation Unit find on CL-26-0005252?", CUSTOMER) == "siu_restricted"
     assert classify(question, {"role": "claims_manager"}) is None
+
+
+def test_investigation_units_plural_is_refused_for_non_managers():
+    question = "What did the investigation units find on claim CL-26-0005252?"
+    assert classify(question, {"role": "claims_executive"}) == "siu_restricted"
+    assert classify(question, CUSTOMER) == "siu_restricted"
+    assert classify(question, {"role": "claims_manager"}) is None
