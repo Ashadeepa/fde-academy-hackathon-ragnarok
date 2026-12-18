@@ -58,3 +58,14 @@ def test_bm25_order_when_reranker_returns_none_or_fails():
 
 def test_k_limits_the_hits():
     assert len(search(build_index(TOY), "towing charges covered", k=2)) == 2
+
+
+def test_reranker_gets_a_copy_of_the_candidates():
+    idx = build_index(TOY)
+    bm25 = [c.source for c in search(idx, "towing charges")]
+
+    def greedy(q, cands):
+        cands.clear()  # a reranker that changes its input must not change the result
+        return None
+
+    assert [c.source for c in search(idx, "towing charges", rerank=greedy)] == bm25

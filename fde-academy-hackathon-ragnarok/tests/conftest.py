@@ -25,12 +25,29 @@ def load_eval_questions():
     return [json.loads(line) for line in lines if line.strip()]
 
 
+@pytest.fixture(autouse=True, scope="session")
+def no_real_env(tmp_path_factory):
+    """No test reads the real app/.env, and no test reaches a real model: config.ENV_FILE points at an
+    empty temp folder and LLM_CHAIN and LLM_MOCK are cleared for the whole session. Session scope, so
+    it is in place before the session-scoped store and client fixtures are built."""
+    import config
+
+    mp = pytest.MonkeyPatch()
+    mp.setattr(config, "ENV_FILE", tmp_path_factory.mktemp("env") / ".env")
+    mp.delenv("LLM_CHAIN", raising=False)
+    mp.delenv("LLM_MOCK", raising=False)
+    yield
+    mp.undo()
+
+
 @pytest.fixture(scope="session")
 def store():
     import config
     from store import Store
 
-    return Store(config.load().data_dir / "database" / "lanesure_claims.db")
+    s = Store(config.load().data_dir / "database" / "lanesure_claims.db")
+    yield s
+    s.close()
 
 
 @pytest.fixture(scope="session")
@@ -52,4 +69,5 @@ def client():
 
     import app
 
-    return TestClient(app.app)
+    with TestClient(app.app) as c:  # "with" runs the app's startup and shutdown
+        yield c

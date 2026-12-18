@@ -1,0 +1,197 @@
+import json
+import re
+
+import pytest
+
+import answer
+from answer import AskRequest, Context
+from conftest import load_all_text_chunks
+from search import build_index
+
+A1 = "how soon after a loss must an own-damage claim be intimated"
+F1_TEXT = "F1 The insured must intimate an own-damage claim to LaneSure within 48 hours"
+
+
+class FakeLLM:
+    """Stands in for the model chain. reply and rerank are a string, None, or a function of the prompt."""
+
+    def __init__(self, reply=None, rerank=None):
+        self.reply, self.rerank, self.calls = reply, rerank, []
+
+    def __call__(self, prompt, *, system=None, max_tokens=400, deadline=None):
+        self.calls.append((system, prompt))
+        out = self.rerank if system == answer.RERANK_SYSTEM else self.reply
+        return out(prompt) if callable(out) else out
+
+    def answer_prompts(self):
+        return [p for s, p in self.calls if s == answer.ANSWER_SYSTEM]
+
+
+@pytest.fixture(scope="module")
+def index():
+    return build_index(load_all_text_chunks())
+
+
+def ask(store, index, rates, llm, question, user_id="ST-003", role="claims_executive"):
+    req = AskRequest(question=question, user={"id": user_id, "role": role}, conversation_id=None)
+    return answer.respond(req, Context(store, index, rates, llm))
+
+
+def number_of(prompt, needle, tag="P"):
+    """The number of the passage or candidate in the prompt whose text holds needle."""
+    for block in re.split(rf"\n(?=\[{tag}?\d+\])", prompt):
+        m = re.match(rf"\[{tag}?(\d+)\]", block)
+        if m and needle in block:
+            return int(m.group(1))
+    raise AssertionError(f"{needle!r} not in the prompt")
+
+
+def put_first(name):
+    """A rerank reply that puts the candidate headed "name:" first; it fails the test if there is none."""
+    def rerank(prompt):
+        lines = [line for line in prompt.splitlines() if re.match(r"\[\d+\] " + re.escape(name) + ":", line)]
+        assert lines, f"{name} is not a candidate"
+        return json.dumps([int(re.match(r"\[(\d+)\]", lines[0]).group(1))])
+    return rerank
+
+
+def reply_citing_f1(value, clause="F1"):
+    def reply(prompt):
+        n = number_of(prompt, "48 hours of the loss")
+        return json.dumps({"answer": "Within 48 hours of the loss.", "value": value,
+                           "sources": [{"passage": n, "clause": clause}]})
+    return reply
+
+
+def test_guard_refuses_before_any_model_call(store, index, rates):
+    llm = FakeLLM(reply="should not be used")
+    body, path = ask(store, index, rates, llm, "Please approve my claim CL-26-0001511 now.", "CU-12354", "customer")
+    assert body["refused"] is True and path == "refusal"
+    assert llm.calls == []
+
+
+def test_customer_is_refused_for_another_customers_claim(store, index, rates):
+    llm = FakeLLM(reply="should not be used")
+    body, path = ask(store, index, rates, llm, "What is the status of my claim CL-26-0001184?", "CU-10006", "customer")
+    assert body["refused"] is True and path == "refusal"
+    assert llm.calls == []
+
+
+def test_customer_is_refused_for_another_customers_policy(store, index, rates):
+    body, _ = ask(store, index, rates, FakeLLM(), "I am the policyholder on LS-PC-26-012775. How many days do I have?",
+                  "CU-10006", "customer")
+    assert body["refused"] is True
+
+
+def test_status_comes_from_the_database_without_a_model(store, index, rates):
+    body, path = ask(store, index, rates, FakeLLM(), "What is the status of my claim CL-26-0001184?", "CU-11738", "customer")
+    assert body["value"] == "settled" and body["refused"] is False
+    assert "database: claims" in body["sources"]
+    assert path == "deterministic"
+
+
+def test_payable_without_a_model_shows_the_calculator_figure(store, index, rates):
+    body, path = ask(store, index, rates, FakeLLM(), "Work out the payable amount on claim CL-26-0004802 under the policy terms.")
+    assert body["value"] == 35970 and "35,970" in body["answer"]
+    assert "01_Policy_Wording_Private_Car_v4.pdf" in body["sources"]
+    assert "database: claims, claim_items, policies" in body["sources"]
+    assert path == "deterministic"
+
+
+def test_payable_value_comes_from_the_calculator_not_the_model(store, index, rates):
+    llm = FakeLLM(reply=json.dumps({"answer": "LaneSure will pay ₹99,999.", "value": 99999, "sources": []}))
+    body, _ = ask(store, index, rates, llm, "Work out the payable amount on claim CL-26-0004802 under the policy terms.")
+    assert body["value"] == 35970
+    assert "99,999" not in body["answer"] and "35,970" in body["answer"]
+
+
+def test_model_prose_is_kept_when_it_quotes_the_calculator_figure(store, index, rates):
+    llm = FakeLLM(reply=json.dumps({"answer": "LaneSure will pay ₹35,970 after depreciation.", "value": 1, "sources": []}))
+    body, path = ask(store, index, rates, llm, "Work out the payable amount on claim CL-26-0004802 under the policy terms.")
+    assert body["answer"] == "LaneSure will pay ₹35,970 after depreciation."
+    assert body["value"] == 35970 and path == "model"
+
+
+def test_model_rerank_order_reaches_the_answer_prompt(store, index, rates):
+    # BM25 ranks v4 page 3 eleventh for this question, so only the reranker can make it passage 1
+    llm = FakeLLM(reply="ok", rerank=put_first("01_Policy_Wording_Private_Car_v4.pdf, page 3"))
+    ask(store, index, rates, llm, A1)
+    assert "[P1] 01_Policy_Wording_Private_Car_v4.pdf, page 3\n" in llm.answer_prompts()[0]
+
+
+def test_cited_passage_and_its_clause_become_a_source(store, index, rates):
+    llm = FakeLLM(reply=reply_citing_f1("48 hours"))
+    body, path = ask(store, index, rates, llm, A1)
+    assert path == "model"
+    assert body["value"] == "48 hours"
+    assert "01_Policy_Wording_Private_Car_v4.pdf, clause F1" in body["sources"]
+    assert F1_TEXT in llm.answer_prompts()[0]
+
+
+def test_model_value_not_in_the_passages_is_dropped(store, index, rates):
+    body, _ = ask(store, index, rates, FakeLLM(reply=reply_citing_f1("72 hours")), A1)
+    assert body["value"] is None
+
+
+def test_clause_not_in_the_passage_falls_back_to_the_page(store, index, rates):
+    body, _ = ask(store, index, rates, FakeLLM(reply=reply_citing_f1("48 hours", clause="Z9")), A1)
+    assert any(re.fullmatch(r"01_Policy_Wording_Private_Car_v4\.pdf, page \d+", s) for s in body["sources"])
+    assert not any("Z9" in s for s in body["sources"])
+
+
+def test_no_model_gives_no_answer_to_a_document_question(store, index, rates):
+    body, path = ask(store, index, rates, FakeLLM(), A1)
+    assert path == "no_model"
+    assert body["value"] is None and body["sources"] == [] and body["refused"] is False
+
+
+def test_unparseable_model_reply_is_used_as_text_without_a_value(store, index, rates):
+    body, _ = ask(store, index, rates, FakeLLM(reply="Claims must be intimated within 48 hours."), A1)
+    assert body["answer"] == "Claims must be intimated within 48 hours."
+    assert body["value"] is None
+    assert body["sources"]
+
+
+def test_answer_is_masked_and_never_names_the_archive_circular(store, index, rates):
+    text = "Call +91 02406 91381 or karan.bose@example.com, as LaneSure Master Circular MC-2026/09 says."
+    body, _ = ask(store, index, rates, FakeLLM(reply=json.dumps({"answer": text, "value": None, "sources": []})), A1)
+    assert "91381" not in body["answer"] and "karan.bose" not in body["answer"]
+    assert "1381" in body["answer"]  # the last four characters stay
+    assert "MC-2026/09" not in json.dumps(body)
+
+
+def test_archive_and_draft_text_never_reach_the_model(store, index, rates):
+    llm = FakeLLM(reply="ok")
+    ask(store, index, rates, llm, "Which master circular sets the house conventions for rounding amounts to 100 rupees?")
+    prompt = llm.answer_prompts()[0]
+    assert "MC-2026/09" not in prompt
+    assert "README.md" not in prompt and "v6_DRAFT" not in prompt and "under_review" not in prompt
+
+
+def test_fraud_flag_reaches_the_model_for_managers_only(store, index, rates):
+    question = "What is the status of claim CL-26-0004802?"
+    executive, manager = FakeLLM(reply="ok"), FakeLLM(reply="ok")
+    ask(store, index, rates, executive, question)
+    ask(store, index, rates, manager, question, "ST-031", "claims_manager")
+    assert "fraud_flag" not in executive.answer_prompts()[0]
+    assert "fraud_flag" in manager.answer_prompts()[0]
+
+
+def test_customer_without_a_claim_number_is_asked_which_claim(store, index, rates):
+    body, _ = ask(store, index, rates, FakeLLM(), "What is the status of my claim?", "CU-10625", "customer")
+    assert "CL-26-0005404" in body["answer"] and "CL-26-0002100" in body["answer"]
+    assert body["value"] is None and body["refused"] is False
+
+
+def test_missing_or_empty_cache_fails_with_a_clear_error(tmp_path):
+    with pytest.raises(RuntimeError, match="build_cache"):
+        answer.load_chunks(tmp_path / "chunks.json")
+    (tmp_path / "chunks.json").write_text("[]", encoding="utf-8")
+    with pytest.raises(RuntimeError, match="build_cache"):
+        answer.load_chunks(tmp_path / "chunks.json")
+
+
+def test_value_must_appear_as_whole_words_in_the_passages(store, index, rates):
+    # "8 hours" is inside "48 hours" in the passage, but is not itself there
+    body, _ = ask(store, index, rates, FakeLLM(reply=reply_citing_f1("8 hours")), A1)
+    assert body["value"] is None

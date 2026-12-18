@@ -16,8 +16,12 @@ def _normalise_phone(phone: str) -> str:
 
 class Store:
     def __init__(self, db_path: Path):
-        self.conn = sqlite3.connect(f"file:{db_path}?mode=ro", uri=True)
+        # FastAPI runs routes on worker threads; sharing one connection is safe because it never writes
+        self.conn = sqlite3.connect(f"file:{db_path}?mode=ro", uri=True, check_same_thread=False)
         self.conn.row_factory = sqlite3.Row
+
+    def close(self) -> None:
+        self.conn.close()
 
     def _one(self, sql: str, params: tuple) -> dict | None:
         row = self.conn.execute(sql, params).fetchone()
@@ -56,5 +60,6 @@ class Store:
         return self._all("SELECT * FROM claim_items WHERE claim_no = ? ORDER BY item_id", (claim_no,))
 
     def survey_is_future(self, survey_row: dict) -> bool:
-        # ISO dates compare correctly as strings
-        return survey_row["survey_date"] > SCENARIO_DATE
+        # ISO dates compare correctly as strings; a survey with no date is not a future one
+        survey_date = survey_row.get("survey_date")
+        return bool(survey_date) and survey_date > SCENARIO_DATE

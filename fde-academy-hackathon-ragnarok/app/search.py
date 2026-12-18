@@ -51,7 +51,7 @@ def search(index: Index, query: str, meta_filter: Callable[[dict], bool] = in_fo
 
 def _ask(rerank: Reranker, query: str, candidates: list[Chunk]) -> list[int] | None:
     try:
-        return rerank(query, candidates)
+        return rerank(query, list(candidates))  # a copy, so the reranker cannot change the candidates
     except Exception:  # any reranker failure falls back to BM25 order
         return None
 

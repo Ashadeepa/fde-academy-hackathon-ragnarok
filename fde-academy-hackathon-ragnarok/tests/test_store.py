@@ -15,3 +15,25 @@ def test_customer_by_name_phone_finds_karan_bose(store):
 def test_future_survey_is_flagged(store):
     row = {"survey_date": "2026-12-19"}
     assert store.survey_is_future(row) is True
+
+
+def test_missing_survey_date_is_not_future(store):
+    assert store.survey_is_future({"survey_date": None}) is False
+    assert store.survey_is_future({}) is False
+
+
+def test_store_can_be_used_from_another_thread_and_closed():
+    import threading
+
+    import config
+    from store import Store
+
+    s = Store(config.load().data_dir / "database" / "lanesure_claims.db")
+    seen = []
+    t = threading.Thread(target=lambda: seen.append(s.claim("CL-26-0001184")["status"]))
+    t.start()
+    t.join()
+    assert seen == ["settled"]
+    s.close()
+    with pytest.raises(sqlite3.ProgrammingError):
+        s.claim("CL-26-0001184")
