@@ -26,6 +26,9 @@ PART_GROUP = {
 NIL_DEP_EXCLUDED = "Tyres, tubes and batteries"  # add-on clause N2
 NIL_DEP_CLAIMS_PER_YEAR = 2  # add-on clause N3
 TOTAL_LOSS_SHARE = Decimal("0.75")  # wording clause C7
+# The rate table has no v5 column; v5 Schedules A and B equal v4, so v5 reads the v4 column (owner decision)
+RATE_COLUMN = {"v5": "v4"}
+CONSUMABLES_CAP = {"v5": Decimal(5000)}  # v5 clause C4A; v3 and v4 C4A pay consumables in full
 
 
 @dataclass
@@ -109,12 +112,13 @@ def payable(claim_no: str, store: Store, rates: Rates) -> Payable:
         raise ValueError(f"unknown claim {claim_no}")
     policy = store.policy(claim["policy_no"])
     version = policy["wording_version"]
-    if version not in rates.compulsory_deductible:
+    column = RATE_COLUMN.get(version, version)
+    if column not in rates.compulsory_deductible:
         raise ValueError(f"wording {version} is not in the rate table")
     addons = set(filter(None, (policy["addons"] or "").split(",")))
     items = store.claim_items(claim_no)
 
-    low, high = rates.compulsory_deductible[version]
+    low, high = rates.compulsory_deductible[column]
     compulsory = Decimal(low if policy["engine_cc"] <= rates.deductible_cc_limit else high)
     voluntary = Decimal(policy["voluntary_deductible"] or 0)
     steps: list[tuple[str, int]] = []
@@ -142,7 +146,7 @@ def payable(claim_no: str, store: Store, rates: Rates) -> Payable:
     for item in items:
         cost, item_labour = Decimal(item["part_cost"]), Decimal(item["labour_cost"])
         if item["material"] == "consumable":
-            if "CON" in addons:  # clauses C4, C4A: paid in full in v3 and v4
+            if "CON" in addons:  # clauses C4, C4A; any cap is applied to the total below
                 consumables += cost
                 steps.append((f"{item['part_name']}: consumable, paid under CON", _rupees(cost)))
             else:
@@ -154,7 +158,7 @@ def payable(claim_no: str, store: Store, rates: Rates) -> Payable:
         if item["material"] == "metal":
             rate = _metal_rate(rates, months)
         elif item["material"] in PART_GROUP:
-            rate = rates.depreciation[PART_GROUP[item["material"]]][version]
+            rate = rates.depreciation[PART_GROUP[item["material"]]][column]
         else:
             raise ValueError(f"no depreciation rule for material {item['material']!r}")
         if nil_dep and PART_GROUP.get(item["material"]) != NIL_DEP_EXCLUDED:
@@ -164,6 +168,11 @@ def payable(claim_no: str, store: Store, rates: Rates) -> Payable:
         depreciation += item_dep
         labour += item_labour
         steps.append((f"{item['part_name']}: {item['material']}, part {_rupees(cost)} less {(rate * 100).normalize():f}%", _rupees(cost - item_dep)))
+
+    cap = CONSUMABLES_CAP.get(version)
+    if cap is not None and consumables > cap:
+        steps.append((f"consumables capped at {_rupees(cap)} under {version} clause C4A", -_rupees(consumables - cap)))
+        consumables = cap
 
     total = parts - depreciation + labour + consumables - compulsory - voluntary
     steps += [
