@@ -59,7 +59,7 @@ from config import Settings
 from ingest import Chunk
 from llm import Chain
 from memory import Memory
-from rules import Rules, as_date, fmt_date
+from rules import DATE, Rules, as_date, fmt_date
 from search import Index, Reranker, build_index, rule_source, search
 from store import Store
 
@@ -88,11 +88,17 @@ POLICY_NO = re.compile(r"\bLS-PC-\d{2}-\d{6}\b", re.IGNORECASE)
 PAYABLE = re.compile(r"\b(?:how much|work out|calculate|owe|payable|admissible)\b", re.IGNORECASE)
 NOT_PAYABLE = re.compile(r"\b(?:who|authority|authori[sz]ed?)\b", re.IGNORECASE)  # "who may approve the payable amount"
 STATUS = re.compile(r"\bstatus\b", re.IGNORECASE)
-# A question that leans on the one before it: it opens with "and", "also", "what about"..., or refers to "it" or
-# "the claim". A claim question that names no claim (handlers.CLAIM_INTENTS) is a follow-up too.
-FOLLOW_UP = re.compile(r"^\s*(?:and|also|then|so|what about|how about|same for)\b"
-                       r"|\b(?:it|its|it's|this one|that one|(?:this|that|the same|the) (?:claim|policy))\b",
-                       re.IGNORECASE)
+# A question that leans on the one before it (answer._follows_up): it opens with "and", "also", "what about", "it"...,
+# or refers to "this one" or "the claim". A bare "it" elsewhere counts only in a claim question (handlers.CLAIM_INTENTS).
+FOLLOW_UP_LEAD = re.compile(r"^\s*(?:and|also|then|so|what about|how about|same for|it|its|it's)\b", re.IGNORECASE)
+FOLLOW_UP_REF = re.compile(r"\b(?:this one|that one|(?:this|that|the same|the) (?:claim|policy))\b", re.IGNORECASE)
+PRONOUN = re.compile(r"\b(?:it|its|it's)\b", re.IGNORECASE)
+# A question that gives its own basis, so nothing is carried into it: a policy start (a date, or today), or general
+# phrasing about "a policy", "a claim", "a customer"... An amount (handlers.MONEY_Q) is checked too.
+OWN_BASIS = re.compile(r"(?:start(?:s|ed|ing)?|commenc\w*|began|begins|incepted|on or after|from)\D{0,25}?" + DATE
+                       + r"|\b(?:start(?:s|ed|ing)?|commenc\w*|begins|began)\s+(?:today|tomorrow|yesterday)\b"
+                       r"|\b(?:a|an|any|every|each)\s+(?:[\w-]+\s+){0,2}"
+                       r"(?:polic(?:y|ies)|claims?|customers?|policyholders?|cars?|vehicles?)\b", re.IGNORECASE)
 
 REFUSALS = {
     "approval_request": "I can't approve, settle or release payment on a claim. Those decisions are made by"
@@ -178,7 +184,6 @@ class Turn:
     (None when it refused)."""
     checked: bool = False
     scope: Scope | None = None
-    intent: str | None = None
 
 
 @dataclass
@@ -247,7 +252,7 @@ def _respond(req: AskRequest, ctx: Context, turn: Turn | None = None) -> tuple[d
         return _refusal(reason)
     carried = _carried(question, user, req.conversation_id, ctx.memory)  # after the guard, never before it
     scope = _scope(question, user, ctx.store, ctx.index.chunks, carried)  # a carried number is checked as a named one
-    turn.checked, turn.scope, turn.intent = True, scope, handlers.keyword_intent(question)
+    turn.checked, turn.scope = True, scope
     if scope is None:
         return _refusal("other_customer")
     own = _own_claims(question, user, scope, ctx.store, ctx.index.chunks)
@@ -397,14 +402,26 @@ def _carried(question: str, user: dict, conversation_id: str | None, memory: Mem
     """The claim or policy number a follow-up leaves out, from this person's memory of this conversation: [] when
     the question names its own, is not a follow-up, or there is nothing to carry. Not a permission: the caller
     passes the number through _scope."""
-    if memory is None or CLAIM_NO.search(question) or POLICY_NO.search(question):
-        return []
-    if not FOLLOW_UP.search(question) and handlers.keyword_intent(question) not in handlers.CLAIM_INTENTS:
+    if memory is None or CLAIM_NO.search(question) or POLICY_NO.search(question) or not _follows_up(question):
         return []
     entry = memory.recall(user, conversation_id)
     if entry is None:
         return []
     return [entry.claim] if entry.claim else [entry.policy] if entry.policy else []
+
+
+def _follows_up(question: str) -> bool:
+    """A true follow-up: never a question that gives its own basis (a start date, an amount, "a policy"...); then one
+    that opens with a follow-up word or says "the claim" or "this one"; else a claim question with no number, where an
+    approver question also needs an "it" (a bare approver question may be about any amount)."""
+    if handlers.MONEY_Q.search(question) or OWN_BASIS.search(question):
+        return False
+    if FOLLOW_UP_LEAD.search(question) or FOLLOW_UP_REF.search(question):
+        return True
+    intent = handlers.keyword_intent(question)
+    if intent == "approval_authority":
+        return bool(PRONOUN.search(question))
+    return intent in handlers.CLAIM_INTENTS
 
 
 def _remember(req: AskRequest, memory: Memory, turn: Turn) -> None:
@@ -420,9 +437,9 @@ def _remember(req: AskRequest, memory: Memory, turn: Turn) -> None:
     claims = list(dict.fromkeys(c["claim_no"] for c in scope.claims))
     policies = list(dict.fromkeys(p["policy_no"] for p in scope.policies))
     if len(claims) == 1 and not scope.missing:
-        memory.remember(user, conv, claim=claims[0], intent=turn.intent)
+        memory.remember(user, conv, claim=claims[0])
     elif not claims and len(policies) == 1 and not scope.missing:
-        memory.remember(user, conv, policy=policies[0], intent=turn.intent)
+        memory.remember(user, conv, policy=policies[0])
     elif claims or policies or scope.missing:
         memory.forget(user, conv)
 

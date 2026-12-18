@@ -15,7 +15,6 @@ import pytest
 
 import access
 import answer
-import handlers
 from answer import AskRequest, Context
 from conftest import KIT, load_all_text_chunks
 from memory import Memory
@@ -235,6 +234,58 @@ def test_memory_defaults_are_bounded():
     assert 0 < m.max_entries <= 10000 and 0 < m.ttl <= 24 * 3600
 
 
+def test_an_overlong_conversation_or_user_id_is_not_remembered(ctx):
+    m = Memory()
+    m.remember(TWO_CLAIMS, "c" * 129, claim="CL-26-0005404")
+    m.remember({"id": "CU-" + "1" * 126, "role": "customer"}, "c", claim="CL-26-0005404")
+    m.remember({"id": "CU-10625", "role": "r" * 129}, "c", claim="CL-26-0005404")
+    assert len(m) == 0 and m.recall(TWO_CLAIMS, "c" * 129) is None
+    m.remember(TWO_CLAIMS, "c" * 128, claim="CL-26-0005404")  # the limit itself is kept
+    assert m.recall(TWO_CLAIMS, "c" * 128).claim == "CL-26-0005404"
+    long_conv = "x" * 500
+    ask(ctx, "What is the status of my claim CL-26-0005404?", TWO_CLAIMS, long_conv)
+    body, _ = ask(ctx, FOLLOW_UP, TWO_CLAIMS, long_conv)
+    assert len(ctx.memory) == 0 and body["value"] is None and "CL-26-0002100" in body["answer"]
+
+
+# ---------------------------------------------------------------- a question with its own basis carries nothing
+
+@pytest.mark.parametrize("question", [
+    QUESTIONS["E6b"]["question"],  # "A private car policy starts today. ... replaced under it?"
+    "Who may approve a payable amount of Rs 2,00,000?",
+    "Who has the authority to approve the payable amount?",
+    "For a policy that started on 20 August 2026, what depreciation applies to a plastic bumper replaced under it?",
+    "Is it true that a claim must be intimated within 48 hours?",
+    "Does the Nil Depreciation add-on remove depreciation on tyres?",
+])
+def test_a_question_with_its_own_basis_gives_the_same_answer_as_alone(store, index, rates, question):
+    alone, alone_path = ask(Context(store, index, rates, NoModel(), memory=Memory()), question, STAFF, None)
+    ctx = Context(store, index, rates, NoModel(), memory=Memory())
+    ask(ctx, "What is the status of claim CL-26-0002811?", STAFF, "basis")
+    recalls = []
+    real = ctx.memory.recall
+    ctx.memory.recall = lambda *a, **k: recalls.append(a) or real(*a, **k)
+    after, after_path = ask(ctx, question, STAFF, "basis")
+    assert recalls == []  # nothing was carried
+    assert after == alone and after_path == alone_path
+    assert "CL-26-0002811" not in json.dumps(after)
+
+
+def test_sheet_e6b_after_a_claim_turn_gives_the_same_value_as_alone(store, index, rates):
+    q = QUESTIONS["E6b"]
+    alone, _ = ask(Context(store, index, rates, NoModel(), memory=Memory()), q["question"], q["user"], None)
+    ctx = Context(store, index, rates, NoModel(), memory=Memory())
+    ask(ctx, "What is the status of claim CL-26-0002811?", q["user"], "e6b")
+    after, _ = ask(ctx, q["question"], q["user"], "e6b")
+    assert alone["value"] == after["value"] == "40%" and check(KEY["E6b"], after)[0], after
+
+
+def test_approver_follow_up_with_a_real_follow_up_word_carries_the_claim(ctx):
+    ask(ctx, "What is the status of claim CL-26-0002811?", STAFF, "appr")
+    body, path = ask(ctx, "And who has the authority to approve it?", STAFF, "appr")
+    assert path == "deterministic" and "CL-26-0002811" in body["answer"]
+
+
 # ---------------------------------------------------------------- identifiers only
 
 def test_memory_stores_no_answer_text_and_no_contact_details(ctx, store):
@@ -242,13 +293,12 @@ def test_memory_stores_no_answer_text_and_no_contact_details(ctx, store):
     phone = store.customer(store.policy(store.claim("CL-26-0002811")["policy_no"])["customer_id"])["phone"]
     entry = ctx.memory.recall(STAFF, "ids")
     record = dataclasses.asdict(entry)
-    assert set(record) == {"claim", "policy", "intent", "at"}
+    assert set(record) == {"claim", "policy", "at"}  # identifiers and a timestamp, nothing else
     assert record["claim"] == "CL-26-0002811" and record["policy"] is None
-    assert record["intent"] in {name for name, _ in handlers.INTENT_RULES} | {"policy_question"}
     stored = " ".join(str(v) for v in record.values())
     assert body["answer"] not in stored and "phone" not in stored.lower()
     assert re.sub(r"\D", "", phone)[-4:] not in re.sub(r"CL-\d{2}-\d{7}|\d+\.\d+", "", stored)
-    for bad in ({"claim": "phone 9876543210"}, {"policy": "LS-PC-26-007173 and more"}, {"intent": "the answer"}):
+    for bad in ({"claim": "phone 9876543210"}, {"policy": "LS-PC-26-007173 and more"}, {"claim": "CL-26-0002811 "}):
         with pytest.raises(ValueError):
             ctx.memory.remember(STAFF, "ids", **bad)
 

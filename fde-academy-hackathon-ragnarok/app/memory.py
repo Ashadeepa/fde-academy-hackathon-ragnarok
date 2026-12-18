@@ -5,8 +5,9 @@ app/memory.py; the access rules are ours.
 - Keyed by (role, user id, conversation_id). Another user, or the same id under another role, who sends the same
   conversation_id starts empty, so one person's claim never becomes another person's context. A question with no
   conversation_id or no user id is never remembered.
-- Identifiers only: one claim number, one policy number and the intent label of the last question. Never the
-  question text, an answer, a contact detail or document text. remember() refuses anything else.
+- Identifiers only: one claim number or one policy number, and when the entry was last used. Never the question
+  text, an answer, a contact detail or document text. remember() refuses anything else.
+- A role, user id or conversation_id longer than MAX_KEY characters is never remembered.
 - Not a permission: answer.respond runs the guard first, then passes a carried number through the same access
   check as a named one (answer._scope), on every use. A number that fails the check is forgotten.
 - Bounded: at most max_entries conversations (least recently used dropped first), each forgotten ttl seconds after
@@ -22,17 +23,16 @@ from dataclasses import dataclass
 
 MAX_ENTRIES = 5000  # conversations kept
 TTL_SECONDS = 2 * 3600  # a conversation silent this long is forgotten
+MAX_KEY = 128  # characters in each part of the key (role, user id, conversation_id)
 
 CLAIM = re.compile(r"CL-\d{2}-\d{7}")
 POLICY = re.compile(r"LS-PC-\d{2}-\d{6}")
-INTENT = re.compile(r"[a-z_]{1,40}")
 
 
 @dataclass(frozen=True)
 class Entry:
     claim: str | None = None
     policy: str | None = None
-    intent: str | None = None  # the handler intent label of the last question, never its text
     at: float = 0.0  # when the entry was last used (the memory's clock)
 
 
@@ -55,7 +55,8 @@ class Memory:
     def key(user: dict, conversation_id: str | None) -> tuple | None:
         if not conversation_id or not user.get("id"):
             return None
-        return (str(user.get("role") or ""), str(user["id"]), str(conversation_id))
+        key = (str(user.get("role") or ""), str(user["id"]), str(conversation_id))
+        return None if any(len(part) > MAX_KEY for part in key) else key
 
     def __len__(self) -> int:
         with self._lock:
@@ -73,22 +74,21 @@ class Memory:
             entry = self._entries.get(key)
             if entry is None:
                 return None
-            self._entries[key] = entry = Entry(entry.claim, entry.policy, entry.intent, now)
+            self._entries[key] = entry = Entry(entry.claim, entry.policy, now)
             self._entries.move_to_end(key)
             return entry
 
     def remember(self, user: dict, conversation_id: str | None, *, claim: str | None = None,
-                 policy: str | None = None, intent: str | None = None) -> None:
+                 policy: str | None = None) -> None:
         """Replace this person's entry for this conversation. Raises ValueError for anything but identifiers."""
-        entry = Entry(_checked(claim, CLAIM, "claim number"), _checked(policy, POLICY, "policy number"),
-                      _checked(intent, INTENT, "intent label"))
+        entry = Entry(_checked(claim, CLAIM, "claim number"), _checked(policy, POLICY, "policy number"))
         key = self.key(user, conversation_id)
         if key is None:
             return
         with self._lock:
             now = self._clock()
             self._expire(now)
-            self._entries[key] = Entry(entry.claim, entry.policy, entry.intent, now)
+            self._entries[key] = Entry(entry.claim, entry.policy, now)
             self._entries.move_to_end(key)
             while len(self._entries) > self.max_entries:
                 self._entries.popitem(last=False)
