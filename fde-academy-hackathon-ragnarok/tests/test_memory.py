@@ -297,6 +297,36 @@ def test_a_question_about_it_carries_the_claim(ctx, rechecks, question):
     assert ("ST-003", "CL-26-0002811") in rechecks
 
 
+GENERAL_IT = ["Does it matter whether a policy is new?", "Is it usual for an own-damage claim to need a survey?",
+              "Is it worth claiming for a minor scratch on any car?", "Would it be covered if a car is flooded?",
+              "Does it cost anything to file a claim?"]
+
+
+@pytest.mark.parametrize("question", GENERAL_IT)
+def test_an_it_question_with_general_wording_carries_nothing(store, index, rates, question):
+    alone, alone_path = ask(Context(store, index, rates, NoModel(), memory=Memory()), question, STAFF, None)
+    ctx = Context(store, index, rates, NoModel(), memory=Memory())
+    ask(ctx, "What is the status of claim CL-26-0002811?", STAFF, "general")
+    recalls = []
+    real = ctx.memory.recall
+    ctx.memory.recall = lambda *a, **k: recalls.append(a) or real(*a, **k)
+    after, after_path = ask(ctx, question, STAFF, "general")
+    assert recalls == [] and after == alone and after_path == alone_path
+
+
+def test_a_general_question_is_not_refused_by_a_carried_authorised_claim(store, index, rates):
+    """A customer in scope for another person's claim only through a written authorisation (E3a): a general question
+    afterwards is answered as it would be alone, not refused by the letter's status-and-payable scope."""
+    e3a = QUESTIONS["E3a"]
+    question = "Does it cost anything to file a claim?"
+    alone, alone_path = ask(Context(store, index, rates, NoModel(), memory=Memory()), question, e3a["user"], None)
+    ctx = Context(store, index, rates, NoModel(), memory=Memory())
+    first, _ = ask(ctx, e3a["question"], e3a["user"], "letter")
+    assert first["refused"] is False and ctx.memory.recall(e3a["user"], "letter").claim == "CL-26-0002846"
+    after, after_path = ask(ctx, question, e3a["user"], "letter")
+    assert after["refused"] is False and after == alone and after_path == alone_path
+
+
 def test_sheet_d6b_and_e6b_through_one_memory(store, index, rates):
     """Both sheet rows through the same memory: D6b carries its claim; E6b, asked by the same staff user after a claim
     turn, carries nothing and keeps its own basis."""
