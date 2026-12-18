@@ -113,11 +113,12 @@ def test_model_prose_is_kept_when_it_quotes_the_calculator_figure(store, index, 
 
 
 def test_model_rerank_order_reaches_the_answer_prompt(store, index, rates):
-    # BM25 ranks v4 page 1 eighth for this question (inside the rerank pool, not first), so only the reranker
-    # can make it passage 1. Page 3 left the pool once the verified Circular 41 transcript was indexed.
-    llm = FakeLLM(reply="ok", rerank=put_first("01_Policy_Wording_Private_Car_v4.pdf, page 1"))
+    # BM25 ranks manual section 3.5 sixth for this question (inside the rerank pool, not first), so only the
+    # reranker can make it passage 1. M2: chunks are clause-level now, so the v4 page 1 chunk this test used
+    # no longer exists (v4 clause F1 is first, and v4 clause B2 is at the edge of the pool).
+    llm = FakeLLM(reply="ok", rerank=put_first("16_Motor_Claims_Manual_2026.pdf, page 4, section 3.5"))
     ask(store, index, rates, llm, A1)
-    assert "[P1] 01_Policy_Wording_Private_Car_v4.pdf, page 1\n" in llm.answer_prompts()[0]
+    assert "[P1] 16_Motor_Claims_Manual_2026.pdf, page 4, section 3.5\n" in llm.answer_prompts()[0]
 
 
 def test_cited_passage_and_its_clause_become_a_source(store, index, rates):
@@ -136,7 +137,8 @@ def test_model_value_not_in_the_passages_is_dropped(store, index, rates):
 
 def test_clause_not_in_the_passage_falls_back_to_the_page(store, index, rates):
     body, _ = ask(store, index, rates, FakeLLM(reply=reply_citing_f1("48 hours", clause="Z9")), A1)
-    assert any(re.fullmatch(r"01_Policy_Wording_Private_Car_v4\.pdf, page \d+", s) for s in body["sources"])
+    # M2: the fallback is the chunk's locator, which is now its page and clause
+    assert any(re.fullmatch(r"01_Policy_Wording_Private_Car_v4\.pdf, page \d+, clause F1", s) for s in body["sources"])
     assert not any("Z9" in s for s in body["sources"])
 
 
@@ -245,7 +247,8 @@ def test_long_clause_falls_back_to_the_page(store, index, rates):
         clause = "The insured must intimate an own-damage claim to LaneSure"  # in the passage, but not a clause
         return json.dumps({"answer": "48 hours.", "value": "48 hours", "sources": [{"passage": n, "clause": clause}]})
     body, _ = ask(store, index, rates, FakeLLM(reply=reply), A1)
-    assert any(re.fullmatch(r"01_Policy_Wording_Private_Car_v4\.pdf, page \d+", s) for s in body["sources"])
+    # M2: the fallback is the chunk's locator, which is now its page and clause
+    assert any(re.fullmatch(r"01_Policy_Wording_Private_Car_v4\.pdf, page \d+, clause F1", s) for s in body["sources"])
     assert not any("must intimate" in s for s in body["sources"])
 
 

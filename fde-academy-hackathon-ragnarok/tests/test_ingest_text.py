@@ -30,7 +30,7 @@ def test_password_in_document_text_is_withheld(tmp_path):
 
 def test_archive_is_tagged():
     chunks = load_text(Path("data/documents/_archive/08_Customer_FAQ_2025.md"))
-    assert chunks and all(c.meta["status"] == "archive" for c in chunks)
+    assert chunks and all(c.meta["status"] == "archived" for c in chunks)  # M2: the status taxonomy says archived
 
 
 def test_withdrawal_circular_sets_the_end_date_of_the_withdrawn_circular():

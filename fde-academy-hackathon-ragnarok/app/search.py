@@ -17,9 +17,43 @@ Reranker = Callable[[str, list[Chunk]], list[int] | None]
 RERANK_POOL = 12  # BM25 candidates handed to the reranker
 
 
+# The chunk statuses tools/build_cache.py writes (meta.status). Only in_force is answer context by default.
+STATUSES = ("in_force", "summary", "archived", "draft", "other_insurer", "irrelevant", "proposed",
+            "under_review", "unreadable", "restricted", "superseded")
+# Records (meta.doc_type): what happened on a claim, never a source of LaneSure's rules.
+RECORD_TYPES = frozenset({"email", "transcript", "IT export", "claim file", "SIU file", "audit report"})
+
+
 def in_force(meta: dict) -> bool:
-    """The default filter: archived and draft documents are never answer context."""
-    return meta.get("status") not in ("archive", "draft")
+    """The default filter: only in-force chunks are answer context. Summaries (FAQ, brochure), archived,
+    draft, proposed, under-review, superseded, other insurers', irrelevant, unreadable and restricted
+    chunks never are."""
+    return meta.get("status") == "in_force"
+
+
+def is_record(meta: dict) -> bool:
+    return meta.get("doc_type") in RECORD_TYPES
+
+
+def rule_source(meta: dict) -> bool:
+    """The filter for rule search: in force and not a record. It reads only the metadata, never the
+    question, so no word in a question can bring a record back."""
+    return in_force(meta) and not is_record(meta)
+
+
+def wording_versions(chunks: list[Chunk]) -> dict[str, str]:
+    """{wording version: effective date} of the in-force policy wordings, as their own headers state."""
+    return {c.meta["wording_version"]: c.meta["effective_from"] for c in chunks
+            if c.meta.get("doc_type") == "wording" and in_force(c.meta)
+            and c.meta.get("wording_version") and c.meta.get("effective_from")}
+
+
+def wording_version_for(start, versions: dict[str, str]) -> str | None:
+    """The wording that governs a policy, by its start date (clause A2): the latest in-force wording whose
+    effective date is on or before the start. None when the start is before every wording held."""
+    start = str(start)[:10]
+    held = sorted((eff, v) for v, eff in versions.items() if eff <= start)
+    return held[-1][1] if held else None
 
 
 @dataclass

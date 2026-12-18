@@ -5,18 +5,18 @@ from search import build_index, search
 
 def test_search_returns_clause_for_reporting_deadline():
     idx = build_index(load_all_text_chunks())
-    hits = search(idx, "how soon after a loss must an own-damage claim be intimated", lambda m: m["status"] != "archive")
+    hits = search(idx, "how soon after a loss must an own-damage claim be intimated", lambda m: m["status"] != "archived")
     assert any("Policy_Wording" in c.source for c in hits[:4])
 
 
-def _chunk(source: str, text: str, status: str = "in force") -> Chunk:
+def _chunk(source: str, text: str, status: str = "in_force") -> Chunk:  # M2: the status taxonomy (search.STATUSES)
     return Chunk(source, "para 1", text, {"status": status})
 
 
 TOY = [
     _chunk("a.md", "towing charges are paid up to a limit"),
     _chunk("b.md", "towing towing charges for a breakdown"),
-    _chunk("c.md", "towing rule from an old circular", status="archive"),
+    _chunk("c.md", "towing rule from an old circular", status="archived"),
     _chunk("d.md", "towing rule in a proposed circular", status="draft"),
     _chunk("e.md", "glass damage is covered"),
     _chunk("f.md", "fire and theft are covered"),

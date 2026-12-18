@@ -41,9 +41,9 @@ def test_no_question_names_the_withdrawn_circular():
 def _toy(n: int) -> list[Chunk]:
     """n chunks that match "towing", the first scoring highest, and twice as many that do not (so the
     term is in under half the chunks and keeps a positive BM25 weight)."""
-    hits = [Chunk(f"{i}.md", "para 1", "towing " * (n - i) + "filler words", {"status": "in force"})
+    hits = [Chunk(f"{i}.md", "para 1", "towing " * (n - i) + "filler words", {"status": "in_force"})
             for i in range(n)]
-    misses = [Chunk(f"glass{i}.md", "para 1", "glass damage filler words", {"status": "in force"})
+    misses = [Chunk(f"glass{i}.md", "para 1", "glass damage filler words", {"status": "in_force"})
               for i in range(2 * n)]
     return hits + misses
 

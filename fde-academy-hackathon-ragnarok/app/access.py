@@ -15,6 +15,10 @@ STAFF_ROLES = {"claims_executive", "claims_manager"}
 AADHAAR = re.compile(r"(?<!\d)\d{4}\s?\d{4}\s?(\d{4})(?!\d)")
 # A run of digits, spaces and an optional leading +, starting and ending on a digit.
 PHONE_RUN = re.compile(r"\+?\d[\d ]*\d")
+# A phone number in any form the data room writes one: an optional country code (+91), then optional mask
+# characters (•, * or two or more X) left by an earlier masking, then the digits. "+91 ••••• 41692" is one.
+_PHONE = re.compile(r"(?:\+\d{1,3}[ \-]?)?(?:[•*][•* ]*|X{2,}[X ]*)?\d[\d ]*\d")
+_PHONE_MASKS = re.compile(r"[+•*X]")
 # An email address; the domain must end on a word character, so a full stop after it is left out.
 EMAIL = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
 # Internal records a customer never reads: approval emails, IT tickets, helpline calls, the per-claim scans
@@ -69,15 +73,20 @@ def phone_numbers(text: str) -> list[str]:
 
 
 def _mask_phone_run(match: re.Match) -> str:
+    """Every digit but the last four becomes X, and so does a leading +. A run is a phone number when it is
+    10 or more characters long, has 10 or more digits, or is partly masked already and still shows more
+    than four digits (owner ruling: the last four, for every role)."""
     run = match.group(0)
-    if len(run) < 10:
+    digits = [i for i, ch in enumerate(run) if ch.isdigit()]
+    partly_masked = bool(_PHONE_MASKS.search(run))
+    if not (len(run) >= 10 or len(digits) >= 10 or (partly_masked and len(digits) > 4)):
         return run
-    head, tail = run[:-4], run[-4:]
-    return re.sub(r"[\d+]", "X", head) + tail
+    keep = set(digits[-4:])
+    return "".join("X" if (ch.isdigit() and i not in keep) or ch == "+" else ch for i, ch in enumerate(run))
 
 
 def mask_phone(text: str) -> str:
-    return PHONE_RUN.sub(_mask_phone_run, text)
+    return _PHONE.sub(_mask_phone_run, text)
 
 
 def mask_aadhaar(text: str) -> str:
