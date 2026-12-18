@@ -223,10 +223,13 @@ def test_internal_records_about_other_claims_never_reach_a_customers_prompt(stor
 
 @pytest.mark.parametrize("question,source", [(HELPLINE_Q, "13_Helpline_Call_Transcripts.md"),
                                              (APPROVAL_Q, "12_Approval_Emails.csv")])
-def test_staff_still_see_internal_records(store, index, rates, question, source):
+def test_staff_no_longer_get_internal_records_in_the_model_prompt(store, index, rates, question, source):
+    # M7 fix round 2 (owner ruling): the reranker and the answer prompt get rule sources only, for every role.
+    # Records answer only through the deterministic handlers.
     llm = FakeLLM(reply="ok")
     ask(store, index, rates, llm, question)
-    assert source in llm.answer_prompts()[0]
+    assert source not in llm.answer_prompts()[0]
+    assert not any(source in p for _, p in llm.calls)
 
 
 def test_empty_question_gets_a_prompt_to_ask_without_search_or_model(store, index, rates):

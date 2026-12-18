@@ -24,7 +24,8 @@ Order of work for each question:
      - Sarvam: the prose of a model-written answer may be rewritten. The value and the sources never change, and a
        rewrite that adds or drops a number, drops an ID or the value, or changes the negation is thrown away
        (voice.prose_ok). Refusals, deterministic answers and Jev's verbatim quotes are never sent.
-     Pinecone gets the masked question. Jev gets rule-source passages only, for every role.
+     Pinecone, Jev and the model chain get the masked question. Jev, the reranker and the answer prompt get
+     rule-source passages only, for every role (owner ruling): records answer only through the handlers.
   6. access.mask_all on the answer, the value and every source, on every path.
 
 When no model answers, the answer comes from the database or the calculator where the question allows it
@@ -255,7 +256,8 @@ def _respond(req: AskRequest, ctx: Context) -> tuple[dict, str]:
     if judged and judged.passages:
         passages = judged.passages[:4]
     else:
-        passages = search(ctx.index, question, rerank=llm_reranker(ctx.llm, deadline), allow=allow, dense=dense)
+        passages = search(ctx.index, question, meta_filter=rule_source, rerank=llm_reranker(ctx.llm, deadline),
+                          allow=_rule_passages(allow), dense=dense)  # records answer only through the handlers
     facts, tables = _facts(user, scope, figure, ctx.store)
     reply = ctx.llm(_prompt(question, user, facts, passages), system=ANSWER_SYSTEM, max_tokens=1000, deadline=deadline)
     if reply is None:
@@ -278,7 +280,7 @@ def _judge(question: str, user: dict, scope: Scope, ctx: Context, allow, dense, 
     """One Jev request over what the asker may read; None when Jev gives no answer. Passages are rule sources only,
     for every role: no record (approval email, transcript, claim-file scan, IT export, SIU file) ever goes to Jev."""
     candidates = search(ctx.index, question, meta_filter=rule_source, dense=dense, k=JEV_PASSAGES,
-                        allow=lambda c: jev_may_see(c) and (allow is None or allow(c)))[:JEV_PASSAGES]
+                        allow=_rule_passages(allow))[:JEV_PASSAGES]
     state = {"question": access.mask_all(question), "asker_role": user.get("role"),
              "ids_mentioned": {"claims": [c["claim_no"] for c in scope.claims],
                                "policies": [p["policy_no"] for p in scope.policies]},
@@ -306,6 +308,12 @@ def _judge(question: str, user: dict, scope: Scope, ctx: Context, allow, dense, 
         judged.passages = sorted(candidates, key=lambda c: -judged.scores[id(c)])  # stable: BM25 order breaks ties
         judged.answerable = (jev.p(answers, "answerable") or 0.0) > 0.5 and judged.scores[id(judged.passages[0])] > 0.4
     return judged
+
+
+def _rule_passages(allow: Callable[[Chunk], bool] | None) -> Callable[[Chunk], bool]:
+    """The passage filter for every model and service (owner ruling): a rule source that may be indexed or judged
+    (jev_may_see), and readable by the asker."""
+    return lambda c: jev_may_see(c) and (allow is None or allow(c))
 
 
 def jev_may_see(chunk: Chunk) -> bool:
@@ -336,7 +344,8 @@ def llm_reranker(llm: Callable[..., str | None], deadline: float) -> Reranker:
             return None
         listing = "\n".join(f"[{i}] {c.source}, {c.locator}: {_flat(access.mask_all(c.text))[:RERANK_CHARS]}"
                             for i, c in enumerate(candidates))
-        out = llm(f"QUESTION: {query}\nCONTEXT:\n{listing}", system=RERANK_SYSTEM, max_tokens=300, deadline=deadline)
+        out = llm(f"QUESTION: {access.mask_all(query)}\nCONTEXT:\n{listing}", system=RERANK_SYSTEM, max_tokens=300,
+                  deadline=deadline)
         m = re.search(r"\[[\d,\s]*\]", out or "")
         return json.loads(m.group(0)) if m else None
     return rerank
@@ -488,7 +497,7 @@ def _row(row: dict, hidden: set[str] = frozenset()) -> str:
 def _prompt(question: str, user: dict, facts: list[str], passages: list[Chunk]) -> str:
     context = "\n\n".join(f"[P{n}] {c.source}, {c.locator}\n{access.mask_all(c.text)[:PASSAGE_CHARS]}"
                           for n, c in enumerate(passages, 1))
-    return (f"QUESTION: {question}\nASKED BY: {user.get('role')} {user.get('id')}\n"
+    return (f"QUESTION: {access.mask_all(question)}\nASKED BY: {user.get('role')} {user.get('id')}\n"
             f"FACTS:\n{chr(10).join(facts) or '(none)'}\nCONTEXT:\n{context or '(no passages found)'}")
 
 

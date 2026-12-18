@@ -644,7 +644,7 @@ def test_prose_check_keeps_a_faithful_rewrite():
     assert voice.prose_ok("Report it within 48 hours of the loss.", "You must report it within 48 hours of the loss.",
                           "48 hours")
     assert voice.prose_ok("No. Tyres are not covered under Nil Depreciation.",
-                          "Tyres are not covered by Nil Depreciation.", "no")
+                          "No, tyres are not covered by Nil Depreciation.", "no")
 
 
 def test_jev_cannot_decline_or_reroute_a_computed_figure(store, index, rates):
@@ -655,3 +655,62 @@ def test_jev_cannot_decline_or_reroute_a_computed_figure(store, index, rates):
                                                                    "probabilities": {"claim_count": 0.99}}})
     body, path = ask(ctx_for(store, index, rates, judge=judge), question)
     assert len(judge.calls) == 1 and body == base and path == base_path and body["refused"] is False
+
+
+# ---------------------------------------------------------------- fix round 2: the model chain sees rule sources only
+
+RECORD_QUESTIONS = ["Tell me about claim CL-26-0004802.", "What did the approval email say about the claim?",
+                    "What did the caller say on the helpline about the claim?"]
+
+
+def prompt_chunks(prompt, index, tag):
+    """The chunks named by the passage headers in a rerank listing ("[0] source, locator: ...") or an answer
+    prompt ("[P1] source, locator")."""
+    by_name = {f"{c.source}, {c.locator}": c for c in index.chunks}
+    heads = re.findall(rf"^\[{tag}\d+\] (.+?)(?::\s|$)", prompt, re.M)
+    out = []
+    for head in heads:
+        chunk = by_name.get(head) or next((c for n, c in by_name.items() if head.startswith(n)), None)
+        assert chunk is not None, head
+        out.append(chunk)
+    return out
+
+
+@pytest.mark.parametrize("question", RECORD_QUESTIONS)
+def test_the_model_chain_sees_rule_sources_only_for_staff(store, index, rates, question):
+    from test_answer import FakeLLM
+
+    assert any(is_record(c) for c in search(index, question, k=8))  # the old in-force search sent records
+    for role, uid in (("claims_executive", "ST-003"), ("claims_manager", "ST-031")):
+        llm = FakeLLM(reply=None, rerank="[0]")
+        body, path = ask(ctx_for(store, index, rates, llm=llm), question, uid, role)  # no Jev scores
+        reranks = [p for s, p in llm.calls if s == answer.RERANK_SYSTEM]
+        prompts = llm.answer_prompts()
+        assert reranks and prompts
+        for chunk in [c for p in reranks for c in prompt_chunks(p, index, "")] \
+                + [c for p in prompts for c in prompt_chunks(p, index, "P")]:
+            assert not is_record(chunk), chunk.source
+            assert chunk.meta.get("status") == "in_force"
+        assert not any(name in p for p in reranks + prompts for name in access.INTERNAL_RECORDS)
+
+
+def test_the_model_chain_gets_the_masked_question(store, index, rates):
+    from test_answer import FakeLLM
+
+    llm = FakeLLM(reply=None, rerank="[0]")
+    question = ("My mobile is 98765 43210, my email ravi.k@example.com and Aadhaar 1234 5678 9012. "
+                "What can I give LaneSure instead of a lost RC book?")
+    ask(ctx_for(store, index, rates, llm=llm), question)
+    sent = [p for _, p in llm.calls]
+    assert len(sent) >= 2  # the reranker and the answer prompt
+    for raw in ("98765 43210", "9876543210", "ravi.k@example.com", "1234 5678 9012", "123456789012"):
+        assert not any(raw in p for p in sent), raw
+    assert all("3210" in p and "9012" in p for p in sent)
+
+
+def test_prose_check_counts_negations():
+    import voice
+
+    assert voice.prose_ok("No. Glass is not covered.", "Glass is covered, no exclusions apply.", "no") is False
+    assert voice.prose_ok("No. Glass is not covered.", "Glass is not covered under this add-on.", "no") is False
+    assert voice.prose_ok("No. Glass is not covered.", "No, glass is not covered.", "no") is True

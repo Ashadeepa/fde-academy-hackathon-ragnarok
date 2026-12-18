@@ -131,7 +131,7 @@ def rephrase(question: str, text: str, value=None, timeout: float | None = None)
 
 def prose_ok(original: str, new: str, value=None) -> bool:
     """A rewrite is kept only if it has exactly the original's numbers (none added, none dropped), no number written
-    as a word that the original lacks, every ID, the value, and the same negation (so a yes or a no cannot flip)."""
+    as a word that the original lacks, every ID, the value, and the same number of negations (so a yes or a no cannot flip)."""
     if not new or new.upper().startswith("NOT_FOUND") or len(new) > max(3 * len(original), 800):
         return False
     if _numbers(new) != _numbers(original):
@@ -144,7 +144,7 @@ def prose_ok(original: str, new: str, value=None) -> bool:
         return True
     v = str(value).strip().lower()
     if v in ("yes", "no"):
-        return bool(NEGATION.search(new)) == bool(NEGATION.search(original))
+        return len(NEGATION.findall(new)) == len(NEGATION.findall(original))
     if v == "not_found":
         return True
     norm = _norm(str(value))
