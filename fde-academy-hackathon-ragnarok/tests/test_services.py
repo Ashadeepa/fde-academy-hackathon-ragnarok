@@ -714,3 +714,20 @@ def test_prose_check_counts_negations():
     assert voice.prose_ok("No. Glass is not covered.", "Glass is covered, no exclusions apply.", "no") is False
     assert voice.prose_ok("No. Glass is not covered.", "Glass is not covered under this add-on.", "no") is False
     assert voice.prose_ok("No. Glass is not covered.", "No, glass is not covered.", "no") is True
+
+
+@pytest.mark.parametrize("value", [None, True, "Schedule A", "not_found", "48 hours"])
+def test_negation_count_applies_to_every_value(value):
+    import voice
+
+    original = "No. Glass is not covered under Schedule A within 48 hours."
+    assert voice.prose_ok(original, "Glass is covered under Schedule A within 48 hours, no exclusions apply.",
+                          value) is False
+    assert voice.prose_ok(original, "Glass is covered under Schedule A within 48 hours.", value) is False
+    assert voice.prose_ok(original, "No, glass is not covered under Schedule A within 48 hours.", value) is True
+
+
+def test_a_free_text_model_answer_cannot_flip_its_negation():
+    import voice
+
+    assert voice.prose_ok("No. X is not covered.", "X is covered, no exclusions apply.", None) is False

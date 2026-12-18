@@ -352,8 +352,9 @@ def llm_reranker(llm: Callable[..., str | None], deadline: float) -> Reranker:
 
 
 def _readable_by(user: dict, store: Store) -> Callable[[Chunk], bool] | None:
-    """Staff search every in-force chunk. Anyone else sees no internal record, and no chunk that names
-    a claim, policy or customer other than their own."""
+    """The asker's filter, applied on top of the rule-source filter every search uses (_rule_passages): None for
+    staff, who may read any rule source. Anyone else also sees no internal record, and no chunk that names a claim,
+    policy or customer other than their own."""
     if user.get("role") in access.STAFF_ROLES:
         return None
     own = {user.get("id")} | {c["claim_no"] for c in store.claims_for_customer(user.get("id"))} \
