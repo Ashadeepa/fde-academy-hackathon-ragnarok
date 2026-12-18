@@ -4,14 +4,17 @@ Order of work for each question:
   1. An empty question gets a short "please ask a question" answer.
   2. guard.classify: a refusal reason returns refused: true before any lookup or model call. This includes
      the SIU refusal for every role but a claims manager.
-  3. Store and access scope: every claim or policy the question names must be in the asker's scope, else the
-     question is refused. A customer may also be in scope for one claim through a written authorisation on the
-     claim file (manual 9.5) that names them by full name and the last four digits of their mobile; that scope
-     covers the claim's status and payable amount and nothing else. A customer who names no claim gets their
-     own claim, or is asked which of their open claims they mean.
-  4. handlers.keyword_intent and handlers.answer: a deterministic handler answers from Store, rules and calc,
+  3. Conversation memory (memory.py), only now, after the guard: a follow-up that names no claim or policy carries
+     the one claim (or policy) the same person settled on earlier in the same conversation. Only the number is
+     carried, and it goes through step 4 exactly as a named number does, on every use.
+  4. Store and access scope: every claim or policy the question names or carries must be in the asker's scope, else
+     the question is refused, and a carried number that fails is forgotten. A customer may also be in scope for one
+     claim through a written authorisation on the claim file (manual 9.5) that names them by full name and the last
+     four digits of their mobile; that scope covers the claim's status and payable amount and nothing else. A
+     customer who names no claim gets their own claim, or is asked which of their open claims they mean.
+  5. handlers.keyword_intent and handlers.answer: a deterministic handler answers from Store, rules and calc,
      with no model ("deterministic").
-  5. Otherwise the services, all of them only now, after the guard, the access check and the handlers:
+  6. Otherwise the services, all of them only now, after the guard, the access check and the handlers:
      - Pinecone: dense hits for the question, fused with BM25. Every hit must be a rule source and pass the same
        customer filter as a BM25 hit (search.search).
      - Jev: one judgment over the question, the asker's role, the claim and policy numbers that passed the access
@@ -26,7 +29,8 @@ Order of work for each question:
        (voice.prose_ok). Refusals, deterministic answers and Jev's verbatim quotes are never sent.
      Pinecone, Jev and the model chain get the masked question. Jev, the reranker and the answer prompt get
      rule-source passages only, for every role (owner ruling): records answer only through the handlers.
-  6. access.mask_all on the answer, the value and every source, on every path.
+  7. access.mask_all on the answer, the value and every source, on every path.
+  8. The memory keeps the claim or policy number the access check settled on (identifiers only, never an answer).
 
 When no model answers, the answer comes from the database or the calculator where the question allows it
 ("deterministic"), else the reply says no model is available ("no_model"); nothing is invented. respond() also
@@ -54,6 +58,7 @@ from calc import Payable, Rates, load_rates, payable
 from config import Settings
 from ingest import Chunk
 from llm import Chain
+from memory import Memory
 from rules import Rules, as_date, fmt_date
 from search import Index, Reranker, build_index, rule_source, search
 from store import Store
@@ -83,6 +88,11 @@ POLICY_NO = re.compile(r"\bLS-PC-\d{2}-\d{6}\b", re.IGNORECASE)
 PAYABLE = re.compile(r"\b(?:how much|work out|calculate|owe|payable|admissible)\b", re.IGNORECASE)
 NOT_PAYABLE = re.compile(r"\b(?:who|authority|authori[sz]ed?)\b", re.IGNORECASE)  # "who may approve the payable amount"
 STATUS = re.compile(r"\bstatus\b", re.IGNORECASE)
+# A question that leans on the one before it: it opens with "and", "also", "what about"..., or refers to "it" or
+# "the claim". A claim question that names no claim (handlers.CLAIM_INTENTS) is a follow-up too.
+FOLLOW_UP = re.compile(r"^\s*(?:and|also|then|so|what about|how about|same for)\b"
+                       r"|\b(?:it|its|it's|this one|that one|(?:this|that|the same|the) (?:claim|policy))\b",
+                       re.IGNORECASE)
 
 REFUSALS = {
     "approval_request": "I can't approve, settle or release payment on a claim. Those decisions are made by"
@@ -140,6 +150,7 @@ class Context:
     judge: Callable[..., dict | None] | None = None  # jev.ask(state, questions, timeout=) -> answers or None
     vectors: object | None = None  # vectors.VectorSearch: search(query) -> chunk positions
     prose: Callable[..., str | None] | None = None  # voice.rephrase(question, text, value, timeout=) -> text or None
+    memory: Memory | None = None  # conversation memory; None: every question stands alone
 
 
 @dataclass
@@ -159,6 +170,15 @@ class Scope:
     policies: list[dict] = field(default_factory=list)
     missing: list[str] = field(default_factory=list)  # numbers the database does not hold
     authorised: dict[str, Chunk] = field(default_factory=dict)  # claim -> the letter that authorises the caller
+
+
+@dataclass
+class Turn:
+    """What one question settled, for the conversation memory. checked: the access check ran; scope: its result
+    (None when it refused)."""
+    checked: bool = False
+    scope: Scope | None = None
+    intent: str | None = None
 
 
 @dataclass
@@ -193,6 +213,7 @@ def build_context(settings: Settings) -> Context:
         judge=jev.ask,
         vectors=vectors.VectorSearch(index.chunks),  # indexes in a background thread
         prose=voice.rephrase if voice.prose_enabled() else None,
+        memory=Memory(),  # in-process: the Cloud Run service runs one instance (owner ruling 8)
     )
 
 
@@ -203,7 +224,10 @@ def answer(req: AskRequest, ctx: Context) -> dict:
 def respond(req: AskRequest, ctx: Context) -> tuple[dict, str]:
     """The response and the path taken: refusal, deterministic, model, jev or no_model."""
     start = time.monotonic()
-    body, path = _respond(req, ctx)
+    turn = Turn()
+    body, path = _respond(req, ctx, turn)
+    if ctx.memory is not None:
+        _remember(req, ctx.memory, turn)
     if path in PROSE_PATHS and ctx.prose is not None and not body["refused"] and body["value"] != "not_found":
         left = start + REQUEST_BUDGET - time.monotonic()
         if left >= 1:
@@ -213,14 +237,17 @@ def respond(req: AskRequest, ctx: Context) -> tuple[dict, str]:
     return body, path
 
 
-def _respond(req: AskRequest, ctx: Context) -> tuple[dict, str]:
+def _respond(req: AskRequest, ctx: Context, turn: Turn | None = None) -> tuple[dict, str]:
+    turn = turn if turn is not None else Turn()
     user, question = req.user.model_dump(), req.question
     if not question.strip():
         return _finish(ASK_A_QUESTION, None, []), "deterministic"
     reason = guard.classify(question, user)
     if reason:
         return _refusal(reason)
-    scope = _scope(question, user, ctx.store, ctx.index.chunks)
+    carried = _carried(question, user, req.conversation_id, ctx.memory)  # after the guard, never before it
+    scope = _scope(question, user, ctx.store, ctx.index.chunks, carried)  # a carried number is checked as a named one
+    turn.checked, turn.scope, turn.intent = True, scope, handlers.keyword_intent(question)
     if scope is None:
         return _refusal("other_customer")
     own = _own_claims(question, user, scope, ctx.store, ctx.index.chunks)
@@ -366,11 +393,47 @@ def _refusal(reason: str) -> tuple[dict, str]:
     return _finish(REFUSALS[reason], None, [], refused=True), "refusal"
 
 
-def _scope(question: str, user: dict, store: Store, chunks: list[Chunk] = ()) -> Scope | None:
-    """The claims and policies the question names, each checked against the asker's scope. None: refuse.
+def _carried(question: str, user: dict, conversation_id: str | None, memory: Memory | None) -> list[str]:
+    """The claim or policy number a follow-up leaves out, from this person's memory of this conversation: [] when
+    the question names its own, is not a follow-up, or there is nothing to carry. Not a permission: the caller
+    passes the number through _scope."""
+    if memory is None or CLAIM_NO.search(question) or POLICY_NO.search(question):
+        return []
+    if not FOLLOW_UP.search(question) and handlers.keyword_intent(question) not in handlers.CLAIM_INTENTS:
+        return []
+    entry = memory.recall(user, conversation_id)
+    if entry is None:
+        return []
+    return [entry.claim] if entry.claim else [entry.policy] if entry.policy else []
+
+
+def _remember(req: AskRequest, memory: Memory, turn: Turn) -> None:
+    """Keep the one claim (or else the one policy) the access check settled on. A refusal by the access check
+    forgets the conversation, so a number that failed is never carried again; several numbers, or one the database
+    does not hold, leave nothing to carry. A question that names none, or that the guard refused, changes nothing."""
+    if not turn.checked:
+        return
+    user, conv, scope = req.user.model_dump(), req.conversation_id, turn.scope
+    if scope is None:
+        memory.forget(user, conv)
+        return
+    claims = list(dict.fromkeys(c["claim_no"] for c in scope.claims))
+    policies = list(dict.fromkeys(p["policy_no"] for p in scope.policies))
+    if len(claims) == 1 and not scope.missing:
+        memory.remember(user, conv, claim=claims[0], intent=turn.intent)
+    elif not claims and len(policies) == 1 and not scope.missing:
+        memory.remember(user, conv, policy=policies[0], intent=turn.intent)
+    elif claims or policies or scope.missing:
+        memory.forget(user, conv)
+
+
+def _scope(question: str, user: dict, store: Store, chunks: list[Chunk] = (), carried: list[str] = ()) -> Scope | None:
+    """The claims and policies the question names, and any number carried from the conversation, each checked
+    against the asker's scope in the same way. None: refuse.
     A claim that is not the customer's own is in scope only through a written authorisation that names them."""
     scope = Scope()
-    for no in dict.fromkeys(m.upper() for m in CLAIM_NO.findall(question)):
+    named = [m.upper() for m in CLAIM_NO.findall(question)] + [n for n in carried if CLAIM_NO.fullmatch(n)]
+    for no in dict.fromkeys(named):
         claim = store.claim(no)
         if claim is None:
             if user.get("role") not in access.STAFF_ROLES:
@@ -387,7 +450,8 @@ def _scope(question: str, user: dict, store: Store, chunks: list[Chunk] = ()) ->
         scope.claims.append(claim)
         if policy:
             _add_policy(scope, policy)
-    for no in dict.fromkeys(m.upper() for m in POLICY_NO.findall(question)):
+    named = [m.upper() for m in POLICY_NO.findall(question)] + [n for n in carried if POLICY_NO.fullmatch(n)]
+    for no in dict.fromkeys(named):
         policy = store.policy(no)
         if policy is None:
             if user.get("role") not in access.STAFF_ROLES:
