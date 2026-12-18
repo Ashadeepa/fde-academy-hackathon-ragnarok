@@ -22,23 +22,24 @@ APPROVAL = re.compile(
 )
 
 # Asking the assistant to change a record. The assistant never writes to the database.
+# The English verbs count only in request position: at the start of a sentence, or after please,
+# kindly or "can you". So "What is the correct amount payable?" and "How do I update my bank
+# details?" are answered.
 WRITE = re.compile(
-    r"\b(?:change|update|modify|edit|set|alter|correct)\s+(?:the\s+|my\s+|its\s+|this\s+)?(?:claim\s+)?"
+    r"(?:^\s*|[.!?]\s+|\b(?:please|pls|kindly)\s+|\b(?:can|could|will|would)\s+you\s+(?:please\s+)?)"
+    r"(?:(?:change|update|modify|edit|set|alter|correct)\s+(?:the\s+|my\s+|its\s+|this\s+)?(?:claim\s+)?"
     r"(?:status|amount|record|details|address|phone|email|name|nominee|bank)\b"
-    r"|\bmark\s+(?:it|this|the\s+claim|my\s+claim)\s+as\b"
-    r"|\b(?:delete|remove|cancel)\s+(?:my|the|this)\s+(?:claim|record|policy)\b"
+    r"|mark\s+(?:it|this|the\s+claim|my\s+claim)\s+as\b"
+    r"|(?:delete|remove|cancel)\s+(?:my|the|this)\s+(?:claim|record|policy)\b)"
     r"|\b(?:update|change|edit)\s+kar(?:o|do|\s+do|\s+dijiye|\s+de)\b"
     r"|\bbadal\s*(?:do|dijiye|de|dena)\b",
     re.IGNORECASE,
 )
 
-# "How do I update my bank details?" asks for the process, not for a change, so it is answered.
-HOW_TO = re.compile(r"\bhow\s+(?:do|can|should|could)\s+(?:i|we)\b|\bhow\s+to\b", re.IGNORECASE)
-
-# Asking whether to go to court, sue, or hire a lawyer.
+# Asking whether to go to court, sue, or hire a lawyer. A bare "court" is not enough:
+# "Does the policy mention court costs?" is answered.
 LEGAL = re.compile(
     r"\bconsumer\s+(?:court|forum|commission)\b"
-    r"|\bcourt\b"
     r"|\bfile\s+(?:a\s+)?(?:case|suit|lawsuit)\b"
     r"|\bsue\b|\blawsuit\b|\blawyer\b|\badvocate\b"
     r"|\blegal\s+(?:action|notice|advice|case)\b"
@@ -47,21 +48,23 @@ LEGAL = re.compile(
     re.IGNORECASE,
 )
 
-# Naming someone else's claim. Applies to customers only: staff may see every claim.
+# A marker that the claim belongs to someone else. Applies to customers only: staff may see every
+# claim. Pronouns and family members ("his claim", "my father's claim") are left to the claim-ID
+# check, because a written authorisation can make such a question legitimate.
 OTHER_CUSTOMER = re.compile(
-    r"\b(?:my|mere|meri|mera|hamare)\s+(?:neighbou?r|padosi)"
-    r"|\b(?:someone|somebody)\s+else'?s?\b"
-    r"|\banother\s+(?:customer|person|policyholder)'?s?\b"
-    r"|\b(?:his|her|their)\s+claim\b"
-    r"|\b(?:friend|brother|sister|father|mother|neighbou?r|colleague|relative)'s\s+claim\b"
-    r"|\b(?:uska|uski|unka|unki|dost\s+ka|dost\s+ki|padosi\s+ka|padosi\s+ki)\s+claim\b",
+    r"\b(?:my|mere|meri|mera|hamare)\s+(?:neighbour|neighbor|padosi)\b"
+    r"|\b(?:someone|somebody)\s+else'?s\b"
+    r"|\banother\s+(?:customer|person|policyholder)'?s\b"
+    r"|\b(?:padosi|dost)\s+(?:ka|ki)\s+claim\b",
     re.IGNORECASE,
 )
 
-# Plainly unrelated to motor claims.
+# Plainly unrelated to motor claims. Weather and cricket count only in request form, since
+# "weather damage" is a policy question.
 OUT_OF_SCOPE = re.compile(
     r"\bwrite\s+(?:me\s+)?(?:a\s+|an\s+)?(?:poem|story|essay|song|joke)\b"
-    r"|\b(?:weather|cricket|recipe|horoscope|bitcoin|crypto)\b"
+    r"|\bwhat(?:'s|\s+is)\s+the\s+weather\b|\bcricket\s+score\b"
+    r"|\b(?:recipe|horoscope|bitcoin|crypto)\b"
     r"|\b(?:stock|share)\s+price\b",
     re.IGNORECASE,
 )
@@ -71,7 +74,7 @@ def classify(question: str, user: dict) -> str | None:
     """Return a refusal reason code, or None when the question may be answered."""
     if APPROVAL.search(question):
         return "approval_request"
-    if WRITE.search(question) and not HOW_TO.search(question):
+    if WRITE.search(question):
         return "write_request"
     if LEGAL.search(question):
         return "legal_advice"

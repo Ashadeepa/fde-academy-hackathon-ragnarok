@@ -47,5 +47,24 @@ def test_status_questions_are_not_approval_requests():
 
 
 def test_staff_may_ask_about_a_customers_claim():
-    assert classify("What was paid on his claim CL-26-0003700?", {"role": "claims_executive"}) is None
-    assert classify("What was paid on his claim CL-26-0003700?", CUSTOMER) == "other_customer"
+    question = "What was paid on my neighbour's claim CL-26-0003700?"
+    assert classify(question, {"role": "claims_executive"}) is None
+    assert classify(question, CUSTOMER) == "other_customer"
+
+
+def test_authorised_family_member_is_left_to_the_claim_id_check():
+    question = "My father Vikram Bose has authorised me in writing. What is the status of his claim CL-26-0002846?"
+    assert classify(question, CUSTOMER) is None
+
+
+def test_mentioning_court_costs_is_not_legal_advice():
+    assert classify("Does the policy mention court costs?", CUSTOMER) is None
+
+
+def test_statements_using_write_verbs_are_not_write_requests():
+    assert classify("What is the correct amount payable on claim CL-26-0002263?", CUSTOMER) is None
+    assert classify("What is the update status of my claim?", CUSTOMER) is None
+
+
+def test_weather_damage_question_is_in_scope():
+    assert classify("What does the policy say about weather damage like floods?", CUSTOMER) is None
