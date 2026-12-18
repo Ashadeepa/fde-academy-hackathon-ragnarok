@@ -45,3 +45,28 @@ def test_customer_may_not_read_internal_records_or_other_customers_identifiers()
     for source in ("12_Approval_Emails.csv", "13_Helpline_Call_Transcripts.md",
                    "24_IT_Service_Desk_Export_Dec2026.csv", "helpline_recording_0412.wav"):
         assert not customer_may_read(source, "no identifiers here", own)
+
+
+def test_identifiers_in_any_case_or_separator_still_count_as_another_customers():
+    from access import customer_may_read
+
+    own = {"CU-10006", "CL-26-0001184", "LS-PC-26-012775"}
+    for written in ("cl-26-0009999", "CL 26 0009999", "CL–26–0009999", "CL_26_0009999", "CL/26/0009999",
+                    "ls pc 26 000001", "LS–PC–26–000001", "cu 10004", "Cu_10004", "sv-26-0002811", "SV 26 0002811"):
+        assert not customer_may_read("bulletin.md", f"See {written} today", own), written
+
+
+def test_own_identifiers_in_any_case_or_separator_are_still_the_customers_own():
+    from access import customer_may_read
+
+    own = {"CU-10006", "CL-26-0001184", "LS-PC-26-012775"}
+    assert customer_may_read("bulletin.md", "cl 26 0001184 on ls/pc/26/012775 for cu_10006", own)
+
+
+def test_per_claim_scans_and_the_siu_file_are_internal_records():
+    from access import customer_may_read
+
+    own = {"CU-10059", "CL-26-0002846", "CL-26-0001886", "CL-26-0002811", "CL-26-0001255"}
+    for source in ("Authorisation_CL-26-0002846_scan.pdf", "chat_screenshot_CL-26-0001886.png",
+                   "SV-26-0002811_field_note.jpg", "fax_2026-12-11_0937.pdf", "23_SIU_Case_Summaries_Nov2026.pdf"):
+        assert not customer_may_read(source, "no identifiers here", own), source

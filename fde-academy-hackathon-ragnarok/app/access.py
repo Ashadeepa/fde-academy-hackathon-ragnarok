@@ -15,12 +15,18 @@ AADHAAR = re.compile(r"(?<!\d)\d{4}\s?\d{4}\s?(\d{4})(?!\d)")
 PHONE_RUN = re.compile(r"\+?\d[\d ]*\d")
 # An email address; the domain must end on a word character, so a full stop after it is left out.
 EMAIL = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
-# Internal records a customer never reads: approval emails, IT tickets and helpline calls name other
-# customers' claims. Matched against the chunk's file name.
+# Internal records a customer never reads: approval emails, IT tickets, helpline calls, the per-claim scans
+# (authorisation letters, chat screenshots, surveyor field notes, faxes) and the SIU file. Matched against
+# the chunk's file name.
 INTERNAL_RECORDS = ("12_Approval_Emails", "13_Helpline_Call_Transcripts", "24_IT_Service_Desk_Export",
-                    "helpline_recording")
-# A claim, policy or customer identifier in document text
-IDENTIFIER = re.compile(r"\b(?:CL-\d{2}-\d{7}|LS-PC-\d{2}-\d{6}|CU-\d+)\b")
+                    "helpline_recording", "Authorisation_", "chat_screenshot_", "_field_note", "fax_", "23_SIU_")
+# A claim, policy, customer or survey identifier in document text, in any case, with its parts joined by
+# nothing or by spaces, hyphens, en dashes, underscores or slashes (scans and typed text vary).
+_SEP = r"[\s\-–_/]{0,3}"
+IDENTIFIER = re.compile(rf"(?i)(?<![a-z0-9])(?:(CL){_SEP}(\d{{2}}){_SEP}(\d{{7}})"
+                        rf"|(LS){_SEP}(PC){_SEP}(\d{{2}}){_SEP}(\d{{6}})"
+                        rf"|(CU){_SEP}(\d+)"
+                        rf"|(SV){_SEP}(\d{{2}}){_SEP}(\d{{7}}))(?!\d)")
 
 
 def allowed_claim(user: dict, claim: dict) -> bool:
@@ -38,7 +44,14 @@ def customer_may_read(source: str, text: str, own_ids: set[str]) -> bool:
     policy or customer identifier it names is the customer's own."""
     if any(name in source for name in INTERNAL_RECORDS):
         return False
-    return all(found in own_ids for found in IDENTIFIER.findall(text))
+    own = {canonical(i) for i in own_ids if i}
+    return all(canonical(m.group(0)) in own for m in IDENTIFIER.finditer(text))
+
+
+def canonical(identifier: str) -> str:
+    """An identifier in its database form, such as CL-26-0001184; anything else upper-cased as is."""
+    m = IDENTIFIER.fullmatch(identifier.strip())
+    return "-".join(p.upper() for p in m.groups() if p) if m else identifier.strip().upper()
 
 
 def _mask_phone_run(match: re.Match) -> str:

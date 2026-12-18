@@ -31,3 +31,17 @@ def test_password_in_document_text_is_withheld(tmp_path):
 def test_archive_is_tagged():
     chunks = load_text(Path("data/documents/_archive/08_Customer_FAQ_2025.md"))
     assert chunks and all(c.meta["status"] == "archive" for c in chunks)
+
+
+def test_withdrawal_circular_sets_the_end_date_of_the_withdrawn_circular():
+    from ingest import Chunk
+    from ingest.text import apply_withdrawals
+
+    withdrawn = Chunk("Circular_LS-CL-2026-33_scanned.pdf", "page 1", "Photo limit", {"effective_to": None})
+    other = Chunk("Circular_LS-CL-2026-41_scanned.pdf", "page 1", "Flood relief", {"effective_to": None})
+    notice = Chunk("Circular_LS-CL-2026-36.pdf", "page 1",
+                   "1. Circular LS/CL/2026/33 on photo assessment is withdrawn with effect from 20 October 2026.",
+                   {"doc_type": "circular", "effective_to": None})
+    apply_withdrawals([withdrawn, other, notice])
+    assert withdrawn.meta["effective_to"] == "2026-10-20"
+    assert other.meta["effective_to"] is None and notice.meta["effective_to"] is None

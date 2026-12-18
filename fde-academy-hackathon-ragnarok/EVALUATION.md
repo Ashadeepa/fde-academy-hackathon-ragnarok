@@ -19,6 +19,7 @@ Questions: our own set in `eval/questions.jsonl`, each naming the chunks (source
 | Date | Questions | Recall@5 | Retrieval settings | Missed |
 |---|---|---|---|---|
 | 2026-12-19 | 26 | 0.92 | BM25, default in_force filter, no reranker (baseline) | R08, R11 |
+| 2026-12-19 | 26 | 0.92 | Same settings, after scan and image ingest code (Task 10). Vision cache still empty: the live pass hit the OpenRouter free daily limit, so no scan chunks yet | R08, R11 |
 
 ## Your own tests
 

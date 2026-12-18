@@ -51,6 +51,7 @@ _DOC_DATE = re.compile(r"(?:Date:|Issued|Reviewed|Approved|last updated|week of|
 _EFFECTIVE = re.compile(r"\bEffective\s+" + _DATE)  # capital E: "Proposed effective date" is not a date in force
 _WITH_EFFECT = re.compile(r"(?m)^\d+\.\s+With effect from\s+" + _DATE)
 _LAPSES = re.compile(r"\blapses on\s+" + _DATE)
+_WITHDRAWN = re.compile(r"\bCircular\s+(LS/CL/\d{4}/\d+)\b[^.]*?\bis withdrawn with effect from\s+" + _DATE)
 _AUTHORITY = [
     re.compile(r"(?m)Owner:\s*([^·\n]+?)\s*(?:·|$)"),
     re.compile(r"(?m)^((?:[A-Z][a-z]+ )*Head(?: of [A-Z][a-z]+)?)(?:,[^\n]*)?\s*$"),  # the signature of a circular or memo
@@ -82,12 +83,31 @@ def load_text(path: Path) -> list[Chunk]:
     if not pieces:
         _report(path, "no text layer")
         return []
-    withheld = [(locator, _PASSWORD.sub(r"\1[password withheld]", text)) for locator, text in pieces]
+    withheld = [(locator, withhold_password(text)) for locator, text in pieces]
     if withheld != pieces:
         _report(path, "password withheld")  # the cache is committed and must hold no password
         pieces = withheld
     meta = doc_meta(path, "\n".join(text for _, text in pieces))
     return [Chunk(path.name, locator, text, dict(meta)) for locator, text in pieces]
+
+
+def withhold_password(text: str) -> str:
+    """The text with any password written into it replaced by "[password withheld]"."""
+    return _PASSWORD.sub(r"\1[password withheld]", text)
+
+
+def apply_withdrawals(chunks: list[Chunk]) -> None:
+    """Set effective_to on every chunk of a circular that a later circular withdraws, to the date the
+    withdrawal takes effect. The withdrawn circular is matched by its number in the file name."""
+    ends = {}
+    for chunk in chunks:
+        if chunk.meta.get("doc_type") == "circular":
+            for m in _WITHDRAWN.finditer(" ".join(chunk.text.split())):
+                ends[m.group(1).replace("/", "-")] = _date(re.compile(_DATE), m.group(2))
+    for chunk in chunks:
+        for number, end in ends.items():
+            if number in chunk.source and end and chunk.meta.get("effective_to") is None:
+                chunk.meta["effective_to"] = end
 
 
 def doc_meta(path: Path, text: str) -> dict:

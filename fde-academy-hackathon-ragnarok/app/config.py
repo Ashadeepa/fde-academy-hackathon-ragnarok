@@ -10,6 +10,8 @@ from pathlib import Path
 
 APP_DIR = Path(__file__).resolve().parent
 ENV_FILE = APP_DIR / ".env"
+# The OpenRouter model that reads scans and images; it must accept image input. Change it here or set VISION_MODEL.
+DEFAULT_VISION_MODEL = "google/gemma-4-31b-it:free"
 
 
 @dataclass
@@ -18,6 +20,7 @@ class Settings:
     port: int
     llm_chain: list[tuple[str, str, str]]  # (base_url, model, name of the key variable)
     cache_dir: Path
+    vision_model: str
 
 
 def _read_env_file(path: Path) -> None:
@@ -41,4 +44,5 @@ def load() -> Settings:
         port=int(os.environ.get("PORT", 8000)),
         llm_chain=_parse_llm_chain(os.environ.get("LLM_CHAIN", "")),
         cache_dir=APP_DIR / "cache",
+        vision_model=os.environ.get("VISION_MODEL", DEFAULT_VISION_MODEL),
     )
