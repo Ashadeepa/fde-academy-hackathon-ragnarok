@@ -113,10 +113,11 @@ def test_model_prose_is_kept_when_it_quotes_the_calculator_figure(store, index, 
 
 
 def test_model_rerank_order_reaches_the_answer_prompt(store, index, rates):
-    # BM25 ranks v4 page 3 eleventh for this question, so only the reranker can make it passage 1
-    llm = FakeLLM(reply="ok", rerank=put_first("01_Policy_Wording_Private_Car_v4.pdf, page 3"))
+    # BM25 ranks v4 page 1 eighth for this question (inside the rerank pool, not first), so only the reranker
+    # can make it passage 1. Page 3 left the pool once the verified Circular 41 transcript was indexed.
+    llm = FakeLLM(reply="ok", rerank=put_first("01_Policy_Wording_Private_Car_v4.pdf, page 1"))
     ask(store, index, rates, llm, A1)
-    assert "[P1] 01_Policy_Wording_Private_Car_v4.pdf, page 3\n" in llm.answer_prompts()[0]
+    assert "[P1] 01_Policy_Wording_Private_Car_v4.pdf, page 1\n" in llm.answer_prompts()[0]
 
 
 def test_cited_passage_and_its_clause_become_a_source(store, index, rates):

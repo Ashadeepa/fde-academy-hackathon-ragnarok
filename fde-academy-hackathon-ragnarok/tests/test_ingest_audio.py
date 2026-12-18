@@ -9,7 +9,7 @@ import pytest
 
 import config
 from conftest import KIT
-from ingest import audio, text
+from ingest import audio, images, text
 from ingest.audio import load_audio
 
 RECORDING = KIT / "data" / "documents" / "19_Helpline_Recordings" / "helpline_recording_0412.wav"
@@ -18,8 +18,10 @@ TEST_KEY = "test-groq-key-never-logged"
 
 @pytest.fixture(autouse=True)
 def cache_and_report_in_tmp(tmp_path, monkeypatch):
-    """Keep test runs out of the committed audio cache and ingest report."""
+    """Keep test runs out of the committed audio cache and ingest report. The media cache is empty here,
+    so these tests exercise the Whisper path; tests/test_ingest_media.py covers the verified transcript."""
     monkeypatch.setattr(audio, "AUDIO_CACHE", tmp_path / "audio.json")
+    monkeypatch.setattr(images, "MEDIA_CACHE", tmp_path / "media_cache.json")
     monkeypatch.setattr(text, "REPORT_PATH", tmp_path / "ingest_report.json")
 
 
@@ -193,13 +195,14 @@ def test_empty_transcript_is_failed_and_not_cached(tmp_path):
 
 
 def test_committed_transcript_holds_the_spoken_call_date():
-    """The live Whisper run, as committed in app/cache/chunks.json: the call date is spoken without a year,
+    """The verified transcript, as committed in app/cache/chunks.json: the call date is spoken without a year,
     so it stays in the text for the answer to use and call_date is not filled in by guessing."""
     from conftest import load_all_text_chunks
 
     chunks = [c for c in load_all_text_chunks() if c.source == RECORDING.name]
     assert any("9th of december" in c.text.lower() for c in chunks)
-    assert all(c.meta["stt_model"] == "whisper-large-v3" and c.meta["call_date"] is None for c in chunks)
+    assert all(c.meta["extraction"] == "speech" and c.meta["sha256"] and c.meta["call_date"] is None for c in chunks)
+    assert all(c.meta["stt_model"].startswith("Sarvam saaras:v4") for c in chunks)
 
 
 def test_build_sends_audio_to_the_audio_loader():

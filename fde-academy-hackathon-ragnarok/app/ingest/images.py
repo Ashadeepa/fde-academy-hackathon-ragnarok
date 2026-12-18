@@ -1,4 +1,11 @@
-"""Scans, photos and image-only tables, read by an OpenRouter vision model.
+"""Scans, photos and image-only tables: verified transcripts first, else an OpenRouter vision model.
+
+Verified transcripts come from app/cache/media_cache.json, written by the Ashadeepa/fde-academy-hackathon-ragnarok
+team (https://github.com/Ashadeepa/fde-academy-hackathon-ragnarok) and reused unchanged. An entry is keyed by the
+SHA-256 of the file it was read from, and is used only for a file whose bytes have that hash; no model is
+called for such a file. A file named in the media cache whose bytes do not match is "unreadable" (hash
+mismatch): its entry is not used, and neither the vision model nor its own OCR layer is read in its place.
+The audio loader uses the same cache (verified_entry).
 
 load_scan never raises. It reads each image: a .jpg or .png file, or every image drawn on a PDF page.
 Readings are cached in app/cache/vision.json by file name and SHA-256, so the model is asked only when
@@ -29,6 +36,12 @@ from ingest.text import _report, doc_meta, withhold_password
 from llm import Chain
 
 VISION_CACHE = config.APP_DIR / "cache" / "vision.json"
+MEDIA_CACHE = config.APP_DIR / "cache" / "media_cache.json"
+MEDIA_SOURCE = "github.com/Ashadeepa/fde-academy-hackathon-ragnarok app/media_cache.json"
+VERIFIED = "verified transcript"
+HASH_MISMATCH = "hash mismatch"
+MISMATCH_TEXT = ("This file could not be read: its bytes do not match its verified transcript (hash mismatch). "
+                 "Its content is not known; ask the sender for a fresh copy.")
 OPENROUTER_URL = "https://openrouter.ai/api/v1"
 KEY_ENV = "OPENROUTER_API_KEY"
 HASH_KEY_ENV = "LETTER_HASH_KEY"
@@ -61,6 +74,11 @@ def load_scan(path: Path, read: Reader | None = None) -> list[Chunk]:
     reports those), when the key is missing ("needs key") or when the model gives no reply ("vision failed").
     """
     path = Path(path)
+    found, entry = verified_entry(path)
+    if found == VERIFIED:
+        return _verified_chunks(path, entry)
+    if found == HASH_MISMATCH:
+        return mismatch_chunks(path)
     try:
         pages = _images(path)
     except Exception:  # damaged or protected: the text loader records why
@@ -103,6 +121,82 @@ def load_scan(path: Path, read: Reader | None = None) -> list[Chunk]:
         cache[path.name] = entry
         _write_cache(cache)
     return _chunks(path, entry["pages"])
+
+
+def verified_entry(path: Path) -> tuple[str | None, dict | None]:
+    """(VERIFIED, entry) when the media cache holds an entry for these exact bytes; (HASH_MISMATCH, None)
+    when it names this file but its hash differs; (None, None) when it does not know the file."""
+    path = Path(path)
+    cache = _read_media_cache()
+    if not any(e.get("file") == path.name for e in cache.values()):
+        return None, None
+    try:
+        sha = hashlib.sha256(path.read_bytes()).hexdigest()
+    except OSError:
+        return HASH_MISMATCH, None
+    entry = cache.get(sha)
+    return (VERIFIED, dict(entry, sha256=sha)) if entry else (HASH_MISMATCH, None)
+
+
+def verified_text(entry: dict) -> str:
+    """The entry's transcript as it may be cached and returned: passwords withheld, personal numbers masked."""
+    return access.mask_all(withhold_password(entry.get("text", "")))
+
+
+def verified_meta(path: Path, entry: dict, text: str) -> dict:
+    """Metadata for a chunk read from a verified entry: the document's own, the hash and the source."""
+    meta = doc_meta(path, text)
+    meta.update(extraction=VERIFIED, sha256=entry["sha256"], transcript_source=MEDIA_SOURCE,
+                media_kind=entry.get("kind"))
+    if entry.get("fields"):
+        meta["verified_fields"] = {k: access.mask_all(v) if isinstance(v, str) else v
+                                   for k, v in entry["fields"].items()}
+    if entry.get("readable") is False:
+        meta["status"] = "unreadable"
+    return meta
+
+
+def mismatch_chunks(path: Path) -> list[Chunk]:
+    """One unreadable chunk for a file whose bytes do not match its verified entry; reported, never guessed."""
+    path = Path(path)
+    _report(path, "unreadable", HASH_MISMATCH)
+    meta = doc_meta(path, "")
+    meta.update(status="unreadable", extraction=HASH_MISMATCH)
+    return [Chunk(path.name, "whole file", MISMATCH_TEXT, meta)]
+
+
+def _verified_chunks(path: Path, entry: dict) -> list[Chunk]:
+    text = verified_text(entry)
+    meta = verified_meta(path, entry, text)
+    if meta["status"] == "unreadable":
+        _report(path, "unreadable")
+    try:
+        locators = [locator for locator, _ in _images(path)]
+    except Exception:  # a damaged file: the entry still says what is known about it
+        locators = []
+    locator = locators[0] if len(locators) == 1 else "whole file"
+    return [Chunk(path.name, locator, text, meta)]
+
+
+def _read_media_cache() -> dict:
+    try:
+        data = json.loads(MEDIA_CACHE.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+    if not isinstance(data, dict):
+        return {}
+    return {k: v for k, v in data.items() if not k.startswith("_") and isinstance(v, dict)}
+
+
+def visible_text_pages(path: Path) -> set[str]:
+    """The "page N" locators of a PDF's pages that show a visible text layer (not a scan's hidden OCR layer)."""
+    try:
+        reader = PdfReader(path)
+        if reader.is_encrypted:
+            return set()
+        return {f"page {i}" for i, page in enumerate(reader.pages, 1) if _has_visible_text(page)}
+    except Exception:
+        return set()
 
 
 def _chunks(path: Path, readings: list[dict]) -> list[Chunk]:

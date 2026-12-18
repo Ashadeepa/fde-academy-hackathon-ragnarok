@@ -24,8 +24,10 @@ TEXT_CIRCULAR = DOCS / "10_Circulars" / "Circular_LS-CL-2026-36.pdf"
 
 @pytest.fixture(autouse=True)
 def cache_and_report_in_tmp(tmp_path, monkeypatch):
-    """Keep test runs out of the committed vision cache and ingest report."""
+    """Keep test runs out of the committed vision cache and ingest report. The media cache is empty here,
+    so these tests exercise the vision path; tests/test_ingest_media.py covers the verified transcripts."""
     monkeypatch.setattr(images, "VISION_CACHE", tmp_path / "vision.json")
+    monkeypatch.setattr(images, "MEDIA_CACHE", tmp_path / "media_cache.json")
     monkeypatch.setattr(text, "REPORT_PATH", tmp_path / "ingest_report.json")
 
 

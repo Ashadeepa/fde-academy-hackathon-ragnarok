@@ -1,4 +1,9 @@
-"""The helpline recording, transcribed by Groq Whisper.
+"""The helpline recording: its verified transcript first, else transcribed by Groq Whisper.
+
+A recording with a verified entry in app/cache/media_cache.json (the Ashadeepa fork team's transcripts, used
+only when the file's SHA-256 matches; see ingest.images) becomes one chunk from that entry and no model is
+called. A recording the media cache names but whose bytes do not match is reported "unreadable" (hash
+mismatch) and is not sent to Whisper. Only a file the media cache does not know goes the Whisper way below.
 
 load_audio never raises. The transcript is cached in app/cache/audio.json by file name and SHA-256,
 with the Whisper model that produced it, so Groq is asked only when a file is new or changed; only
@@ -27,7 +32,7 @@ import httpx
 
 import access
 import config
-from ingest import Chunk
+from ingest import Chunk, images
 from ingest.text import _report, doc_meta
 
 log = logging.getLogger(__name__)
@@ -53,6 +58,11 @@ def load_audio(path: Path, transcribe: Transcriber | None = None) -> list[Chunk]
     Returns [] when the key is missing ("needs key") or the transcription fails ("failed").
     """
     path = Path(path)
+    found, verified = images.verified_entry(path)
+    if found == images.VERIFIED:
+        return _verified_chunks(path, verified)
+    if found == images.HASH_MISMATCH:
+        return images.mismatch_chunks(path)
     try:
         data = path.read_bytes()
     except OSError as e:
@@ -88,6 +98,18 @@ def load_audio(path: Path, transcribe: Transcriber | None = None) -> list[Chunk]
         cache[path.name] = entry
         _write_cache(cache)
     return _chunks(path, entry)
+
+
+def _verified_chunks(path: Path, entry: dict) -> list[Chunk]:
+    """One chunk for the whole verified transcript (it carries no timestamps). The call date is read from it
+    by call_date, as for a Whisper transcript: a date with no spoken year stays None."""
+    said = images.verified_text(entry)
+    meta = images.verified_meta(path, entry, said)
+    when = call_date([said])
+    if when is None:
+        _report(path, "call date missing")
+    meta.update(extraction="speech", stt_model=entry.get("transcribed_by") or images.VERIFIED, call_date=when)
+    return [Chunk(path.name, "transcript", said, meta)]
 
 
 def _chunks(path: Path, entry: dict) -> list[Chunk]:

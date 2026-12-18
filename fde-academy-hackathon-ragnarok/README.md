@@ -68,3 +68,7 @@ The details are in [EVALUATION.md](EVALUATION.md), the product brief in [PRD.md]
 ---
 
 *LaneSure General Insurance is a fictional company. Every name, number and record in this repository is synthetic.*
+
+## Credit: verified media transcripts
+
+The transcripts of the scanned files, images and the helpline recording in `app/cache/media_cache.json` come from the Ashadeepa/fde-academy-hackathon-ragnarok team's repository, https://github.com/Ashadeepa/fde-academy-hackathon-ragnarok (their `app/media_cache.json`, copied unchanged). They are their work, not ours. We reuse them with a SHA-256 check: an entry is used only for a file whose bytes have the hash it is keyed by, and a file that does not match is reported as unreadable.

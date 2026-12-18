@@ -55,7 +55,7 @@ _LAPSES = re.compile(r"\blapses on\s+" + _DATE)
 _WITHDRAWN = re.compile(r"\bCircular\s+(LS/CL/\d{4}/\d+)\b[^.]*?\bis withdrawn with effect from\s+" + _DATE)
 _AUTHORITY = [
     re.compile(r"(?m)Owner:\s*([^·\n]+?)\s*(?:·|$)"),
-    re.compile(r"(?m)^((?:[A-Z][a-z]+ )*Head(?: of [A-Z][a-z]+)?)(?:,[^\n]*)?\s*$"),  # the signature of a circular or memo
+    re.compile(r"(?m)^((?:[A-Z][a-z]+ )*Head(?: of [A-Z][a-z]+)?)(?:[,.][^\n]*)?\s*$"),  # the signature of a circular or memo
     re.compile(r"\b([A-Z][a-z]+ Committee)\b"),
 ]
 _COMPANY = re.compile(r"\b([A-Z]\w+ (?:General|Health) Insurance Limited)\b")

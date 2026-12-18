@@ -1,21 +1,10 @@
 [
 {"file": "06_Rate_Tables.xlsx", "reason": "no text loader"},
 {"file": "07_Network_Garages_as_of_2026-11-01.xlsx", "reason": "no text loader"},
-{"file": "Circular_LS-CL-2026-33_scanned.pdf", "reason": "no text layer"},
-{"file": "Circular_LS-CL-2026-33_scanned.pdf", "reason": "needs key"},
-{"file": "Circular_LS-CL-2026-41_scanned.pdf", "reason": "no text layer"},
-{"file": "Circular_LS-CL-2026-41_scanned.pdf", "reason": "needs key"},
-{"file": "Circular_LS-CL-2026-44_scanned.pdf", "reason": "needs key"},
-{"file": "SV-26-0002811_field_note.jpg", "reason": "needs key"},
-{"file": "Authorisation_CL-26-0002846_scan.pdf", "reason": "no text layer"},
-{"file": "Authorisation_CL-26-0002846_scan.pdf", "reason": "needs key"},
 {"file": "helpline_recording_0412.wav", "reason": "call date missing"},
-{"file": "20_Rate_Card_Addendum_RC-2027-01.pdf", "reason": "needs key"},
-{"file": "22_Garage_Audit_G-114_Nov2026.pdf", "reason": "damaged", "detail": "PdfStreamError"},
+{"file": "22_Garage_Audit_G-114_Nov2026.pdf", "reason": "unreadable"},
 {"file": "23_SIU_Case_Summaries_Nov2026.pdf", "reason": "protected"},
 {"file": "24_IT_Service_Desk_Export_Dec2026.csv", "reason": "password withheld"},
 {"file": "26_Labour_Rate_Card_2026.xlsx", "reason": "no text loader"},
-{"file": "fax_2026-12-11_0937.pdf", "reason": "no text layer"},
-{"file": "fax_2026-12-11_0937.pdf", "reason": "needs key"},
-{"file": "chat_screenshot_CL-26-0001886.png", "reason": "needs key"}
+{"file": "fax_2026-12-11_0937.pdf", "reason": "unreadable"}
 ]
