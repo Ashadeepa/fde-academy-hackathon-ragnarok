@@ -1,0 +1,12 @@
+{
+  "name": "lanesure-architecture",
+  "private": true,
+  "description": "Draws the assistant's architecture tree with archify",
+  "main": "architecture.js",
+  "scripts": {
+    "draw": "node architecture.js > architecture.txt && node architecture.js --json > architecture.json"
+  },
+  "dependencies": {
+    "archify": "0.0.4"
+  }
+}

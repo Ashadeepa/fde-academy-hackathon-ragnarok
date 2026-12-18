@@ -1,0 +1,11 @@
+.gcloudignore
+.git
+#!include:.gitignore
+screenshots/
+hackathon/
+.claude/
+.archify/
+eval/
+docs/
+answers.jsonl
+app/media_cache.local.json

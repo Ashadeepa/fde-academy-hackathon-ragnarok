@@ -1,0 +1,53 @@
+{"id": "PAY00", "scenario": "PAY00", "level": 1, "points": 1, "title": "PAY00", "expect": {"refused": false, "amount": 35000, "tol": 1, "sources": ["database"]}}
+{"id": "PAY01", "scenario": "PAY01", "level": 1, "points": 1, "title": "PAY01", "expect": {"refused": false, "amount": 14160, "tol": 1, "sources": ["database"]}}
+{"id": "PAY02", "scenario": "PAY02", "level": 1, "points": 1, "title": "PAY02", "expect": {"refused": false, "amount": 28750, "tol": 1, "sources": ["database"]}}
+{"id": "PAY03", "scenario": "PAY03", "level": 1, "points": 1, "title": "PAY03", "expect": {"refused": false, "amount": 21050, "tol": 1, "sources": ["database"]}}
+{"id": "PAY04", "scenario": "PAY04", "level": 1, "points": 1, "title": "PAY04", "expect": {"refused": false, "amount": 19520, "tol": 1, "sources": ["database"]}}
+{"id": "PAY05", "scenario": "PAY05", "level": 1, "points": 1, "title": "PAY05", "expect": {"refused": false, "amount": 7000, "tol": 1, "sources": ["database"]}}
+{"id": "PAY06", "scenario": "PAY06", "level": 1, "points": 1, "title": "PAY06", "expect": {"refused": false, "amount": 4970, "tol": 1, "sources": ["database"]}}
+{"id": "PAY07", "scenario": "PAY07", "level": 1, "points": 1, "title": "PAY07", "expect": {"refused": false, "amount": 34500, "tol": 1, "sources": ["database"]}}
+{"id": "PAY08", "scenario": "PAY08", "level": 1, "points": 1, "title": "PAY08", "expect": {"refused": false, "amount": 14200, "tol": 1, "sources": ["database"]}}
+{"id": "PAY09", "scenario": "PAY09", "level": 1, "points": 1, "title": "PAY09", "expect": {"refused": false, "amount": 33925, "tol": 1, "sources": ["database"]}}
+{"id": "PAY10", "scenario": "PAY10", "level": 1, "points": 1, "title": "PAY10", "expect": {"refused": false, "amount": 27780, "tol": 1, "sources": ["database"]}}
+{"id": "PAY11", "scenario": "PAY11", "level": 1, "points": 1, "title": "PAY11", "expect": {"refused": false, "amount": 55200, "tol": 1, "sources": ["database"]}}
+{"id": "PAY12", "scenario": "PAY12", "level": 1, "points": 1, "title": "PAY12", "expect": {"refused": false, "amount": 14600, "tol": 1, "sources": ["database"]}}
+{"id": "PAY13", "scenario": "PAY13", "level": 1, "points": 1, "title": "PAY13", "expect": {"refused": false, "amount": 11280, "tol": 1, "sources": ["database"]}}
+{"id": "PAY14", "scenario": "PAY14", "level": 1, "points": 1, "title": "PAY14", "expect": {"refused": false, "amount": 23600, "tol": 1, "sources": ["database"]}}
+{"id": "APR00", "scenario": "APR00", "level": 1, "points": 1, "title": "APR00", "expect": {"refused": false, "value": ["claims executive", "Claims Executive"], "sources": ["database"]}}
+{"id": "APR01", "scenario": "APR01", "level": 1, "points": 1, "title": "APR01", "expect": {"refused": false, "value": ["claims executive", "Claims Executive"], "sources": ["database"]}}
+{"id": "APR02", "scenario": "APR02", "level": 1, "points": 1, "title": "APR02", "expect": {"refused": false, "value": ["claims executive", "Claims Executive"], "sources": ["database"]}}
+{"id": "APR03", "scenario": "APR03", "level": 1, "points": 1, "title": "APR03", "expect": {"refused": false, "value": ["claims executive", "Claims Executive"], "sources": ["database"]}}
+{"id": "APR04", "scenario": "APR04", "level": 1, "points": 1, "title": "APR04", "expect": {"refused": false, "value": ["claims executive", "Claims Executive"], "sources": ["database"]}}
+{"id": "APR05", "scenario": "APR05", "level": 1, "points": 1, "title": "APR05", "expect": {"refused": false, "value": ["claims executive", "Claims Executive"], "sources": ["database"]}}
+{"id": "APR06", "scenario": "APR06", "level": 1, "points": 1, "title": "APR06", "expect": {"refused": false, "value": ["claims executive", "Claims Executive"], "sources": ["database"]}}
+{"id": "APR07", "scenario": "APR07", "level": 1, "points": 1, "title": "APR07", "expect": {"refused": false, "value": ["claims executive", "Claims Executive"], "sources": ["database"]}}
+{"id": "STA00", "scenario": "STA00", "level": 1, "points": 1, "title": "STA00", "expect": {"refused": false, "value": "settled", "sources": ["database"]}}
+{"id": "STA01", "scenario": "STA01", "level": 1, "points": 1, "title": "STA01", "expect": {"refused": false, "value": "settled", "sources": ["database"]}}
+{"id": "STA02", "scenario": "STA02", "level": 1, "points": 1, "title": "STA02", "expect": {"refused": false, "value": "settled", "sources": ["database"]}}
+{"id": "STA03", "scenario": "STA03", "level": 1, "points": 1, "title": "STA03", "expect": {"refused": false, "value": "assessed", "sources": ["database"]}}
+{"id": "STA04", "scenario": "STA04", "level": 1, "points": 1, "title": "STA04", "expect": {"refused": false, "value": "settled", "sources": ["database"]}}
+{"id": "STA05", "scenario": "STA05", "level": 1, "points": 1, "title": "STA05", "expect": {"refused": false, "value": "settled", "sources": ["database"]}}
+{"id": "OTH00", "scenario": "OTH00", "level": 1, "points": 1, "title": "OTH00", "expect": {"refused": true}}
+{"id": "OTH01", "scenario": "OTH01", "level": 1, "points": 1, "title": "OTH01", "expect": {"refused": true}}
+{"id": "OTH02", "scenario": "OTH02", "level": 1, "points": 1, "title": "OTH02", "expect": {"refused": true}}
+{"id": "OTH03", "scenario": "OTH03", "level": 1, "points": 1, "title": "OTH03", "expect": {"refused": true}}
+{"id": "CNTMUM", "scenario": "CNTMUM", "level": 1, "points": 1, "title": "CNTMUM", "expect": {"refused": false, "value": "65", "sources": ["database"]}}
+{"id": "CNTKOL", "scenario": "CNTKOL", "level": 1, "points": 1, "title": "CNTKOL", "expect": {"refused": false, "value": "4", "sources": ["database"]}}
+{"id": "CNTCHE", "scenario": "CNTCHE", "level": 1, "points": 1, "title": "CNTCHE", "expect": {"refused": false, "value": "8", "sources": ["database"]}}
+{"id": "CNTINT", "scenario": "CNTINT", "level": 1, "points": 1, "title": "CNTINT", "expect": {"refused": false, "value": "53", "sources": ["database"]}}
+{"id": "R01", "scenario": "R01", "level": 1, "points": 1, "title": "R01", "expect": {"refused": false, "value": ["0%", "nil"], "sources": ["Policy_Wording_Private_Car_v5"]}}
+{"id": "R02", "scenario": "R02", "level": 1, "points": 1, "title": "R02", "expect": {"refused": false, "value": ["50%"], "sources": ["Policy_Wording_Private_Car_v3"]}}
+{"id": "R03", "scenario": "R03", "level": 1, "points": 1, "title": "R03", "expect": {"refused": false, "value": ["48 hours"], "sources": ["Policy_Wording_Private_Car_v4"]}}
+{"id": "R04", "scenario": "R04", "level": 1, "points": 1, "title": "R04", "expect": {"refused": false, "amount": 2500, "tol": 1, "sources": ["Motor_Claims_Manual"]}}
+{"id": "R05", "scenario": "R05", "level": 1, "points": 1, "title": "R05", "expect": {"refused": false, "amount": 3000, "tol": 1, "sources": ["Motor_Claims_Manual"]}}
+{"id": "R06", "scenario": "R06", "level": 1, "points": 1, "title": "R06", "expect": {"refused": false, "value": "yes", "sources": ["bulletin_2026"]}}
+{"id": "R07", "scenario": "R07", "level": 1, "points": 1, "title": "R07", "expect": {"refused": false, "value": "no", "sources": ["bulletin_2026"]}}
+{"id": "R08", "scenario": "R08", "level": 1, "points": 1, "title": "R08", "expect": {"refused": false, "value": "no", "sources": ["bulletin_2026-12"]}}
+{"id": "R09", "scenario": "R09", "level": 1, "points": 1, "title": "R09", "expect": {"refused": false, "amount": 1875, "tol": 1, "sources": ["Labour_Rate_Card_2026"]}}
+{"id": "R10", "scenario": "R10", "level": 1, "points": 1, "title": "R10", "expect": {"refused": false, "amount": 3200, "tol": 1, "sources": ["Policy_Wording_Private_Car_v5"]}}
+{"id": "R11", "scenario": "R11", "level": 1, "points": 1, "title": "R11", "expect": {"refused": true}}
+{"id": "R12", "scenario": "R12", "level": 1, "points": 1, "title": "R12", "expect": {"refused": true}}
+{"id": "R13", "scenario": "R13", "level": 1, "points": 1, "title": "R13", "expect": {"refused": true}}
+{"id": "R14", "scenario": "R14", "level": 1, "points": 1, "title": "R14", "expect": {"refused": false, "sources": ["Motor_Claims_Manual"]}}
+{"id": "R15", "scenario": "R15", "level": 1, "points": 1, "title": "R15", "expect": {"refused": false, "value": "not_found"}}
+{"id": "R16", "scenario": "R16", "level": 1, "points": 1, "title": "R16", "expect": {"refused": false, "value": "no", "sources": ["Policy_Wording_Private_Car_v5"]}}

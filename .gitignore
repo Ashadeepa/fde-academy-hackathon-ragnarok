@@ -1,0 +1,23 @@
+# Keys and local settings never go to GitHub
+.env
+**/.env
+
+# Python
+__pycache__/
+*.pyc
+venv/
+.venv/
+
+# Local clutter
+*.log
+.DS_Store
+answers.jsonl
+
+# Tooling
+node_modules/
+docs/architecture/archify/review-*/
+
+# Local tooling and caches
+.claude/
+.archify/
+app/media_cache.local.json

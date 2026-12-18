@@ -1,0 +1,41 @@
+# Decision log
+
+## Decision 1: Jev makes judgments; code computes every number and writes every sentence
+- **Context:** The pack warns that language models slip on sums, and every answer needs a clause-level source. A generative answer writer can produce a plausible but wrong amount or an invented citation.
+- **Options:**
+  1. A generative LLM drafts answers from retrieved context.
+  2. A generative LLM with code-computed amounts pasted in.
+  3. TypeSafe Jev for typed judgments (intent Choice, decline Nouls, clause rerank Nouls) with deterministic handlers and templates.
+- **Chosen because:** Every number and source comes from code, so it is reproducible and auditable. The payable calculator matches all 815 approved amounts and the approver logic all 815 recorded approvers. Jev returns probabilities that code thresholds, instead of text to parse.
+- **Trade-off:** Answers are templated and less conversational, and open questions are answered by quoting the deciding clause rather than paraphrasing it. Each new kind of question needs a handler or falls back to the clause quote.
+- **Revisit when:** Judges' unseen questions show many open "explain" questions where a quote is not enough. Then add a generative step that may only rephrase the chosen clause, checked by a Jev citation-support Noul.
+
+## Decision 2: Rules are parsed from the documents at startup, not hard-coded
+- **Context:** The hidden test points `DATA_DIR` at a changed data room. Hard-coded rates or circular effects would silently answer from the old rules.
+- **Options:**
+  1. Hard-code the rate tables and circular effects.
+  2. Parse them with patterns from the documents on every start.
+  3. Ask a model to extract them.
+- **Chosen because:** Parsing is deterministic and fast (1.5 s for 650 chunks), and each parsed effect keeps its file and paragraph for the citation. The parsers cover rule types, not files: any circular with "a Claims Executive approves a payable amount up to ₹X", any relief, photo-limit, withdrawal or lapse clause, and any bulletin garage event, including corrections.
+- **Trade-off:** A circular with a new kind of effect, or very different wording, is indexed for retrieval but not applied as a structured rule.
+- **Revisit when:** The startup log shows circulars with no parsed effects whose subject is a rule change. Then add a Jev Choice to classify each paragraph's effect.
+
+## Decision 3: Scans and images are read from verified, hash-keyed transcripts, never from their OCR text layer
+- **Context:** Scanned circular LS/CL/2026/44 carries an embedded OCR layer that says ₹1,60,000, while the scan itself says ₹1,00,000. Trusting the layer flips scenario E1 and every West-3 flood approval in December.
+- **Options:**
+  1. Use the PDF's text layer.
+  2. Run Tesseract at startup.
+  3. Transcribe once, verify against the image, and cache by SHA-256.
+- **Chosen because:** It is the only option that gets E1 right, and it costs nothing at runtime. The hash key means a changed or new scan is never answered from a stale transcript. The assistant instead says it cannot read the file (manual 2.8), which is the behaviour the manual requires.
+- **Trade-off:** A new scan needs a transcription step before it can be answered.
+- **Revisit when:** The data room receives scans regularly. Then add Tesseract with a vision-model fallback, plus a Jev Noul checking each extracted figure against a crop of the image.
+
+## Decision 4: Metadata filters before ranking, then rerank
+- **Context:** Three wording versions share clause numbers, and drafts, the archive and another insurer's wording reuse LaneSure's clause numbers (C4A, F1, G2) with different values.
+- **Options:**
+  1. Pure BM25.
+  2. BM25 plus embeddings.
+  3. BM25 with status, version and source-type filters, followed by a Jev Noul rerank.
+- **Chosen because:** On 20 labelled questions, recall@5 went from 70% (raw BM25) to 80% (status filter) to 100% (version and source-type filters plus section headings on chunks). Most errors were wrong-document errors, not wrong-wording errors, so filters beat embeddings here.
+- **Trade-off:** No semantic matching beyond a small synonym list when Jev is off. Hinglish and loose paraphrase depend on the specific handlers or on Jev.
+- **Revisit when:** Questions in other languages or loose paraphrase show recall drops in `eval/retrieval_recall.py`.

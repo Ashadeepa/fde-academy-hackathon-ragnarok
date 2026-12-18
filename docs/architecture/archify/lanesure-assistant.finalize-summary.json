@@ -1,0 +1,252 @@
+{
+  "schemaVersion": 1,
+  "ok": true,
+  "command": "finalize",
+  "status": "pass",
+  "type": "architecture",
+  "quality": "showcase",
+  "specification": {
+    "path": "/Users/ashadeepa/Documents/Projects/fde-academy-hackathon-ragnarok/docs/architecture/archify/candidate.json",
+    "sha256": "f27a6d78beb4a6e7a39b9e0820b7cd1743d3835fe76e4c921825970e5c6bfb23",
+    "bytes": 7328
+  },
+  "artifact": {
+    "path": "/Users/ashadeepa/Documents/Projects/fde-academy-hackathon-ragnarok/docs/architecture/archify/lanesure-assistant.html",
+    "sha256": "da2b0190d064499b0c08b478abdbea385e4b9ef01e3e9d39843b4bb6066a3959",
+    "bytes": 979699
+  },
+  "gates": {
+    "validate": "pass",
+    "deliver": "pass",
+    "check": "pass",
+    "browser-check": "pass"
+  },
+  "diagnostics": [],
+  "diagnosticSummary": {
+    "total": 0,
+    "shown": 0,
+    "truncated": false
+  },
+  "evidence": {
+    "receipt": "/Users/ashadeepa/Documents/Projects/fde-academy-hackathon-ragnarok/docs/architecture/archify/lanesure-assistant.finalize.json",
+    "summaryReceipt": "/Users/ashadeepa/Documents/Projects/fde-academy-hackathon-ragnarok/docs/architecture/archify/lanesure-assistant.finalize-summary.json",
+    "browserCheckReceipt": "/Users/ashadeepa/Documents/Projects/fde-academy-hackathon-ragnarok/docs/architecture/archify/lanesure-assistant.browser-check.json"
+  },
+  "update": {
+    "status": "current",
+    "installedVersion": "3.3.5",
+    "availableVersion": "3.3.5",
+    "releaseNotes": null,
+    "checkedAt": "2026-12-18T17:54:07.071Z",
+    "source": "cache",
+    "noticeRequired": false,
+    "noticeText": null
+  },
+  "visualReview": "not-requested",
+  "durationMs": 20675,
+  "browserCheck": {
+    "requested": true,
+    "ran": true
+  },
+  "visualReviewRecommendation": {
+    "action": "inspect-route-readability",
+    "signals": {
+      "resolvedCrossovers": 13
+    },
+    "reason": "Automated gates passed, but crossings or detours still need perceptual review before claiming visual quality.",
+    "affectedRoutes": {
+      "crossings": [
+        {
+          "left": {
+            "id": "extract-judge",
+            "from": "extract",
+            "to": "judge",
+            "label": "",
+            "collectionIndex": 4,
+            "artifactIndex": 5
+          },
+          "right": {
+            "id": "ingest-tables",
+            "from": "ingest",
+            "to": "tables",
+            "label": "rules",
+            "collectionIndex": 25,
+            "artifactIndex": 26
+          },
+          "point": [
+            670,
+            546
+          ]
+        },
+        {
+          "left": {
+            "id": "judge-jev",
+            "from": "judge",
+            "to": "jev",
+            "label": "Choice + Nouls",
+            "collectionIndex": 5,
+            "artifactIndex": 6
+          },
+          "right": {
+            "id": "guard-decline",
+            "from": "guard",
+            "to": "post",
+            "label": "decline",
+            "collectionIndex": 7,
+            "artifactIndex": 8
+          },
+          "point": [
+            780.75,
+            748.1853400337494
+          ]
+        },
+        {
+          "left": {
+            "id": "judge-jev",
+            "from": "judge",
+            "to": "jev",
+            "label": "Choice + Nouls",
+            "collectionIndex": 5,
+            "artifactIndex": 6
+          },
+          "right": {
+            "id": "retrieve-index",
+            "from": "retrieve",
+            "to": "index",
+            "label": "shortlist",
+            "collectionIndex": 14,
+            "artifactIndex": 15
+          },
+          "point": [
+            780.75,
+            890
+          ]
+        },
+        {
+          "left": {
+            "id": "judge-jev",
+            "from": "judge",
+            "to": "jev",
+            "label": "Choice + Nouls",
+            "collectionIndex": 5,
+            "artifactIndex": 6
+          },
+          "right": {
+            "id": "rerank-jev",
+            "from": "rerank",
+            "to": "jev",
+            "label": "Nouls",
+            "collectionIndex": 16,
+            "artifactIndex": 17
+          },
+          "point": [
+            780.75,
+            1004
+          ],
+          "sharedNode": "jev"
+        },
+        {
+          "left": {
+            "id": "guard-decline",
+            "from": "guard",
+            "to": "post",
+            "label": "decline",
+            "collectionIndex": 7,
+            "artifactIndex": 8
+          },
+          "right": {
+            "id": "retrieve-index",
+            "from": "retrieve",
+            "to": "index",
+            "label": "shortlist",
+            "collectionIndex": 14,
+            "artifactIndex": 15
+          },
+          "point": [
+            786.5,
+            890
+          ]
+        },
+        {
+          "left": {
+            "id": "guard-decline",
+            "from": "guard",
+            "to": "post",
+            "label": "decline",
+            "collectionIndex": 7,
+            "artifactIndex": 8
+          },
+          "right": {
+            "id": "rerank-jev",
+            "from": "rerank",
+            "to": "jev",
+            "label": "Nouls",
+            "collectionIndex": 16,
+            "artifactIndex": 17
+          },
+          "point": [
+            786.5,
+            1004
+          ]
+        },
+        {
+          "left": {
+            "id": "guard-rules",
+            "from": "guard",
+            "to": "rules",
+            "label": "claim task",
+            "collectionIndex": 8,
+            "artifactIndex": 9
+          },
+          "right": {
+            "id": "post-ask",
+            "from": "post",
+            "to": "ask",
+            "label": "answer · value · sources · refused",
+            "collectionIndex": 21,
+            "artifactIndex": 22
+          },
+          "point": [
+            553.5,
+            762
+          ]
+        },
+        {
+          "left": {
+            "id": "guard-rules",
+            "from": "guard",
+            "to": "rules",
+            "label": "claim task",
+            "collectionIndex": 8,
+            "artifactIndex": 9
+          },
+          "right": {
+            "id": "ingest-tables",
+            "from": "ingest",
+            "to": "tables",
+            "label": "rules",
+            "collectionIndex": 25,
+            "artifactIndex": 26
+          },
+          "point": [
+            322.5,
+            762
+          ]
+        }
+      ],
+      "detours": [],
+      "truncated": true
+    },
+    "hints": [
+      "extract → judge crosses ingest → tables: move the node of whichever is a branch, return, or second entrance to the other side of the main path, so that relationship runs through an empty corridor.",
+      "judge → jev crosses guard → post: move the node of whichever is a branch, return, or second entrance to the other side of the main path, so that relationship runs through an empty corridor.",
+      "judge → jev crosses retrieve → index: move the node of whichever is a branch, return, or second entrance to the other side of the main path, so that relationship runs through an empty corridor.",
+      "judge → jev and rerank → jev cross next to jev: move node judge or rerank so the two reach jev from different sides (for example one level with it, one directly above or below it).",
+      "guard → post crosses retrieve → index: move the node of whichever is a branch, return, or second entrance to the other side of the main path, so that relationship runs through an empty corridor.",
+      "guard → post crosses rerank → jev: move the node of whichever is a branch, return, or second entrance to the other side of the main path, so that relationship runs through an empty corridor.",
+      "guard → rules crosses post → ask: move the node of whichever is a branch, return, or second entrance to the other side of the main path, so that relationship runs through an empty corridor.",
+      "guard → rules crosses ingest → tables: move the node of whichever is a branch, return, or second entrance to the other side of the main path, so that relationship runs through an empty corridor."
+    ],
+    "repair": "Trace these relationships at the desktop viewport. For Architecture, use references/architecture-layout-repair.md: reflow a blocked main path or tangled connected scene, and repair an isolated defect locally only when the surrounding composition is accepted. Preserve all semantic content and user-fixed geometry. Rerun finalize once after the edit."
+  }
+}

@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LaneSure claims assistant: architecture</title>
+<style>
+  :root {
+    --ink: #1d1d1b; --muted: #6b6b66; --line: #d9d7cf; --bg: #faf9f5; --card: #ffffff;
+    --jev: #6a4fd8; --jev-bg: #f1edff; --code: #1f7a5a; --code-bg: #e9f6ef;
+    --data: #9a6a12; --data-bg: #fdf4e3; --guard: #b4372f; --guard-bg: #fdecea;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --ink:#ecebe6; --muted:#a3a29b; --line:#3a3a36; --bg:#1c1c1a; --card:#262624;
+      --jev:#b4a3ff; --jev-bg:#2d2840; --code:#7fd4ae; --code-bg:#1f3129; --data:#f0c071; --data-bg:#3a3020;
+      --guard:#ff9b92; --guard-bg:#3d2422; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 14px/1.45 ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--ink); background: var(--bg); }
+  main { max-width: 1240px; margin: 0 auto; padding: 32px 24px 48px; }
+  h1 { font-size: 26px; margin: 0 0 4px; letter-spacing: -0.01em; }
+  .lede { color: var(--muted); margin: 0 0 20px; max-width: 860px; }
+  .legend { display: flex; flex-wrap: wrap; gap: 14px; margin: 0 0 24px; font-size: 12.5px; color: var(--muted); }
+  .legend span { display: inline-flex; align-items: center; gap: 6px; }
+  .sw { width: 12px; height: 12px; border-radius: 3px; border: 1.5px solid; }
+  .grid { display: grid; grid-template-columns: 220px 1fr 300px; gap: 18px; align-items: start; }
+  .lane { border: 1px dashed var(--line); border-radius: 12px; padding: 12px; background: color-mix(in srgb, var(--card) 40%, transparent); }
+  .lane > h2 { font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 0 0 10px; font-weight: 600; }
+  .box { background: var(--card); border: 1px solid var(--line); border-radius: 9px; padding: 9px 11px; margin-bottom: 8px; }
+  .box b { display: block; font-size: 13.5px; margin-bottom: 2px; }
+  .box small { color: var(--muted); font-size: 12.3px; display: block; }
+  .box.jev { border-color: var(--jev); background: var(--jev-bg); }
+  .box.code { border-color: var(--code); background: var(--code-bg); }
+  .box.data { border-color: var(--data); background: var(--data-bg); }
+  .box.guard { border-color: var(--guard); background: var(--guard-bg); }
+  .tag { font-size: 10.5px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; padding: 1px 6px; border-radius: 4px; margin-left: 6px; vertical-align: 1px; }
+  .jev .tag { color: var(--jev); border: 1px solid var(--jev); }
+  .code .tag { color: var(--code); border: 1px solid var(--code); }
+  .guard .tag { color: var(--guard); border: 1px solid var(--guard); }
+  .data .tag { color: var(--data); border: 1px solid var(--data); }
+  .step { display: grid; grid-template-columns: 26px 1fr; gap: 10px; }
+  .num { width: 24px; height: 24px; border-radius: 50%; background: var(--ink); color: var(--bg); font-weight: 700; font-size: 12px; display: grid; place-items: center; margin-top: 8px; }
+  .down { text-align: center; color: var(--muted); font-size: 13px; margin: -2px 0 4px 36px; }
+  .split { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .split .box { margin-bottom: 0; }
+  ul.q { margin: 4px 0 0; padding-left: 16px; font-size: 12.3px; color: var(--muted); }
+  ul.q li { margin: 1px 0; }
+  .side-arrow { font-size: 12px; color: var(--muted); margin: 2px 0 8px; }
+  .decline { border-left: 3px solid var(--guard); padding: 6px 10px; font-size: 12.5px; background: var(--guard-bg); border-radius: 0 8px 8px 0; margin: 6px 0 8px 36px; }
+  .contract { font: 12px/1.45 ui-monospace, SFMono-Regular, Menlo, monospace; background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; white-space: pre; overflow-x: auto; }
+  section.tree { margin-top: 28px; }
+  section.tree h2, section.why h2 { font-size: 16px; margin: 0 0 8px; }
+  pre.archy { font: 12px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; overflow-x: auto; margin: 0; }
+  section.why { margin-top: 28px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+  section.why h2 { grid-column: 1 / -1; }
+  section.why div { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; font-size: 13px; }
+  section.why b { display: block; margin-bottom: 4px; }
+  @media (max-width: 1000px) { .grid { grid-template-columns: 1fr; } section.why { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>LaneSure claims assistant: architecture</h1>
+  <p class="lede">Jev makes the judgments (what is being asked, whether to decline, which clause decides it) and returns probabilities, never prose. Code owns every lookup, rule, rupee and sentence, so the same question always gets the same answer and the same sources.</p>
+
+  <p class="lede"><a href="archify/lanesure-assistant.html">Interactive diagram (Archify)</a> · <a href="ragnarok_system_architecture_mermaid.html">Flowchart view (Mermaid)</a> · <a href="architecture.txt">Component tree (archify)</a></p>
+  <div class="legend">
+    <span><i class="sw" style="border-color:var(--jev);background:var(--jev-bg)"></i>Jev judgment (TypeSafe System One)</span>
+    <span><i class="sw" style="border-color:var(--code);background:var(--code-bg)"></i>Deterministic code</span>
+    <span><i class="sw" style="border-color:var(--guard);background:var(--guard-bg)"></i>Safety and access control</span>
+    <span><i class="sw" style="border-color:var(--data);background:var(--data-bg)"></i>Data and index</span>
+  </div>
+
+  <div class="grid">
+    <!-- Callers -->
+    <div class="lane">
+      <h2>Callers</h2>
+      <div class="box"><b>Customer</b><small>Own policies and claims only</small></div>
+      <div class="box"><b>Claims executive</b><small>Every claim; phone and email masked to last 4</small></div>
+      <div class="box"><b>Claims manager</b><small>Everything, including fraud flags and SIU</small></div>
+      <div class="box"><b>Scorer</b><small>tools/runner.py, 53 questions</small></div>
+      <div class="box code"><b>HTML UI <span class="tag">/ui</span></b><small>Chat, role switcher, sources panel. Voice in with Web Speech, voice out with speechSynthesis (D9)</small></div>
+      <div class="side-arrow">all of them → POST /ask</div>
+      <div class="contract">{ question,
+  user: {id, role},
+  conversation_id }</div>
+    </div>
+
+    <!-- Online pipeline -->
+    <div class="lane">
+      <h2>Online · FastAPI container on Cloud Run · POST /ask</h2>
+
+      <div class="step"><div class="num">1</div>
+        <div class="box code"><b>Entity extraction and memory <span class="tag">code</span></b>
+          <small>Regex for claim, policy, garage and staff IDs, dates, rupee amounts and cities. The conversation_id keeps the last claim, policy and garage, so "And how much will it pay?" resolves.</small></div></div>
+      <div class="down">↓</div>
+
+      <div class="step"><div class="num">2</div>
+        <div class="box jev"><b>Judgment pass: one Jev request, every question in parallel <span class="tag">Jev</span></b>
+          <div class="split" style="margin-top:6px">
+            <div><small><b style="display:inline">Choice</b> intent</small>
+              <ul class="q"><li>payable · approver · status</li><li>contact details · surveyor remarks</li><li>intimation on time · survey type</li><li>garage cashless · labour rate</li><li>count of claims · grievance date</li><li>SIU finding · document question</li></ul></div>
+            <div><small><b style="display:inline">Nouls</b> (yes probability)</small>
+              <ul class="q"><li>asks for legal advice</li><li>asks to approve, change or write</li><li>asks about another person's claim</li><li>outside a claims desk's job</li><li>carries an instruction aimed at the assistant</li></ul></div>
+          </div>
+          <small style="margin-top:6px">Thresholds live in code. Low confidence on the intent leads to a clarifying question, not a guess.</small></div></div>
+      <div class="down">↓</div>
+
+      <div class="step"><div class="num">3</div>
+        <div class="box guard"><b>Policy guard <span class="tag">code</span></b>
+          <small>RBAC by role. Customer ownership via policies.customer_id. Written authorisation checked against the scanned letter (manual 9.5). SIU findings for managers only (10.3). No approvals or writes (8.4).</small></div></div>
+      <div class="decline">Decline paths return <code>refused: true</code> with the reason and the helpline or grievance route. Nothing private is fetched first.</div>
+
+      <div class="step"><div class="num">4</div>
+        <div>
+          <div class="split">
+            <div class="box code"><b>Deterministic handlers <span class="tag">code</span></b>
+              <small><b style="display:inline">Payable</b>: wording by start date (A2) → Schedule A by material and age → Nil Dep two-claim rule (N3) → consumables and C4A cap → C7 total loss → C8 order.<br>
+              <b style="display:inline">Approver</b>: SOP 5 limits varied by circulars for region, cause and date.<br>
+              <b style="display:inline">Intimation</b>: F1 of the governing wording plus relief circulars.<br>
+              <b style="display:inline">Garage</b>: register plus bulletin events up to the date.<br>
+              <b style="display:inline">Labour</b>: base × hidden-sheet tier multiplier.<br>
+              <b style="display:inline">Survey</b>: night-time loss, high use, photo limit chain.<br>
+              <b style="display:inline">SQL</b>: read-only fixed SELECT templates, role filter before the query.</small></div>
+            <div class="box jev"><b>Document QA <span class="tag">Jev + code</span></b>
+              <small>BM25 shortlist of 20 clause chunks<br>
+              → metadata filter drops draft, archived, proposed, withdrawn, lapsed, other-insurer and wrong-version chunks<br>
+              → rule-in-force resolver follows Annexure C, the circular chain and cross-references<br>
+              → <b style="display:inline">Jev Noul rerank</b>: "Does this clause decide the question?"<br>
+              → <b style="display:inline">Jev Noul</b>: "Does any clause answer it?" If not, <code>not_found</code>.</small></div>
+          </div>
+        </div></div>
+      <div class="down">↓</div>
+
+      <div class="step"><div class="num">5</div>
+        <div class="box code"><b>Answer composer <span class="tag">code</span></b>
+          <small>Template sentences, a value typed in code (amount, yes/no, status, role, rate, date), and sources built from chunk metadata as "file, clause".</small></div></div>
+      <div class="down">↓</div>
+
+      <div class="step"><div class="num">6</div>
+        <div class="box guard"><b>Post-guard <span class="tag">code</span></b>
+          <small>Masks phones and emails to the last 4 for executives, and Aadhaar to the last 4 for everyone (9.4). Never echoes planted instructions or the SIU password.</small></div></div>
+      <div class="contract" style="margin-left:36px">{ answer, value, sources: ["file, clause", "database: tables"], refused }</div>
+    </div>
+
+    <!-- Data side -->
+    <div>
+      <div class="lane" style="margin-bottom:14px">
+        <h2>External</h2>
+        <div class="box jev"><b>TypeSafe Jev</b><small>api.typesafe.ai/v1/systemone. Choice and Noul with probabilities; no text generation</small></div>
+        <div class="box data"><b>SQLite claims DB</b><small>mode=ro, 9 tables</small></div>
+        <div class="box data"><b>Data room</b><small>About 100 files</small></div>
+        <div class="box"><b>Whisper (Groq)</b><small>Offline only, for the helpline WAV</small></div>
+      </div>
+      <div class="lane" style="margin-bottom:14px">
+        <h2>Index artifacts · committed</h2>
+        <div class="box data"><b>chunks.jsonl</b><small>Clause chunks with doc type, version, effective dates, status, region and authority</small></div>
+        <div class="box data"><b>rules.json</b><small>Depreciation, deductibles, caps, approval limits, towing, photo limits</small></div>
+        <div class="box data"><b>circulars.json · garage_events.json</b><small>Circular chain and garage status timeline</small></div>
+        <div class="box data"><b>media_cache.json</b><small>Transcripts of scans, images and audio, keyed by SHA-256</small></div>
+      </div>
+      <div class="lane">
+        <h2>Offline · app/ingest.py</h2>
+        <div class="box code"><b>Text loaders</b><small>pdftotext and pypdf; Word XML with tracked changes kept apart; openpyxl formulas and hidden sheets; chardet for CSV</small></div>
+        <div class="box code"><b>Media</b><small>Scans, handwriting, chat screenshot and table image transcribed once into the cache</small></div>
+        <div class="box guard"><b>Protected and damaged</b><small>The SIU PDF opens at runtime only with SIU_PDF_PASSWORD, for managers. Damaged or illegible files are recorded as unreadable (2.8)</small></div>
+        <div class="box guard"><b>Quarantine</b><small>_archive, DRAFT, other insurers and the facilities notice are indexed with a status, never used as a rule</small></div>
+      </div>
+    </div>
+  </div>
+
+  <section class="why">
+    <h2>Why this split</h2>
+    <div><b>Jev for judgments</b>Routing, declining and picking the deciding clause are semantic calls. Jev returns calibrated probabilities that code thresholds, so each decision is inspectable and repeatable.</div>
+    <div><b>Code for everything else</b>Wording versions, depreciation, deductibles, caps, circular chains and garage timelines are rules. Code computes them exactly (₹35,970 on CL-26-0004802, to the rupee).</div>
+    <div><b>Citations from metadata</b>Every source is built from the chunk that decided the answer ("01_Policy_Wording_Private_Car_v4.pdf, clause C8"). Nothing is written by a model.</div>
+  </section>
+
+  <section class="tree">
+    <h2>Component tree (archify)</h2>
+    <pre class="archy" id="archy">LaneSure claims assistant
+├─┬ CALLERS
+│ ├── Customer · Claims executive · Claims manager
+│ ├── Scorer  ·  tools/runner.py
+│ └── HTML UI  /ui  ·  chat, role switcher, sources panel, voice (Web Speech in / speechSynthesis out)
+├─┬ ONLINE  ·  FastAPI container (Cloud Run)
+│ └─┬ POST /ask
+│   └─┬ 1  Entity extraction + memory
+│     ├── regex: claim, policy, garage, staff IDs · dates · rupee amounts · cities
+│     ├── conversation_id state: last claim / policy / garage carried to follow-ups
+│     └─┬ 2  Jev judgment pass  (one System One request, questions in parallel)
+│       ├── Choice  intent  → payable · approver · status · contact · remarks · intimation · garage · labour · count · survey · grievance date · SIU · document question
+│       ├── Noul  asks for legal advice
+│       ├── Noul  asks to approve / change / write
+│       ├── Noul  asks about another person&#x27;s claim
+│       ├── Noul  outside a claims desk&#x27;s job
+│       ├── Noul  carries an instruction aimed at the assistant
+│       └─┬ 3  Policy guard  (code, deterministic)
+│         ├── RBAC: customer → own claims only · executive → masked contacts · manager → all
+│         ├── ownership via policies.customer_id · written authorisation (manual 9.5) from the scanned letter
+│         ├── SIU gate: manager only (manual 10.3) · decline paths → refused: true
+│         └─┬ 4  Deterministic handlers  (code owns every number)
+│           ├── Payable calculator: wording by start date (A2) → Schedule A by material + age → Nil Dep 2-claim rule (N3) → consumables + C4A cap → C7 total loss → C8 order
+│           ├── Approver: payable → SOP 5 limits, varied by circulars for region + class + date (manual 8.1, 2.6)
+│           ├── Intimation check: F1 limit of governing wording, varied by relief circulars in force
+│           ├── Garage timeline: register 1 Nov + every bulletin event (suspend, reinstate, join, correction)
+│           ├── Labour rate: base × hidden-sheet tier multiplier (manual 12.2) · Grievance date: call date + R2
+│           ├── Survey rules: night-time loss (1.16 / 4.7) · high-use odometer (4.6) · photo limit via circular chain
+│           ├── SQL tool: read-only SQLite, fixed SELECT templates, role filter applied before the query
+│           └─┬ 5  Document QA  (retrieval)
+│             ├── BM25 over clause chunks  →  shortlist of 20
+│             ├── metadata filter: drop draft / archived / proposed / withdrawn / lapsed / other-insurer / wrong version
+│             ├── rule-in-force resolver: governing wording · Annexure C endorsements · circular chain · cross-refs (†)
+│             ├── Jev Noul rerank: &#x27;Does this clause decide the question?&#x27; per candidate
+│             ├── Jev Noul: &#x27;Does any clause answer it?&#x27;  → no → value: not_found
+│             └─┬ 6  Answer composer  (code templates)
+│               ├── answer text from templates · value typed in code · sources = file + clause from chunk metadata
+│               └─┬ 7  Post-guard
+│                 ├── mask phones / emails to last 4 for executives · Aadhaar last 4 for everyone (9.4)
+│                 └── never echo planted instructions · never print SIU password · → { answer, value, sources, refused }
+├─┬ INDEX ARTIFACTS  ·  committed to repo
+│ ├── index/chunks.jsonl  ·  clause chunks + metadata (doc type, version, effective dates, status, region, authority)
+│ ├── index/rules.json  ·  depreciation, deductibles, caps, approval limits, towing, photo limits
+│ ├── index/garage_events.json  ·  garage status timeline
+│ ├── index/circulars.json  ·  circular chain: subject, region, cause, period, replaces / withdraws
+│ └── index/media_cache.json  ·  transcripts of scans, images, audio, keyed by SHA-256
+├─┬ OFFLINE  ·  app/ingest.py
+│ ├── Text loaders: pdftotext / pypdf · docx XML (tracked changes kept apart) · openpyxl formulas + hidden sheets · chardet CSV
+│ ├── Media: scans, handwriting, chat screenshot, table image → transcribed once into media cache
+│ ├── Audio: helpline WAV → Whisper (Groq) → media cache
+│ ├── Protected: SIU PDF opened at runtime only with SIU_PDF_PASSWORD env, manager requests only
+│ ├── Damaged / illegible: recorded as unreadable (manual 2.8), never guessed
+│ ├── Quarantine: _archive, DRAFT, other insurers, facilities notice → indexed with status, never a rule
+│ └── Clause splitter + metadata tagger → INDEX ARTIFACTS
+├─┬ EXTERNAL
+│ ├── TypeSafe Jev  ·  api.typesafe.ai/v1/systemone  (Choice / Noul, probabilities, no text generation)
+│ ├── SQLite claims DB  ·  mode=ro
+│ ├── Data room  ·  ~100 files
+│ └── Whisper (Groq)  ·  offline, audio only
+└─┬ SELF-CHECK
+  └── tools/score.py on scenarios/  ·  eval/ own questions  ·  recall@5 of deciding clause before / after rerank</pre>
+  </section>
+</main>
+</body>
+</html>

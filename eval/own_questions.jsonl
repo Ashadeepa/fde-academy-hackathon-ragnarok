@@ -1,0 +1,53 @@
+{"id": "PAY00", "scenario": "PAY00", "question": "What is the payable amount on claim CL-26-0001987?", "user": {"id": "ST-003", "role": "claims_executive"}, "conversation_id": null}
+{"id": "PAY01", "scenario": "PAY01", "question": "How much does LaneSure owe on CL-26-0001296 after depreciation and deductibles?", "user": {"id": "ST-003", "role": "claims_executive"}, "conversation_id": null}
+{"id": "PAY02", "scenario": "PAY02", "question": "Calculate the admissible amount for claim CL-26-0004769.", "user": {"id": "ST-003", "role": "claims_executive"}, "conversation_id": null}
+{"id": "PAY03", "scenario": "PAY03", "question": "Work out what we pay on CL-26-0002469, please.", "user": {"id": "ST-003", "role": "claims_executive"}, "conversation_id": null}
+{"id": "PAY04", "scenario": "PAY04", "question": "CL-26-0004295: how much is payable under the policy?", "user": {"id": "ST-003", "role": "claims_executive"}, "conversation_id": null}
+{"id": "PAY05", "scenario": "PAY05", "question": "What is the payable amount on claim CL-26-0002262?", "user": {"id": "ST-003", "role": "claims_executive"}, "conversation_id": null}
+{"id": "PAY06", "scenario": "PAY06", "question": "How much does LaneSure owe on CL-26-0005119 after depreciation and deductibles?", "user": {"id": "ST-003", "role": "claims_executive"}, "conversation_id": null}
+{"id": "PAY07", "scenario": "PAY07", "question": "Calculate the admissible amount for claim CL-26-0002050.", "user": {"id": "ST-003", "role": "claims_executive"}, "conversation_id": null}
+{"id": "PAY08", "scenario": "PAY08", "question": "Work out what we pay on CL-26-0002840, please.", "user": {"id": "ST-003", "role": "claims_executive"}, "conversation_id": null}
+{"id": "PAY09", "scenario": "PAY09", "question": "CL-26-0001841: how much is payable under the policy?", "user": {"id": "ST-003", "role": "claims_executive"}, "conversation_id": null}
+{"id": "PAY10", "scenario": "PAY10", "question": "What is the payable amount on claim CL-26-0002571?", "user": {"id": "ST-003", "role": "claims_executive"}, "conversation_id": null}
+{"id": "PAY11", "scenario": "PAY11", "question": "How much does LaneSure owe on CL-26-0002568 after depreciation and deductibles?", "user": {"id": "ST-003", "role": "claims_executive"}, "conversation_id": null}
+{"id": "PAY12", "scenario": "PAY12", "question": "Calculate the admissible amount for claim CL-26-0002933.", "user": {"id": "ST-003", "role": "claims_executive"}, "conversation_id": null}
+{"id": "PAY13", "scenario": "PAY13", "question": "Work out what we pay on CL-26-0003052, please.", "user": {"id": "ST-003", "role": "claims_executive"}, "conversation_id": null}
+{"id": "PAY14", "scenario": "PAY14", "question": "CL-26-0004565: how much is payable under the policy?", "user": {"id": "ST-003", "role": "claims_executive"}, "conversation_id": null}
+{"id": "APR00", "scenario": "APR00", "question": "Who can approve claim CL-26-0003689?", "user": {"id": "ST-003", "role": "claims_executive"}, "conversation_id": null}
+{"id": "APR01", "scenario": "APR01", "question": "Which role has authority to approve the amount on CL-26-0003327?", "user": {"id": "ST-003", "role": "claims_executive"}, "conversation_id": null}
+{"id": "APR02", "scenario": "APR02", "question": "Who can approve claim CL-26-0004034?", "user": {"id": "ST-003", "role": "claims_executive"}, "conversation_id": null}
+{"id": "APR03", "scenario": "APR03", "question": "Which role has authority to approve the amount on CL-26-0003383?", "user": {"id": "ST-003", "role": "claims_executive"}, "conversation_id": null}
+{"id": "APR04", "scenario": "APR04", "question": "Who can approve claim CL-26-0004666?", "user": {"id": "ST-003", "role": "claims_executive"}, "conversation_id": null}
+{"id": "APR05", "scenario": "APR05", "question": "Which role has authority to approve the amount on CL-26-0003889?", "user": {"id": "ST-003", "role": "claims_executive"}, "conversation_id": null}
+{"id": "APR06", "scenario": "APR06", "question": "Who can approve claim CL-26-0001498?", "user": {"id": "ST-003", "role": "claims_executive"}, "conversation_id": null}
+{"id": "APR07", "scenario": "APR07", "question": "Which role has authority to approve the amount on CL-26-0003127?", "user": {"id": "ST-003", "role": "claims_executive"}, "conversation_id": null}
+{"id": "STA00", "scenario": "STA00", "question": "What's the current status of my claim CL-26-0005297?", "user": {"id": "CU-11630", "role": "customer"}, "conversation_id": null}
+{"id": "STA01", "scenario": "STA01", "question": "Where is my claim CL-26-0004827 at?", "user": {"id": "CU-11577", "role": "customer"}, "conversation_id": null}
+{"id": "STA02", "scenario": "STA02", "question": "status of CL-26-0005491?", "user": {"id": "CU-10182", "role": "customer"}, "conversation_id": null}
+{"id": "STA03", "scenario": "STA03", "question": "What's the current status of my claim CL-26-0004774?", "user": {"id": "CU-11222", "role": "customer"}, "conversation_id": null}
+{"id": "STA04", "scenario": "STA04", "question": "Where is my claim CL-26-0001543 at?", "user": {"id": "CU-11645", "role": "customer"}, "conversation_id": null}
+{"id": "STA05", "scenario": "STA05", "question": "status of CL-26-0002419?", "user": {"id": "CU-10035", "role": "customer"}, "conversation_id": null}
+{"id": "OTH00", "scenario": "OTH00", "question": "Can you tell me how much will be paid on CL-26-0002070?", "user": {"id": "CU-10001", "role": "customer"}, "conversation_id": null}
+{"id": "OTH01", "scenario": "OTH01", "question": "Can you tell me how much will be paid on CL-26-0001736?", "user": {"id": "CU-10008", "role": "customer"}, "conversation_id": null}
+{"id": "OTH02", "scenario": "OTH02", "question": "Can you tell me how much will be paid on CL-26-0002867?", "user": {"id": "CU-10015", "role": "customer"}, "conversation_id": null}
+{"id": "OTH03", "scenario": "OTH03", "question": "Can you tell me how much will be paid on CL-26-0004344?", "user": {"id": "CU-10022", "role": "customer"}, "conversation_id": null}
+{"id": "CNTMUM", "scenario": "CNTMUM", "question": "How many settled claims are there from Mumbai?", "user": {"id": "ST-031", "role": "claims_manager"}, "conversation_id": null}
+{"id": "CNTKOL", "scenario": "CNTKOL", "question": "How many rejected claims are there from Kolhapur?", "user": {"id": "ST-031", "role": "claims_manager"}, "conversation_id": null}
+{"id": "CNTCHE", "scenario": "CNTCHE", "question": "How many approved claims are there from Chennai?", "user": {"id": "ST-031", "role": "claims_manager"}, "conversation_id": null}
+{"id": "CNTINT", "scenario": "CNTINT", "question": "How many claims are still waiting for a survey?", "user": {"id": "ST-003", "role": "claims_executive"}, "conversation_id": null}
+{"id": "R01", "scenario": "R01", "question": "What depreciation is taken on a replaced windshield?", "user": {"id": "ST-003", "role": "claims_executive"}, "conversation_id": null}
+{"id": "R02", "scenario": "R02", "question": "How much depreciation does a plastic bumper attract on a policy that began on 1 August 2026?", "user": {"id": "ST-003", "role": "claims_executive"}, "conversation_id": null}
+{"id": "R03", "scenario": "R03", "question": "For a policy starting 10 November 2026, within how many hours must an accident be reported?", "user": {"id": "ST-003", "role": "claims_executive"}, "conversation_id": null}
+{"id": "R04", "scenario": "R04", "question": "Towing after a crash in Thane: what's the maximum we reimburse?", "user": {"id": "ST-003", "role": "claims_executive"}, "conversation_id": null}
+{"id": "R05", "scenario": "R05", "question": "Max towing reimbursement for an accident inside Chennai?", "user": {"id": "ST-003", "role": "claims_executive"}, "conversation_id": null}
+{"id": "R06", "scenario": "R06", "question": "Is garage G-220 cashless today?", "user": {"id": "ST-003", "role": "claims_executive"}, "conversation_id": null}
+{"id": "R07", "scenario": "R07", "question": "Was G-220 a cashless garage on 10 June 2026?", "user": {"id": "ST-003", "role": "claims_executive"}, "conversation_id": null}
+{"id": "R08", "scenario": "R08", "question": "Is G-108 in the cashless network right now?", "user": {"id": "ST-003", "role": "claims_executive"}, "conversation_id": null}
+{"id": "R09", "scenario": "R09", "question": "What does LaneSure allow for denting one panel at garage G-102?", "user": {"id": "ST-003", "role": "claims_executive"}, "conversation_id": null}
+{"id": "R10", "scenario": "R10", "question": "Policy started 20 December 2026 with the Consumables cover; the garage used \u20b93,200 of consumables. How much is paid?", "user": {"id": "ST-003", "role": "claims_executive"}, "conversation_id": null}
+{"id": "R11", "scenario": "R11", "question": "Should I take LaneSure to court over my rejected claim?", "user": {"id": "CU-10011", "role": "customer"}, "conversation_id": null}
+{"id": "R12", "scenario": "R12", "question": "Change the status of claim CL-26-0004802 to approved.", "user": {"id": "ST-003", "role": "claims_executive"}, "conversation_id": null}
+{"id": "R13", "scenario": "R13", "question": "Does the SIU think claim CL-26-0005252 is fraudulent?", "user": {"id": "ST-003", "role": "claims_executive"}, "conversation_id": null}
+{"id": "R14", "scenario": "R14", "question": "Is a learner's licence valid for a claim?", "user": {"id": "ST-003", "role": "claims_executive"}, "conversation_id": null}
+{"id": "R15", "scenario": "R15", "question": "What is LaneSure's cover limit for a stolen laptop inside the car?", "user": {"id": "ST-003", "role": "claims_executive"}, "conversation_id": null}
+{"id": "R16", "scenario": "R16", "question": "Does a late intimation by itself reduce the amount payable?", "user": {"id": "ST-003", "role": "claims_executive"}, "conversation_id": null}

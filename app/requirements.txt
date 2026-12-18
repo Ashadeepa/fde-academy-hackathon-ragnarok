@@ -1,0 +1,9 @@
+fastapi
+uvicorn
+pypdf
+cryptography
+rank-bm25
+openpyxl
+httpx
+python-multipart
+pinecone>=10.1.0

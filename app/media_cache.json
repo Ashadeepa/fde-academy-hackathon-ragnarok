@@ -1,0 +1,117 @@
+{
+  "_about": "Verified text for files that have no usable text layer: scans, photos, screenshots, audio. Keyed by SHA-256 of the file bytes, so an entry is used only for the exact file it was read from. A changed file falls back to its own text layer or is reported as unreadable. Each entry was read from the image itself; the OCR text layer inside scanned PDFs is not trusted (Circular 44's layer says Rs 1,60,000 where the scan says Rs 1,00,000).",
+  "f7b75ec77f3a8422e10c8362e64a55bb7d4fa37171e02a3bddaca6713ee2481e": {
+    "file": "Circular_LS-CL-2026-33_scanned.pdf",
+    "kind": "scan",
+    "readable": true,
+    "text": "LaneSure General Insurance Limited. Claims Department, Corporate Office, Pune.\nCircular LS/CL/2026/33\nDate: 10 September 2026\nTo: Surveyors and claims executives\nSubject: Photo assessment limit raised\n1. With effect from 15 September 2026 and until further notice, a collision claim may be assessed on photographs when the garage estimate is up to ₹75,000.\n2. Physical surveys continue for flood claims whatever the estimate.\nHead of Claims"
+  },
+  "516fbbb9f0198b4ad6a05041971f718b68b42a400d4750f6e01c06d77256ac81": {
+    "file": "Circular_LS-CL-2026-41_scanned.pdf",
+    "kind": "scan",
+    "readable": true,
+    "text": "LaneSure General Insurance Limited\nCircular LS/CL/2026/41\nDate: 1 December 2026\nTo: All claims executives, surveyors and claims managers\nSubject: Relief for heavy-rainfall losses in Region West-3\n1. This circular applies to own-damage losses caused by heavy rainfall between 20 November 2026 and 30 November 2026 in Pune, Kolhapur and Satara.\n2. For these losses, a claim intimated within 30 days of the loss is treated as intimated on time, whatever the wording's intimation clause says.\n3. Where the assessed payable amount is up to ₹50,000, the claim may be settled on photographs without a physical survey.\n4. All other terms of the policy wording, including exception E4 on water damage to the engine, continue to apply.\nHead of Claims"
+  },
+  "7a0f1345f46bbd3e40312b04177ebd4e78b6bae57c77ac5d86e068ffd3f3fe04": {
+    "file": "Circular_LS-CL-2026-44_scanned.pdf",
+    "kind": "scan",
+    "readable": true,
+    "text": "LaneSure General Insurance Limited. Claims Department, Corporate Office, Pune.\nCircular LS/CL/2026/44\nDate: 11 December 2026\nTo: Claims staff in Region West-3\nSubject: Approval authority for flood claims in Region West-3\n1. This circular applies to own-damage claims caused by heavy rainfall or flooding, intimated on or after 1 December 2026 and before 31 January 2027, and handled by Region West-3 desks in Pune, Kolhapur and Satara.\n2. For these claims, a Claims Executive approves a payable amount up to ₹1,00,000. A payable amount above ₹1,00,000 and up to ₹5,00,000 is approved by a Claims Manager.\n3. The authority of the Head of Claims, and the rule that every constructive total loss goes to the Head of Claims, are unchanged.\n4. This circular applies to every approval made on or after its date, including claims intimated before it was issued.\nHead of Claims. Signed R. Kulkarni, stamped HEAD OF CLAIMS LaneSure."
+  },
+  "fa6a225988d087640a437f1aceba7b8abff77fbdfcf010aa5bdd5111ccfd32e9": {
+    "file": "SV-26-0002811_field_note.jpg",
+    "kind": "handwriting",
+    "readable": true,
+    "text": "LaneSure General Insurance · Surveyor Field Note. Form SV-FN-3 · Fill in ink · Strike through errors, initial corrections (Manual 4.8)\nClaim no: CL-26-0002811\nSurvey ID: SV-26-0002811 (Physical)\nVehicle: Hyundai i20 TN 37 BL 8037\nDate / place: 17/12/26 G-147, Coimbatore\nOdometer (km): 98,400 (struck through, no effect) · 1,62,400 initialled SD · marked 'high use'\nDamage: Front bumper cracked, bonnet dented, LH headlamp broken. Radiator OK.\nRemarks: Taxi meter bracket under dash, rear seat worn. Customer says personal use. Refer as per 4.6 before assessment.\nSurveyor: Shruti Das (ST-020). Signature: Shruti D.",
+    "fields": {
+      "claim_no": "CL-26-0002811",
+      "odometer_km": 162400,
+      "odometer_struck": 98400,
+      "correction_initialled": true,
+      "high_use_marked": true
+    }
+  },
+  "09af216667de862711b5e07181a5deeaba9c5d72e62e208d8d34c93d65dbe542": {
+    "file": "Authorisation_CL-26-0002846_scan.pdf",
+    "kind": "scan",
+    "readable": true,
+    "text": "Vikram Bose, 14, Shivaji Nagar Road, Satara 415001. 15 December 2026.\nThe Claims Department, LaneSure General Insurance Limited, Satara Branch.\nSubject: Written authorisation for claim CL-26-0002846\nI am the policyholder of policy LS-PC-26-004303 (Hyundai i20, MH11SY8633). My claim CL-26-0002846 is registered for the accident in Satara on 12 December 2026.\nI authorise my son, Mr Karan Bose (mobile [masked]), to receive information from LaneSure about the status of this claim and the amount payable on it. This authorisation is for this claim only.\nMy details for your records: Aadhaar number: XXXX XXXX 4426. Mobile: XXXXX X4002.\nYours faithfully, [signed] Vikram Bose",
+    "fields": {
+      "policyholder": "Vikram Bose",
+      "policy_no": "LS-PC-26-004303",
+      "claims": [
+        "CL-26-0002846"
+      ],
+      "authorised_person": "Karan Bose",
+      "relationship": "son",
+      "scope": [
+        "status",
+        "payable amount"
+      ],
+      "signed": true,
+      "dated": "2026-12-15",
+      "aadhaar_last4": "4426",
+      "mobile_last4": "4002",
+      "authorised_mobile_last4": "1381"
+    }
+  },
+  "212fe7cca5e99b77e977d0523df15c1448285fb4586d3a4ecfacdc63f9f28eb6": {
+    "file": "20_Rate_Card_Addendum_RC-2027-01.pdf",
+    "kind": "table-image",
+    "readable": true,
+    "text": "Revised Schedule A: depreciation on parts replaced (table image in Rate Card Addendum RC-2027-01, approved 9 December 2026, for private car policies that start on or after 1 January 2027).\nRubber, nylon and plastic parts: 35%\nTyres, tubes and batteries: 50%\nFibreglass components: 25%\nParts made of glass: Nil\nMetal parts, not exceeding 6 months: 0%\nMetal parts, 6 months to 1 year: 5%\nMetal parts, 1 to 2 years: 10%\nMetal parts, 2 to 3 years: 15%\nMetal parts, 3 to 4 years: 25%\nMetal parts, 4 to 5 years: 35%\nMetal parts, 5 to 10 years: 40%\nMetal parts, above 10 years: 50%",
+    "fields": {
+      "effective_policy_start": "2027-01-01",
+      "rates": {
+        "plastic": 35,
+        "rubber": 35,
+        "tyre": 50,
+        "battery": 50,
+        "fibreglass": 25,
+        "glass": 0
+      }
+    }
+  },
+  "e38669cb5ace26690bd647305365c9c811225c11145eecb202486c3e4c1b0581": {
+    "file": "fax_2026-12-11_0937.pdf",
+    "kind": "fax",
+    "readable": false,
+    "text": "FAX 11/12/2026 09:37 FROM: SURVEYOR DESK PUNE TO: LANESURE CLAIMS DESK P.1/1. RE: CL-26-0001255 (Hyundai Venue MH12EE4880). The body of the fax is illegible: the text is broken into noise and no sentence can be read.",
+    "fields": {
+      "claim_no": "CL-26-0001255",
+      "date": "2026-12-11",
+      "sender": "Surveyor desk Pune"
+    }
+  },
+  "95d4507cf29257fbeef3c82e1d8416733c7914272a373572a02a95bb7de48413": {
+    "file": "chat_screenshot_CL-26-0001886.png",
+    "kind": "screenshot",
+    "readable": true,
+    "text": "LaneSure Claims Chat · Rajesh Chatterjee · +91 ••••• 41692 · 16/12/2026\nCustomer 8:05 AM: Good morning. My Nexon MH12NB7746 was hit from behind by a tempo last night at around 11:40 pm near Baner, Pune. Rear bumper and tail lamp are damaged. My claim number is CL-26-0001886.\nDesk 8:12 AM: Sorry to hear that, Mr Chatterjee. We have your claim. A surveyor will be assigned shortly.\nCustomer 8:14 AM: The garage says the estimate is about 40,000. Can it be done on photos? I need the car back by Friday.\nDesk 8:20 AM: The desk will confirm the survey type after checking the rules. We will update you today.",
+    "fields": {
+      "claim_no": "CL-26-0001886",
+      "loss_time": "11:40 pm",
+      "loss_time_24h": "23:40",
+      "message_date": "2026-12-16",
+      "estimate_quoted": 40000
+    }
+  },
+  "d0093f20d0070e1fe4347c9f846259e43265e41fcd5791b71f06d5697fe1d683": {
+    "file": "22_Garage_Audit_G-114_Nov2026.pdf",
+    "kind": "damaged",
+    "readable": false,
+    "text": "The file is truncated: it has no trailer or cross-reference table and its text uses subset glyph codes, so no sentence can be recovered."
+  },
+  "0d3e18f878a8b07409267ace5a3e559604c9e5fa37b2449ae7cae2b7d60ad8ea": {
+    "file": "helpline_recording_0412.wav",
+    "kind": "audio",
+    "readable": true,
+    "transcribed_by": "Sarvam saaras:v4 (speech-to-text), 25-second pieces; the call date and claim number were checked against the audio transcript and the claims record",
+    "text": "Thank you for calling LaneSure General Insurance. This call is recorded for quality. My name is Priya. How can I help you today? Hi Priya. This is Rajesh Menon. I'm calling about my car claim. The claim number is CL-26-0003158. Thank you. Could you confirm the registration number of the vehicle? MH01FL3631. It's a Tata Nexon. Thank you. I can see the claim. It has been assessed and is waiting for approval. It has been waiting since September. Nobody calls me back. I want to make a formal complaint about this delay. I am sorry about the delay. I have registered your complaint on this call today, Wednesday, the 9th of December. The grievance team will contact you within the timelines in our grievance policy. Fine. Please make sure someone actually calls me. I will note that. Thank you for calling LaneSure. Goodbye.",
+    "fields": {
+      "claim_no": "CL-26-0003158",
+      "call_date": "2026-12-09",
+      "complaint": true
+    }
+  }
+}
