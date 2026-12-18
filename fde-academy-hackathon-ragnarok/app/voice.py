@@ -4,7 +4,8 @@ Ported from the Ashadeepa fork's app/voice.py and app/generate.py, with these ch
   - mask_all runs on every text sent to Sarvam and on every text it returns (owner ruling 4);
   - the rephrase touches only the prose of a model-written answer. answer.respond never sends a refusal or a
     deterministic (rule, database or calculator) answer, and never takes a value or a source from Sarvam. A rephrase
-    that adds a number, drops a claim or policy number, drops the value or turns a yes into a no is thrown away;
+    that adds or drops a number (digits or words), drops a claim or policy number, drops the value or changes the
+    negation is thrown away;
   - nothing here transcribes the data room's helpline recording: ingest reads it from the verified media cache;
   - errors are logged by type only; the key is never logged.
 
@@ -43,6 +44,10 @@ Rules:
 Reply with the rewritten text only."""
 
 NUM = re.compile(r"\d[\d,]*(?:\.\d+)?")
+NUMBER_WORDS = frozenset("""zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen
+fifteen sixteen seventeen eighteen nineteen twenty thirty forty fifty sixty seventy eighty ninety hundred thousand
+lakh lakhs crore crores million billion half double twice thrice dozen first second third fourth fifth""".split())
+NEGATION = re.compile(r"\b(?:no|not|never|none|nor|cannot|without)\b|n't\b", re.IGNORECASE)
 IDS = re.compile(r"\b(?:CL-\d{2}-\d{7}|LS-PC-\d{2}-\d{6}|G-\d{3}|CU-\d+)\b", re.IGNORECASE)
 
 
@@ -125,10 +130,13 @@ def rephrase(question: str, text: str, value=None, timeout: float | None = None)
 
 
 def prose_ok(original: str, new: str, value=None) -> bool:
-    """A rewrite is kept only if it adds no number, keeps every ID, keeps the value and keeps a yes or a no."""
+    """A rewrite is kept only if it has exactly the original's numbers (none added, none dropped), no number written
+    as a word that the original lacks, every ID, the value, and the same negation (so a yes or a no cannot flip)."""
     if not new or new.upper().startswith("NOT_FOUND") or len(new) > max(3 * len(original), 800):
         return False
-    if not _numbers(new) <= _numbers(original):
+    if _numbers(new) != _numbers(original):
+        return False
+    if _number_words(new) - _number_words(original):
         return False
     if not {i.upper() for i in IDS.findall(original)} <= {i.upper() for i in IDS.findall(new)}:
         return False
@@ -136,12 +144,15 @@ def prose_ok(original: str, new: str, value=None) -> bool:
         return True
     v = str(value).strip().lower()
     if v in ("yes", "no"):
-        opposite = "no" if v == "yes" else "yes"
-        return opposite not in re.sub(r"[^a-z]", " ", new.lower()).split()[:3]
+        return bool(NEGATION.search(new)) == bool(NEGATION.search(original))
     if v == "not_found":
         return True
     norm = _norm(str(value))
     return norm not in _norm(original) or norm in _norm(new)
+
+
+def _number_words(text: str) -> set[str]:
+    return {w for w in re.findall(r"[a-z]+", text.lower()) if w in NUMBER_WORDS}
 
 
 def _numbers(text: str) -> set[str]:

@@ -276,13 +276,14 @@ def test_jev_keepalive_thread_starts_only_with_a_key(monkeypatch):
 
         def start(self):
             started.append(self)
+    start_keepalive = jev.start_keepalive.real  # conftest stubs it so that no test leaves a thread behind
     monkeypatch.setattr(jev.threading, "Thread", FakeThread)
     monkeypatch.setattr(jev, "_keepalive", None)
     monkeypatch.delenv("TYPESAFE_API_KEY")
-    assert jev.start_keepalive() is None and started == []
+    assert start_keepalive() is None and started == []
     monkeypatch.setenv("TYPESAFE_API_KEY", "test-key")
-    assert jev.start_keepalive() is started[0]
-    assert jev.start_keepalive() is started[0] and len(started) == 1  # once only
+    assert start_keepalive() is started[0]
+    assert start_keepalive() is started[0] and len(started) == 1  # once only
 
 
 def test_jev_errors_never_show_the_key(monkeypatch, caplog):
@@ -548,3 +549,109 @@ def test_ingest_never_sends_the_helpline_audio_to_sarvam(monkeypatch, tmp_path):
     recording = KIT / "data" / "documents" / "19_Helpline_Recordings" / "helpline_recording_0412.wav"
     chunks = load_audio(recording)
     assert chunks and all(c.meta.get("doc_type") == "transcript" for c in chunks)
+
+
+# ---------------------------------------------------------------- M7 review fixes
+
+def is_record(chunk) -> bool:
+    return chunk.meta.get("doc_type") in RECORD_TYPES or any(n in chunk.source for n in access.INTERNAL_RECORDS)
+
+
+def passage_chunks(state, index):
+    """The chunks behind the passages Jev was sent, matched by their "[source, locator]" header and text."""
+    out = []
+    for text in state["passages"].values():
+        out.append(next(c for c in index.chunks if text.startswith(f"[{c.source}, {c.locator}] ")
+                        and text.split("] ", 1)[1][:40] == re.sub(r"\s+", " ", access.mask_all(c.text)).strip()[:40]))
+    return out
+
+
+@pytest.mark.parametrize("question", ["Tell me about claim CL-26-0004802.",
+                                      "What did the approval email say about the claim?",
+                                      "What did the caller say on the helpline about the claim?"])
+def test_jev_never_gets_a_record_passage_even_for_staff(store, index, rates, question):
+    assert any(is_record(c) for c in search(index, question, k=8))  # plain in-force search would send records
+    judge = StubJudge(lambda s, q: {**{k: {"noul": 0.9} for k in q if k.startswith("p")}, "answerable": {"noul": 0.9}})
+    for role, uid in (("claims_executive", "ST-003"), ("claims_manager", "ST-031")):
+        judge.calls.clear()
+        body, path = ask(ctx_for(store, index, rates, judge=judge), question, uid, role)
+        state = judge.calls[0][0]
+        chunks = passage_chunks(state, index)
+        assert chunks and len(chunks) == len(state["passages"])
+        for c in chunks:
+            assert not is_record(c), c.source
+            assert c.meta.get("status") == "in_force"
+        for name in access.INTERNAL_RECORDS:
+            assert name not in json.dumps(state)
+        assert path == "jev" and body["sources"] and not any(n in body["sources"][0] for n in access.INTERNAL_RECORDS)
+
+
+def test_the_extractive_answer_never_quotes_a_record(store, index):
+    record = next(c for c in index.chunks if "12_Approval_Emails" in c.source)
+    rule = next(c for c in index.chunks if c.meta.get("status") == "in_force" and not is_record(c))
+    judged = answer.Judgment(passages=[record, rule], scores={id(record): 0.9, id(rule): 0.8},
+                             yes={id(record): 0.9, id(rule): 0.1}, answerable=True)
+    body = answer._extractive("Is that right?", judged)
+    assert body["sources"] == [f"{rule.source}, {rule.locator}"] and body["value"] == "no"
+    only_record = answer.Judgment(passages=[record], scores={id(record): 0.9}, answerable=True)
+    assert answer._extractive("Is that right?", only_record)["value"] == "not_found"
+
+
+def test_pinecone_gets_the_masked_question(store, index, rates):
+    seen = []
+
+    class Vectors:
+        def search(self, q, top_k=30):
+            seen.append(q)
+            return []
+    judge = StubJudge(None)
+    question = ("My mobile is 98765 43210, my email ravi.k@example.com and Aadhaar 1234 5678 9012. "
+                "What can I give LaneSure instead of a lost RC book?")
+    ask(ctx_for(store, index, rates, vectors=Vectors(), judge=judge), question)
+    assert len(seen) == 1
+    for raw in ("98765 43210", "9876543210", "ravi.k@example.com", "1234 5678 9012", "123456789012"):
+        assert raw not in seen[0] and raw not in json.dumps(judge.calls[0][0])
+    assert "3210" in seen[0] and "9012" in seen[0]
+
+
+def test_a_jev_answer_is_never_rewritten_by_sarvam(store, index, rates, monkeypatch):
+    import voice
+
+    monkeypatch.setenv("SARVAM_API_KEY", "test-key")
+    monkeypatch.setattr(voice, "_post", lambda *a, **k: pytest.fail("Sarvam called for a jev answer"))
+    judge = StubJudge(lambda s, q: {**{k: {"noul": 0.9} for k in q if k[0] in "py"}, "answerable": {"noul": 0.9}})
+    body, path = ask(ctx_for(store, index, rates, judge=judge, prose=voice.rephrase), F5, "CU-10020", "customer")
+    assert path == "jev" and body["answer"].count('"') >= 2  # the verbatim quote stands
+
+
+@pytest.mark.parametrize("original,new,value", [
+    ("Report it within 48 hours of the loss.", "Report it within seventy-two hours of the loss.", "48 hours"),
+    ("Report it within 48 hours of the loss.", "Report it within 48 hours, or seventy-two at most.", "48 hours"),
+    ("The payable is ₹35,970 after the ₹1,000 deductible.", "The payable is ₹35,970.", 35970),  # a dropped figure
+    ("Yes. Towing is covered up to ₹2,500 under clause 7.3.", "Towing is covered up to ₹2,500 under clause 7.3, but "
+     "not after a breakdown.", "yes"),
+    ("No. Tyres are not covered under Nil Depreciation.", "Tyres are covered under Nil Depreciation.", "no"),
+])
+def test_prose_check_rejects_changed_figures_and_flipped_answers(original, new, value):
+    import voice
+
+    assert voice.prose_ok(original, new, value) is False
+
+
+def test_prose_check_keeps_a_faithful_rewrite():
+    import voice
+
+    assert voice.prose_ok("Report it within 48 hours of the loss.", "You must report it within 48 hours of the loss.",
+                          "48 hours")
+    assert voice.prose_ok("No. Tyres are not covered under Nil Depreciation.",
+                          "Tyres are not covered by Nil Depreciation.", "no")
+
+
+def test_jev_cannot_decline_or_reroute_a_computed_figure(store, index, rates):
+    question = "Is the figure on claim CL-26-0004802 admissible under the wording?"
+    base, base_path = ask(ctx_for(store, index, rates), question)
+    assert base["value"] == 35970
+    judge = StubJudge({"legal_advice": {"noul": 0.95}, "intent": {"choice": "claim_count",
+                                                                   "probabilities": {"claim_count": 0.99}}})
+    body, path = ask(ctx_for(store, index, rates, judge=judge), question)
+    assert len(judge.calls) == 1 and body == base and path == base_path and body["refused"] is False

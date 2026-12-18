@@ -57,6 +57,11 @@ def no_real_env(tmp_path_factory):
     for name in ("SARVAM_API_KEY", "SARVAM_PROSE", "TYPESAFE_API_URL", "SARVAM_LLM_URL"):
         mp.delenv(name, raising=False)
     mp.setattr(jev, "_post", no_network)
+
+    def no_keepalive(*args, **kwargs):  # no thread outlives the stubs; the real one is tested on its own
+        return None
+    no_keepalive.real = jev.start_keepalive
+    mp.setattr(jev, "start_keepalive", no_keepalive)
     mp.setitem(sys.modules, "pinecone", types.SimpleNamespace(Pinecone=no_network, SchemaBuilder=None))
     yield
     mp.undo()

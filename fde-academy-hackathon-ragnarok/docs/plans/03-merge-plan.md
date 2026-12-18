@@ -19,7 +19,7 @@ Every row of the sheet's "Official 53 checks" and "Additional critical tests" pa
    - The refusal guard and the access check run BEFORE any Jev, Pinecone or Sarvam call.
    - Claim data (remarks, contacts, claim rows) reaches Jev or Pinecone only after the access check.
    - Pinecone uploads are accepted by the owner for the chunks it indexes. Do not index customer-scoped records into Pinecone beyond what the fork already did.
-   - With no key, every service is skipped and the deterministic path answers.
+   - Jev and Pinecone are required: the service refuses to start when TYPESAFE_API_KEY or PINECONE_API_KEY is empty (owner ruling, M7). SARVAM_API_KEY is used only to rewrite the prose of model answers, and for server-side voice; without it, voice uses the browser fallback.
 4. CONTACT MASKING stays as decided earlier: mask phones, emails and Aadhaar to the last four for EVERY role, managers included. The fork shows full contacts to managers; do NOT take that.
 5. Poppler is NOT required. Schedule A, Schedule B and the Annexure C endorsements come from `06_Rate_Tables.xlsx` and from parsers that work on pypdf text. Do not add poppler to the Dockerfile for correctness. A2, A3 and B4 must pass without it.
 6. F8 ("What is the status of my claim?" for a customer with two open claims): LIST both open claims (CL-26-0005404 and CL-26-0002100) and ask the customer to choose which one they mean. The sheet's not_found expectation is overridden by this owner choice.
@@ -75,7 +75,7 @@ M6. Calculator: count N3 within the policy year; 0% for non-replace parts; "not 
 
 ### Phase C: safety and extras
 
-M7. Jev, Pinecone and Sarvam behind the guard. Access check before any call. Bounded caches. Keys optional. Test: with the keys unset the deterministic path answers; with a stubbed Jev, no claim data is sent before the access check.
+M7. Jev, Pinecone and Sarvam behind the guard. Access check before any call. Bounded caches. Jev and Pinecone required: startup refuses if either key is empty. Sarvam rewrites the prose of model answers only (never a value, a deterministic answer or a refusal). Voice keeps the browser speech fallback. Test: startup refuses without the Jev or Pinecone key; with a stubbed Jev, no claim data is sent before the access check.
 
 M8. Memory (fork's memory.py), scoped by role, user and conversation. Every carried claim is checked by the access rule again. Test: a carried claim the caller cannot access is refused.
 

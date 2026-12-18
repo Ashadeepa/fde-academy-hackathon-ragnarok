@@ -21,9 +21,10 @@ Order of work for each question:
        when it is yes, no, not_found or text found in the passages or facts; a database or calculator value always
        wins. Its sources are kept only when they name a passage it was given. When no model answers, Jev's reading
        answers: a quote of the passage it judged to decide the question, yes or no from its reading, or not_found.
-     - Sarvam: the prose of a model or Jev answer may be rewritten. The value and the sources never change, and a
-       rewrite that adds a number, drops an ID or the value, or flips a yes or no is thrown away (voice.prose_ok).
-       Refusals and deterministic answers are never sent.
+     - Sarvam: the prose of a model-written answer may be rewritten. The value and the sources never change, and a
+       rewrite that adds or drops a number, drops an ID or the value, or changes the negation is thrown away
+       (voice.prose_ok). Refusals, deterministic answers and Jev's verbatim quotes are never sent.
+     Pinecone gets the masked question. Jev gets rule-source passages only, for every role.
   6. access.mask_all on the answer, the value and every source, on every path.
 
 When no model answers, the answer comes from the database or the calculator where the question allows it
@@ -53,7 +54,7 @@ from config import Settings
 from ingest import Chunk
 from llm import Chain
 from rules import Rules, as_date, fmt_date
-from search import Index, Reranker, build_index, search
+from search import Index, Reranker, build_index, rule_source, search
 from store import Store
 
 log = logging.getLogger(__name__)
@@ -66,7 +67,8 @@ JEV_PASSAGES = 8  # passages Jev judges
 JEV_CHARS = 700  # characters of each passage sent to Jev
 JEV_DECLINE = 0.7  # a decline probability at or above this refuses
 JEV_INTENT = 0.5  # an intent probability at or above this routes to that intent's handler
-PROSE_PATHS = ("model", "jev")  # answers whose prose Sarvam may rewrite (owner ruling: model answers only)
+PROSE_PATHS = ("model",)  # answers whose prose Sarvam may rewrite (owner ruling: model answers only; a jev answer
+# is a verbatim quote and is never rewritten)
 NOT_FOUND_TEXT = "LaneSure's documents don't contain a rule that answers this, so I won't guess."
 YES_NO = re.compile(r"^\s*(?:does|do|is|are|was|can|will|has|have|should|could)\b"
                     r"|\bis that (?:right|true|correct)\b|\bis it true\b", re.IGNORECASE)
@@ -238,8 +240,10 @@ def _respond(req: AskRequest, ctx: Context) -> tuple[dict, str]:
     # Only from here on is any service asked: the guard, the access check and the handlers have all run.
     deadline = time.monotonic() + TIME_BUDGET
     allow = _readable_by(user, ctx.store)
-    dense = ctx.vectors.search(question) if ctx.vectors is not None else None
+    dense = ctx.vectors.search(access.mask_all(question)) if ctx.vectors is not None else None
     judged = _judge(question, user, scope, ctx, allow, dense, deadline) if ctx.judge is not None else None
+    if judged and fixed is not None:  # a computed figure or status stands: Jev may rerank, never decline or reroute
+        judged.decline = judged.intent = None
     if judged and judged.decline:
         return _refusal(judged.decline)
     if judged and judged.intent:
@@ -271,8 +275,10 @@ def _respond(req: AskRequest, ctx: Context) -> tuple[dict, str]:
 
 
 def _judge(question: str, user: dict, scope: Scope, ctx: Context, allow, dense, deadline: float) -> Judgment | None:
-    """One Jev request over what the asker may read; None when Jev gives no answer."""
-    candidates = search(ctx.index, question, allow=allow, dense=dense, k=JEV_PASSAGES)[:JEV_PASSAGES]
+    """One Jev request over what the asker may read; None when Jev gives no answer. Passages are rule sources only,
+    for every role: no record (approval email, transcript, claim-file scan, IT export, SIU file) ever goes to Jev."""
+    candidates = search(ctx.index, question, meta_filter=rule_source, dense=dense, k=JEV_PASSAGES,
+                        allow=lambda c: jev_may_see(c) and (allow is None or allow(c)))[:JEV_PASSAGES]
     state = {"question": access.mask_all(question), "asker_role": user.get("role"),
              "ids_mentioned": {"claims": [c["claim_no"] for c in scope.claims],
                                "policies": [p["policy_no"] for p in scope.policies]},
@@ -302,11 +308,18 @@ def _judge(question: str, user: dict, scope: Scope, ctx: Context, allow, dense, 
     return judged
 
 
+def jev_may_see(chunk: Chunk) -> bool:
+    """A passage that may go to Jev or be quoted from Jev's reading: a rule source whose file is not an internal
+    record (the same set Pinecone may index)."""
+    return vectors.may_index(chunk)
+
+
 def _extractive(question: str, judged: Judgment) -> dict:
     """The answer when no model writes one: the passage Jev judged to decide the question, or not_found."""
-    if not judged.answerable:
+    passages = [c for c in judged.passages if jev_may_see(c)]
+    if not judged.answerable or not passages:
         return _finish(NOT_FOUND_TEXT, "not_found", [])
-    top = judged.passages[0]
+    top = passages[0]
     value = None
     y = judged.yes.get(id(top))
     if YES_NO.search(question) and y is not None:
