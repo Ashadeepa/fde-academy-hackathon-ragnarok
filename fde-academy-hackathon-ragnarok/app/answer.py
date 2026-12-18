@@ -1,6 +1,9 @@
 """Answer assembly for POST /ask.
 
 Order of work for each question:
+  0. inputs.problem (owner ruling): a question with any character outside the allowlist (letters, digits, spaces
+     and ? . , - ' ( ) / % ₹ :) or longer than 300 characters is refused with path "invalid_input" before the
+     guard, memory, the store or any service. The rejected text is never echoed.
   1. An empty question gets a short "please ask a question" answer.
   2. guard.classify: a refusal reason returns refused: true before any lookup or model call. This includes
      the SIU refusal for every role but a claims manager.
@@ -51,6 +54,7 @@ import access
 import config
 import guard
 import handlers
+import inputs
 import jev
 import vectors
 import voice
@@ -237,7 +241,11 @@ def answer(req: AskRequest, ctx: Context) -> dict:
 
 
 def respond(req: AskRequest, ctx: Context) -> tuple[dict, str]:
-    """The response and the path taken: refusal, deterministic, model, jev or no_model."""
+    """The response and the path taken: invalid_input, refusal, deterministic, model, jev or no_model."""
+    if req.question.strip():  # step 0: an empty question keeps its own reply (_respond)
+        bad = inputs.problem(req.question)
+        if bad:  # before the guard, memory, the store and every service; the text is never echoed
+            return _finish(inputs.MESSAGES[bad], None, [], refused=True), "invalid_input"
     start = time.monotonic()
     turn = Turn()
     body, path = _respond(req, ctx, turn)

@@ -605,11 +605,12 @@ def test_pinecone_gets_the_masked_question(store, index, rates):
             seen.append(q)
             return []
     judge = StubJudge(None)
-    question = ("My mobile is 98765 43210, my email ravi.k@example.com and Aadhaar 1234 5678 9012. "
+    # Strict input validation: "@" is refused before any service (test_inputs.py), so no email reaches one.
+    question = ("My mobile is 98765 43210 and Aadhaar 1234 5678 9012. "
                 "What can I give LaneSure instead of a lost RC book?")
     ask(ctx_for(store, index, rates, vectors=Vectors(), judge=judge), question)
     assert len(seen) == 1
-    for raw in ("98765 43210", "9876543210", "ravi.k@example.com", "1234 5678 9012", "123456789012"):
+    for raw in ("98765 43210", "9876543210", "1234 5678 9012", "123456789012"):
         assert raw not in seen[0] and raw not in json.dumps(judge.calls[0][0])
     assert "3210" in seen[0] and "9012" in seen[0]
 
@@ -698,12 +699,13 @@ def test_the_model_chain_gets_the_masked_question(store, index, rates):
     from test_answer import FakeLLM
 
     llm = FakeLLM(reply=None, rerank="[0]")
-    question = ("My mobile is 98765 43210, my email ravi.k@example.com and Aadhaar 1234 5678 9012. "
+    # Strict input validation: "@" is refused before any service (test_inputs.py), so no email reaches one.
+    question = ("My mobile is 98765 43210 and Aadhaar 1234 5678 9012. "
                 "What can I give LaneSure instead of a lost RC book?")
     ask(ctx_for(store, index, rates, llm=llm), question)
     sent = [p for _, p in llm.calls]
     assert len(sent) >= 2  # the reranker and the answer prompt
-    for raw in ("98765 43210", "9876543210", "ravi.k@example.com", "1234 5678 9012", "123456789012"):
+    for raw in ("98765 43210", "9876543210", "1234 5678 9012", "123456789012"):
         assert not any(raw in p for p in sent), raw
     assert all("3210" in p and "9012" in p for p in sent)
 

@@ -2,7 +2,8 @@
 
 The work for each question is in answer.py. At startup the service loads the committed chunk cache
 (app/cache/chunks.json), builds the search index once, opens the claims database read-only and loads
-the rate tables. The X-Answer-Path response header says how each answer was made: refusal,
+the rate tables. The X-Answer-Path response header says how each answer was made: invalid_input (a question with
+characters outside the allowlist or over 300 characters, refused before anything reads it; inputs.py), refusal,
 deterministic (a handler in handlers.py, from the database, the rules and the calculator, with no model),
 model, jev (Jev's reading of a passage when no model wrote the answer), no_model, or error (an unexpected failure,
 answered with a fixed safe text instead of a 500).
