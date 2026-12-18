@@ -859,11 +859,12 @@ def payable_sources(policy: dict, chunks: list[Chunk]) -> list[str]:
     return [s for s in sources if s] + ["database: claims, claim_items, policies"]
 
 
-def answer(question: str, user: dict, scope, ctx) -> Reply | None:
+def answer(question: str, user: dict, scope, ctx, intent: str | None = None) -> Reply | None:
     """The deterministic answer, or None when no handler applies and search and the model take over.
     Runs after the guard and the scope check. A claim intent with no claim named returns None, except that an
-    unknown claim number is answered not_found."""
-    intent = keyword_intent(question)
+    unknown claim number is answered not_found. intent, when given, is Jev's reading of the question (answer.respond
+    passes it only after the checks); otherwise keyword_intent decides. The same checks apply either way."""
+    intent = intent or keyword_intent(question)
     authorised = bool(scope.authorised)
     if authorised and intent not in AUTHORISED_INTENTS:
         return None  # answer.respond refuses: the letter covers status and payable only

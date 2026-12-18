@@ -11,10 +11,19 @@ Order of work for each question:
      own claim, or is asked which of their open claims they mean.
   4. handlers.keyword_intent and handlers.answer: a deterministic handler answers from Store, rules and calc,
      with no model ("deterministic").
-  5. Otherwise search: BM25 over in-force chunks (customers see only what they may read), reranked by the model
-     chain, and the model writes the answer from the facts and passages only, as JSON. Its value is kept only
-     when it is yes, no, not_found or text found in the passages or facts; a database or calculator value always
-     wins. Its sources are kept only when they name a passage it was given.
+  5. Otherwise the services, all of them only now, after the guard, the access check and the handlers:
+     - Pinecone: dense hits for the question, fused with BM25. Every hit must be a rule source and pass the same
+       customer filter as a BM25 hit (search.search).
+     - Jev: one judgment over the question, the asker's role, the claim and policy numbers that passed the access
+       check, and the masked passages the asker may read. No claim row, remark or contact goes to Jev. A decline is
+       a refusal; a specific intent goes back to its deterministic handler; the passage scores rerank the passages.
+     - The model chain writes the answer from the facts and passages only, as JSON. Its value is kept only
+       when it is yes, no, not_found or text found in the passages or facts; a database or calculator value always
+       wins. Its sources are kept only when they name a passage it was given. When no model answers, Jev's reading
+       answers: a quote of the passage it judged to decide the question, yes or no from its reading, or not_found.
+     - Sarvam: the prose of a model or Jev answer may be rewritten. The value and the sources never change, and a
+       rewrite that adds a number, drops an ID or the value, or flips a yes or no is thrown away (voice.prose_ok).
+       Refusals and deterministic answers are never sent.
   6. access.mask_all on the answer, the value and every source, on every path.
 
 When no model answers, the answer comes from the database or the calculator where the question allows it
@@ -33,8 +42,12 @@ from pathlib import Path
 from pydantic import BaseModel
 
 import access
+import config
 import guard
 import handlers
+import jev
+import vectors
+import voice
 from calc import Payable, Rates, load_rates, payable
 from config import Settings
 from ingest import Chunk
@@ -48,6 +61,15 @@ log = logging.getLogger(__name__)
 DB_FILE = Path("database") / "lanesure_claims.db"
 RATES_FILE = Path("documents") / "06_Rate_Tables.xlsx"
 TIME_BUDGET = 45  # seconds of model time per question; the contract allows 60 in all
+REQUEST_BUDGET = 55  # seconds for the whole answer; the Sarvam rewrite is skipped when less than a second is left
+JEV_PASSAGES = 8  # passages Jev judges
+JEV_CHARS = 700  # characters of each passage sent to Jev
+JEV_DECLINE = 0.7  # a decline probability at or above this refuses
+JEV_INTENT = 0.5  # an intent probability at or above this routes to that intent's handler
+PROSE_PATHS = ("model", "jev")  # answers whose prose Sarvam may rewrite (owner ruling: model answers only)
+NOT_FOUND_TEXT = "LaneSure's documents don't contain a rule that answers this, so I won't guess."
+YES_NO = re.compile(r"^\s*(?:does|do|is|are|was|can|will|has|have|should|could)\b"
+                    r"|\bis that (?:right|true|correct)\b|\bis it true\b", re.IGNORECASE)
 PASSAGE_CHARS = 3500  # whole chunks: clause F1 sits 1,735 characters into its page
 RERANK_CHARS = 500
 FORBIDDEN = "MC-2026/09"  # the archive README's circular; never in an answer or a source
@@ -112,6 +134,20 @@ class Context:
     llm: Callable[..., str | None]  # llm(prompt, *, system, max_tokens, deadline) -> reply or None
     rules: Rules | None = None  # built once from the index when not given (handlers.rules_for)
     data_dir: Path | None = None  # where the SIU file is opened from; config's DATA_DIR when not given
+    judge: Callable[..., dict | None] | None = None  # jev.ask(state, questions, timeout=) -> answers or None
+    vectors: object | None = None  # vectors.VectorSearch: search(query) -> chunk positions
+    prose: Callable[..., str | None] | None = None  # voice.rephrase(question, text, value, timeout=) -> text or None
+
+
+@dataclass
+class Judgment:
+    """Jev's reading of an open question, after the checks."""
+    decline: str | None = None  # a REFUSALS key
+    intent: str | None = None  # a handler intent other than the keyword one
+    passages: list[Chunk] = field(default_factory=list)  # best first, when Jev scored them
+    scores: dict[int, float] = field(default_factory=dict)  # id(chunk) -> relevance
+    yes: dict[int, float | None] = field(default_factory=dict)  # id(chunk) -> probability the answer is yes
+    answerable: bool = False
 
 
 @dataclass
@@ -141,6 +177,8 @@ def load_chunks(path: Path) -> list[Chunk]:
 
 
 def build_context(settings: Settings) -> Context:
+    """Everything the answer flow needs. Raises RuntimeError when TYPESAFE_API_KEY or PINECONE_API_KEY is empty."""
+    config.require_service_keys()
     index = build_index(load_chunks(settings.cache_dir / "chunks.json"))
     return Context(
         store=Store(settings.data_dir / DB_FILE),
@@ -149,6 +187,9 @@ def build_context(settings: Settings) -> Context:
         llm=Chain(settings.llm_chain),
         rules=Rules(index.chunks),
         data_dir=settings.data_dir,
+        judge=jev.ask,
+        vectors=vectors.VectorSearch(index.chunks),  # indexes in a background thread
+        prose=voice.rephrase if voice.prose_enabled() else None,
     )
 
 
@@ -157,7 +198,19 @@ def answer(req: AskRequest, ctx: Context) -> dict:
 
 
 def respond(req: AskRequest, ctx: Context) -> tuple[dict, str]:
-    """The response and the path taken: refusal, deterministic, model or no_model."""
+    """The response and the path taken: refusal, deterministic, model, jev or no_model."""
+    start = time.monotonic()
+    body, path = _respond(req, ctx)
+    if path in PROSE_PATHS and ctx.prose is not None and not body["refused"] and body["value"] != "not_found":
+        left = start + REQUEST_BUDGET - time.monotonic()
+        if left >= 1:
+            text = ctx.prose(req.question, body["answer"], body["value"], timeout=min(left, 12))
+            if text:
+                body["answer"] = _clean(text)  # the value and the sources are never Sarvam's
+    return body, path
+
+
+def _respond(req: AskRequest, ctx: Context) -> tuple[dict, str]:
     user, question = req.user.model_dump(), req.question
     if not question.strip():
         return _finish(ASK_A_QUESTION, None, []), "deterministic"
@@ -182,14 +235,30 @@ def respond(req: AskRequest, ctx: Context) -> tuple[dict, str]:
     if fixed and fixed.final:
         return _finish(fixed.text, fixed.value, fixed.sources), "deterministic"
 
+    # Only from here on is any service asked: the guard, the access check and the handlers have all run.
     deadline = time.monotonic() + TIME_BUDGET
-    passages = search(ctx.index, question, rerank=llm_reranker(ctx.llm, deadline),
-                      allow=_readable_by(user, ctx.store))
+    allow = _readable_by(user, ctx.store)
+    dense = ctx.vectors.search(question) if ctx.vectors is not None else None
+    judged = _judge(question, user, scope, ctx, allow, dense, deadline) if ctx.judge is not None else None
+    if judged and judged.decline:
+        return _refusal(judged.decline)
+    if judged and judged.intent:
+        reply = handlers.answer(question, user, scope, ctx, intent=judged.intent)
+        if reply is not None:
+            if reply.refused:
+                return _finish(reply.text, None, reply.sources, refused=True), "refusal"
+            return _finish(reply.text, reply.value, reply.sources), "deterministic"
+    if judged and judged.passages:
+        passages = judged.passages[:4]
+    else:
+        passages = search(ctx.index, question, rerank=llm_reranker(ctx.llm, deadline), allow=allow, dense=dense)
     facts, tables = _facts(user, scope, figure, ctx.store)
     reply = ctx.llm(_prompt(question, user, facts, passages), system=ANSWER_SYSTEM, max_tokens=1000, deadline=deadline)
     if reply is None:
         if fixed:
             return _finish(fixed.text, fixed.value, fixed.sources), "deterministic"
+        if judged and judged.passages:
+            return _extractive(question, judged), "jev"
         return _finish(NO_MODEL, None, []), "no_model"
 
     text, value, cited = _parse(reply, passages, facts)
@@ -199,6 +268,52 @@ def respond(req: AskRequest, ctx: Context) -> tuple[dict, str]:
     if figure and not _quotes(text, figure.amount):  # model prose must carry the calculator's figure
         return _finish(fixed.text, fixed.value, fixed.sources + cited), "deterministic"
     return _finish(text, fixed.value, fixed.sources + cited), "model"
+
+
+def _judge(question: str, user: dict, scope: Scope, ctx: Context, allow, dense, deadline: float) -> Judgment | None:
+    """One Jev request over what the asker may read; None when Jev gives no answer."""
+    candidates = search(ctx.index, question, allow=allow, dense=dense, k=JEV_PASSAGES)[:JEV_PASSAGES]
+    state = {"question": access.mask_all(question), "asker_role": user.get("role"),
+             "ids_mentioned": {"claims": [c["claim_no"] for c in scope.claims],
+                               "policies": [p["policy_no"] for p in scope.policies]},
+             "passages": {f"p{i}": f"[{c.source}, {c.locator}] {_flat(access.mask_all(c.text))[:JEV_CHARS]}"
+                          for i, c in enumerate(candidates)}}
+    timeout = deadline - time.monotonic()
+    if timeout < 1:
+        return None
+    answers = ctx.judge(state, jev.judgment_questions(len(candidates)), timeout=min(timeout, 20))
+    if not answers:
+        return None
+    judged = Judgment()
+    for name, (_, reason) in jev.DECLINES.items():
+        if (jev.p(answers, name) or 0.0) >= JEV_DECLINE:
+            judged.decline = reason
+            return judged
+    intent, prob = jev.pick(answers, "intent")
+    if intent in jev.INTENTS and intent != "policy_question" and intent != handlers.keyword_intent(question) \
+            and prob >= JEV_INTENT:
+        judged.intent = intent
+    if any(jev.p(answers, f"p{i}") is not None for i in range(len(candidates))):
+        for i, c in enumerate(candidates):
+            judged.scores[id(c)] = jev.p(answers, f"p{i}") or 0.0
+            judged.yes[id(c)] = jev.p(answers, f"y{i}")
+        judged.passages = sorted(candidates, key=lambda c: -judged.scores[id(c)])  # stable: BM25 order breaks ties
+        judged.answerable = (jev.p(answers, "answerable") or 0.0) > 0.5 and judged.scores[id(judged.passages[0])] > 0.4
+    return judged
+
+
+def _extractive(question: str, judged: Judgment) -> dict:
+    """The answer when no model writes one: the passage Jev judged to decide the question, or not_found."""
+    if not judged.answerable:
+        return _finish(NOT_FOUND_TEXT, "not_found", [])
+    top = judged.passages[0]
+    value = None
+    y = judged.yes.get(id(top))
+    if YES_NO.search(question) and y is not None:
+        value = "yes" if y > 0.5 else "no"
+    lead = {"yes": "Yes.", "no": "No."}.get(value, "")
+    text = f"{lead} {top.source}, {top.locator}: \"{_flat(top.text)[:500]}\"".strip()
+    return _finish(text, value, [f"{top.source}, {top.locator}"])
 
 
 def llm_reranker(llm: Callable[..., str | None], deadline: float) -> Reranker:

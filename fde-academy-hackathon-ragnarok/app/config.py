@@ -18,6 +18,11 @@ DEFAULT_WHISPER_MODEL = "whisper-large-v3"
 # "Today" in the scenario (owner ruling 10): the date the rules answer "today" and "now" questions for.
 # Set SCENARIO_DATE (YYYY-MM-DD) to change it.
 DEFAULT_SCENARIO_DATE = "2026-12-19"
+# The services the architecture needs (owner ruling, M7): TypeSafe Jev and Pinecone. The service does not start
+# without them. SARVAM_API_KEY is read too, but only model-answer prose and server-side voice need it; without it
+# the UI uses the browser's own speech. Keys are read by name from the environment and never stored or printed.
+REQUIRED_KEYS = ("TYPESAFE_API_KEY", "PINECONE_API_KEY")
+SERVICE_KEYS = REQUIRED_KEYS + ("SARVAM_API_KEY",)
 
 
 @dataclass
@@ -36,6 +41,14 @@ def scenario_date() -> str:
     YYYY-MM-DD date raises ValueError, so a typo never moves "today" silently."""
     raw = os.environ.get("SCENARIO_DATE", "").strip() or DEFAULT_SCENARIO_DATE
     return date.fromisoformat(raw).isoformat()
+
+
+def require_service_keys() -> None:
+    """Raise RuntimeError, naming the missing variables (never a value), when a required key is empty."""
+    missing = [name for name in REQUIRED_KEYS if not os.environ.get(name, "").strip()]
+    if missing:
+        raise RuntimeError(f"{', '.join(missing)} must be set in app/.env (see app/.env.example); "
+                           "the assistant does not start without Jev and Pinecone")
 
 
 def _read_env_file(path: Path) -> None:

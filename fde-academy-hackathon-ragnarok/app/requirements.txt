@@ -6,3 +6,4 @@ openai
 python-docx
 openpyxl
 httpx
+pinecone>=10.1.0
