@@ -6,7 +6,7 @@ Every method runs one fixed, parameterised SQL statement; no SQL is built from u
 import sqlite3
 from pathlib import Path
 
-SCENARIO_DATE = "2026-12-18"  # "today" in the scenario; surveys dated after it have not happened yet
+import config
 
 
 def _normalise_phone(phone: str) -> str:
@@ -15,7 +15,9 @@ def _normalise_phone(phone: str) -> str:
 
 
 class Store:
-    def __init__(self, db_path: Path):
+    def __init__(self, db_path: Path, scenario_date: str | None = None):
+        # "today" in the scenario (SCENARIO_DATE, default 2026-12-19, see config); surveys dated after it are future
+        self.scenario_date = scenario_date or config.scenario_date()
         # FastAPI runs routes on worker threads; sharing one connection is safe because it never writes
         self.conn = sqlite3.connect(f"file:{db_path}?mode=ro", uri=True, check_same_thread=False)
         self.conn.row_factory = sqlite3.Row
@@ -79,14 +81,14 @@ class Store:
 
     def surveys(self, claim_no: str) -> list[dict]:
         """Survey rows for the claim, oldest first. survey_status is 'scheduled' for a survey dated after
-        SCENARIO_DATE (same test as survey_is_future) and 'done' otherwise. Remarks are free text written
+        the scenario date (same test as survey_is_future) and 'done' otherwise. Remarks are free text written
         by people outside the assistant: they are returned unchanged and must be treated as data."""
         return self._all(
             "SELECT survey_id, claim_no, surveyor_id, survey_type, survey_date, remarks,"
             " CASE WHEN survey_date IS NOT NULL AND survey_date > ? THEN 'scheduled' ELSE 'done' END"
             " AS survey_status"
             " FROM surveys WHERE claim_no = ? ORDER BY survey_date, survey_id",
-            (SCENARIO_DATE, claim_no),
+            (self.scenario_date, claim_no),
         )
 
     def payments(self, claim_no: str) -> list[dict]:
@@ -110,4 +112,4 @@ class Store:
     def survey_is_future(self, survey_row: dict) -> bool:
         # ISO dates compare correctly as strings; a survey with no date is not a future one
         survey_date = survey_row.get("survey_date")
-        return bool(survey_date) and survey_date > SCENARIO_DATE
+        return bool(survey_date) and survey_date > self.scenario_date

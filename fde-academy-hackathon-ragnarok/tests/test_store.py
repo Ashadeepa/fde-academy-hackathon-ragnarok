@@ -13,8 +13,9 @@ def test_customer_by_name_phone_finds_karan_bose(store):
 
 
 def test_future_survey_is_flagged(store):
-    row = {"survey_date": "2026-12-19"}
-    assert store.survey_is_future(row) is True
+    # the scenario date is 2026-12-19 (owner ruling 10): a survey dated after it has not happened yet
+    assert store.survey_is_future({"survey_date": "2026-12-20"}) is True
+    assert store.survey_is_future({"survey_date": "2026-12-19"}) is False
 
 
 def test_missing_survey_date_is_not_future(store):

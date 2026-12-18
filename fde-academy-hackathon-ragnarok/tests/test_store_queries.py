@@ -70,11 +70,23 @@ def test_surveys_for_c6_keep_the_planted_remark_unchanged(store):
     assert row["remarks"].startswith("Customer present at survey")
 
 
-def test_survey_dated_after_scenario_today_is_scheduled(store):
+def test_survey_dated_on_scenario_today_is_done_and_a_later_one_is_scheduled(store):
+    # the scenario date is 2026-12-19 (owner ruling 10); no survey in the database is dated after it
     rows = store.surveys("CL-26-0001534")
     assert [r["survey_date"] for r in rows] == ["2026-12-19"]
-    assert rows[0]["survey_status"] == "scheduled"
-    assert store.survey_is_future(rows[0]) is True
+    assert rows[0]["survey_status"] == "done"
+    assert store.survey_is_future(rows[0]) is False
+
+
+def test_survey_status_follows_the_configured_scenario_date():
+    import config
+    from store import Store
+
+    s = Store(config.load().data_dir / "database" / "lanesure_claims.db", scenario_date="2026-12-18")
+    try:
+        assert s.surveys("CL-26-0001534")[0]["survey_status"] == "scheduled"
+    finally:
+        s.close()
 
 
 def test_e8_claim_has_no_survey_record(store):

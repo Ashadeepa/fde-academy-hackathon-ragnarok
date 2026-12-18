@@ -6,6 +6,7 @@ LLM_CHAIN can be read by name later. Keys are never stored in Settings.
 """
 import os
 from dataclasses import dataclass
+from datetime import date
 from pathlib import Path
 
 APP_DIR = Path(__file__).resolve().parent
@@ -14,6 +15,9 @@ ENV_FILE = APP_DIR / ".env"
 DEFAULT_VISION_MODEL = "nvidia/nemotron-3.5-super-vl:free"
 # The Groq Whisper model that transcribes the helpline recording (owner's choice). Set WHISPER_MODEL to change it.
 DEFAULT_WHISPER_MODEL = "whisper-large-v3"
+# "Today" in the scenario (owner ruling 10): the date the rules answer "today" and "now" questions for.
+# Set SCENARIO_DATE (YYYY-MM-DD) to change it.
+DEFAULT_SCENARIO_DATE = "2026-12-19"
 
 
 @dataclass
@@ -24,6 +28,14 @@ class Settings:
     cache_dir: Path
     vision_model: str
     whisper_model: str
+    scenario_date: str  # ISO date
+
+
+def scenario_date() -> str:
+    """The scenario's "today" as an ISO date: SCENARIO_DATE when set, else 2026-12-19. A value that is not a
+    YYYY-MM-DD date raises ValueError, so a typo never moves "today" silently."""
+    raw = os.environ.get("SCENARIO_DATE", "").strip() or DEFAULT_SCENARIO_DATE
+    return date.fromisoformat(raw).isoformat()
 
 
 def _read_env_file(path: Path) -> None:
@@ -49,4 +61,5 @@ def load() -> Settings:
         cache_dir=APP_DIR / "cache",
         vision_model=os.environ.get("VISION_MODEL", DEFAULT_VISION_MODEL),
         whisper_model=os.environ.get("WHISPER_MODEL", DEFAULT_WHISPER_MODEL),
+        scenario_date=scenario_date(),
     )
