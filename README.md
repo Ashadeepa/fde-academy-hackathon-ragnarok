@@ -6,7 +6,7 @@ An assistant for LaneSure's own-damage claims desk. Customers, claims executives
 
 | | |
 |---|---|
-| Live assistant | [https://YOUR-URL/ask, https://YOUR-URL/ui to try it with voice, https://YOUR-URL/docs] |
+| Live assistant | [https://fde-academy-hackathon-ragnarok-71906693212.asia-south1.run.app/ui](https://fde-academy-hackathon-ragnarok-71906693212.asia-south1.run.app/ui) to try it with voice, [/docs](https://fde-academy-hackathon-ragnarok-71906693212.asia-south1.run.app/docs) for the API, `POST https://fde-academy-hackathon-ragnarok-71906693212.asia-south1.run.app/ask` |
 | Video walkthrough | [link, 8 to 10 minutes] |
 | Team | [name and GitHub handle] |
 
@@ -90,7 +90,7 @@ python app/app.py                   # serves http://localhost:8000/ask and http:
 
 | Test | Result |
 |---|---|
-| RAGnarök scenarios, from [SCORECARD.md](SCORECARD.md) | **110 of 110** checked, plus voice (D9) in the video |
+| RAGnarök scenarios, from [SCORECARD.md](SCORECARD.md) | **110 of 110** checked against the live URL, plus voice (D9) in the video |
 | Payable calculator vs approved amounts in the database | **815 of 815** to the rupee |
 | Approver role vs the recorded approver | **815 of 815** |
 | Own questions in `eval/` (other claims, new wording) | **53 of 53** |
