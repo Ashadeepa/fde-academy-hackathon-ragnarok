@@ -141,8 +141,7 @@ slide('<div class="kicker">The repository</div><h2>Where <span class="gold">ever
 
 # 6 ─ architecture
 slide('<div class="kicker">Architecture</div><h2 style="margin-bottom:26px">Five steps, one safe path.</h2>'
-      '<img class="arch" src="arch_crop.png" style="height:650px;width:auto;margin:0 auto;display:block">'
-      '<p class="mut" style="font-size:26px;margin-top:20px;text-align:center">Understand · Judge · Guard · Compute · Answer &nbsp;|&nbsp; BM25 + Pinecone retrieval &nbsp;|&nbsp; Upstash memory &nbsp;|&nbsp; Sarvam voice</p>',
+      '<img class="arch" src="arch_crop_tight.png" style="width:1640px;height:auto;margin:0 auto;display:block">',
       "Here is the design in five steps. Understand: pull out claim and policy IDs, and use conversation memory kept in Upstash Redis. Judge: Jev, only when code cannot decide. Guard: who is asking, and what they may see. Compute: deterministic handlers read the rules and the read-only claims database. Answer: a checked LLM draft, with masking applied last. Document questions use Pinecone and keyword search together, and Sarvam handles voice.")
 
 # 5 ─ ingestion
