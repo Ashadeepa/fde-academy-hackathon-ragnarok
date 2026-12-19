@@ -246,7 +246,7 @@ slide('<div class="kicker">Honest remarks</div><h2>Trade-offs and <span class="g
 
 # 13 ─ team
 slide('<div style="margin-top:150px"><div class="kicker">Thank you</div><h1 class="gold">Odin&rsquo;s Ledger</h1>'
-      '<p class="lead" style="margin-top:34px">Ashadeepa Debnath · Divakaran Ramu <span class="mut" style="font-size:26px">(testing and use cases)</span> · Sajitha Sivan · Nisad Ghogre</p>'
+      '<p class="lead" style="margin-top:34px">Ashadeepa Debnath · Divakaran Ramu · Sajitha Sivan · Nisad Ghogre</p>'
       f'<p class="lead" style="margin-top:56px">Try it live: <b class="grn">{URL}/ui</b></p>'
       '<p class="lead mut" style="font-size:30px;margin-top:20px">Code and docs: github.com/Ashadeepa/fde-academy-hackathon-ragnarok</p>'
       '<p class="lead" style="margin-top:50px;font-size:34px">Models judge. Code computes. Every answer cites.</p></div>',
@@ -257,7 +257,7 @@ JS = "const h=(location.hash||'#1').slice(1);document.getElementById('s'+h).clas
 NAR[1] = ("This is how we built it. We read the pack and the data room first, and found three wording versions, circular chains, files that are not text, and instructions aimed at AI tools. Then the core, in code: the payable calculator, declines and database questions. Then the messy files, then retrieval depth with filters, Pinecone, Jev and checked LLM answers, then voice, the mobile page and memory. Our test catalogue found a real bug, we fixed it, deployed, and scored all one hundred and ten on the live URL. We used Claude Code for much of the code, and we checked what it wrote. For example, it first read a scan's hidden text, and we caught the wrong limit by comparing the image.")
 NAR[4] = ("Here is where everything lives. App ingest reads every file type and parses the rules from the documents. App rules is the calculator, approver logic, garages, towing and labour. App assistant is the pipeline: extract, judge, guard, compute, answer and mask. Jev, vectors and generate hold the judgments, Pinecone search and the checked LLM answer. Memory and voice hold conversation memory and speech. The eval folder has our own tests, and keys live in a git ignored environment file, never in the repository.")
 NAR[15] = ("A few honest remarks. Code computes every number, so answers are exact and auditable, but the wording is templated; an LLM words document answers, and code checks it. We parse rules from the documents at startup, so a new kind of circular needs a new parser. And a new scan waits for transcription. Weak today: recall at one is only about fifty to sixty percent, and Jev is slow on a cold start. With another week we would add live OCR checked against the image, a larger test set, cost monitoring and a review queue. For a real insurer: real sign in, access logs, and people approving every payout.")
-NAR[16] = ("Thank you. We are Odin's Ledger: Ashadeepa Debnath, Divakaran Ramu on testing and use cases, Sajitha Sivan and Nisad Ghogre. The assistant is live on Cloud Run, and the code is on GitHub. Models judge, code computes, and every answer cites its clause.")
+NAR[16] = ("Thank you. We are Odin's Ledger: Ashadeepa Debnath, Divakaran Ramu, Sajitha Sivan and Nisad Ghogre. The assistant is live on Cloud Run, and the code is on GitHub. Models judge, code computes, and every answer cites its clause.")
 
 TOTAL = len(S)
 S = [x.replace("@@TOTAL@@", str(TOTAL)) for x in S]
