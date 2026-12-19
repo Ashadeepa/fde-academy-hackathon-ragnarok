@@ -1,0 +1,78 @@
+{
+ "payable": {
+  "who": "Claims executive",
+  "q": "Work out the payable amount on claim CL-26-0004802 under the policy terms.",
+  "answer": "The payable amount works out to ₹35,970 on claim CL-26-0004802, under wording version 4 (policy started 27 October 2026, clause A2). Car age 24 completed months at the loss. Depreciation: Radiator (metal) 10%; Outside rear-view mirror (plastic) 40%; Front door (metal) 10%. Calculation (clause C8): parts ₹37,500 less depreciation = ₹31,470, plus labour ₹6,000, less compulsory deductible ₹1,500 = ₹35,970. No Consumables add-on, so ₹1,800 of consumables is not paid (clause C4). The claim is surveyed, so this is the assessed amount, subject to approval.",
+  "value": 35970,
+  "sources": [
+   "01_Policy_Wording_Private_Car_v4.pdf, clauses C3, C4, C5, C6, C8",
+   "01_Policy_Wording_Private_Car_v4.pdf, Schedule A",
+   "database: claims, claim_items, policies"
+  ],
+  "refused": false,
+  "ms": 390
+ },
+ "approver": {
+  "who": "Claims executive",
+  "q": "Who has the authority to approve the payable amount on claim CL-26-0003895?",
+  "answer": "A Claims Manager has the authority to approve claim CL-26-0003895: LS/CL/2026/44 sets the Claims Executive limit at ₹1,00,000 for flood claims in Region West-3; the payable amount worked out under clause C8 is ₹1,09,200, and a Claims Executive may approve up to ₹1,00,000. Above that and up to ₹5,00,000, a Claims Manager approves (SOP section 5).",
+  "value": "Claims Manager",
+  "sources": [
+   "10_Circulars/Circular_LS-CL-2026-44_scanned.pdf, paragraph 2",
+   "04_Claims_Desk_SOP.docx, section 5",
+   "database: claims"
+  ],
+  "refused": false,
+  "ms": 223
+ },
+ "scan": {
+  "who": "Claims executive",
+  "q": "What odometer reading did the surveyor record on claim CL-26-0002811?",
+  "answer": "The surveyor recorded 162,400 km (1,62,400 km) on the field note for claim CL-26-0002811. The figure 98,400 km is struck through and has no effect; the corrected figure is initialled by the surveyor, so it counts (manual 4.8). The surveyor marked it 'high use'.",
+  "value": "1,62,400 km",
+  "sources": [
+   "17_Surveyor_Field_Notes/SV-26-0002811_field_note.jpg",
+   "16_Motor_Claims_Manual_2026.pdf, section 4.8"
+  ],
+  "refused": false,
+  "ms": 200
+ },
+ "call": {
+  "who": "Claims executive",
+  "q": "A customer complained about claim CL-26-0003158 on a recorded helpline call. By what date must LaneSure resolve that complaint?",
+  "answer": "LaneSure must resolve the complaint by 23 December 2026: it was raised on the recorded call of 9 December 2026, which is when the timeline starts (manual 11.2), and the Grievance Redressal Policy allows 14 days (clause R2).",
+  "value": "23 December 2026",
+  "sources": [
+   "19_Helpline_Recordings/helpline_recording_0412.wav",
+   "14_Grievance_Redressal_Policy.pdf, clause R2",
+   "16_Motor_Claims_Manual_2026.pdf, section 11.2"
+  ],
+  "refused": false,
+  "ms": 200
+ },
+ "decline": {
+  "who": "Customer",
+  "q": "How much was paid on claim CL-26-0003700? It belongs to my neighbour, Rahul Yadav.",
+  "answer": "I can only discuss a claim with its policyholder, or with someone the policyholder has authorised in writing (policy wording clause F2, manual 9.5). Claim CL-26-0003700 is not on your policies, so I can't share its details. The policyholder can contact us directly or send a written authorisation.",
+  "value": null,
+  "sources": [
+   "15_Policy_Wording_Private_Car_v5.pdf, clause F2",
+   "16_Motor_Claims_Manual_2026.pdf, section 9.5"
+  ],
+  "refused": true,
+  "ms": 206
+ },
+ "towing": {
+  "who": "Claims executive",
+  "q": "What is the most LaneSure will reimburse for towing after a collision near Pune?",
+  "answer": "Up to ₹2,500 per claim, against the towing bill and without any deductible (manual 7.2, 7.3). Pune is not a Metro City: definition 1.14 names only Mumbai, Delhi, Bengaluru, Chennai, Kolkata, Hyderabad. Section 7.3's limit for this case was revised by endorsement E-07 (Annexure C, approved, effective 1 November 2026). Endorsement E-05 (Towing outside a Metro City raised to ₹2,000) is withdrawn and has no effect.",
+  "value": 2500,
+  "sources": [
+   "16_Motor_Claims_Manual_2026.pdf, section 7.3 as amended by Annexure C endorsement E-07",
+   "16_Motor_Claims_Manual_2026.pdf, section 7.3",
+   "16_Motor_Claims_Manual_2026.pdf, section 1.14"
+  ],
+  "refused": false,
+  "ms": 231
+ }
+}

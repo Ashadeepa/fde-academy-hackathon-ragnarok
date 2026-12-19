@@ -1,0 +1,11 @@
+{
+ "transcript": "What is the most LaneSure will reimburse for towing after a collision near Pune?",
+ "answer": "Up to ₹2,500 per claim, against the towing bill and without any deductible (manual 7.2, 7.3). Pune is not a Metro City: definition 1.14 names only Mumbai, Delhi, Bengaluru, Chennai, Kolkata, Hyderabad. Section 7.3's limit for this case was revised by endorsement E-07 (Annexure C, approved, effective 1 November 2026). Endorsement E-05 (Towing outside a Metro City raised to ₹2,000) is withdrawn and has no effect.",
+ "spoken": "Up to ₹2,500 per claim, against the towing bill and without any deductible. Pune is not a Metro City, and endorsement E-07 raised the limit outside Metro Cities to ₹2,500.",
+ "value": 2500,
+ "sources": [
+  "16_Motor_Claims_Manual_2026.pdf, section 7.3 as amended by Annexure C endorsement E-07",
+  "16_Motor_Claims_Manual_2026.pdf, section 7.3",
+  "16_Motor_Claims_Manual_2026.pdf, section 1.14"
+ ]
+}

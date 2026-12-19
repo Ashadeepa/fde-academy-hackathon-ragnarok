@@ -21,3 +21,7 @@ docs/architecture/archify/review-*/
 .claude/
 .archify/
 app/media_cache.local.json
+
+# Presentation build output (large)
+docs/presentation/video/
+docs/presentation/audio/
