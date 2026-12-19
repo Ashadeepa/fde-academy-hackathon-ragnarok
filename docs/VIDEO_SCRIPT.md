@@ -28,7 +28,7 @@ Record in English at 1080p. Speak naturally; the lines below are what to say, in
 
 "Turning points. One: Jev took 25 to 75 seconds a call, until we found it was reconnecting each time. A kept-open connection brought it to 0.3 seconds. Two: a QA catalogue showed wrong amounts on a machine without poppler. We reproduced it and fixed the PDF reader."
 
-**Show:** the commit list as the timeline. "Ashadeepa built the core; Divakaran Ramu did testing and use cases; Sajitha and Nisad: [one line each, what they did]."
+**Show:** the commit list as the timeline. "Ashadeepa built the core; Divakaran Ramu did testing and use-case verification: his test catalogue found the poppler bug and the ID-probing gap; Sajitha and Nisad: [one line each, what they did]."
 
 ## Part 2. The repository (2:00 to 3:30)
 
