@@ -25,7 +25,7 @@ import zipfile
 APP_DIR = os.path.dirname(os.path.abspath(__file__))
 MEDIA_CACHE = os.path.join(APP_DIR, "media_cache.json")
 LOCAL_MEDIA_CACHE = os.path.join(APP_DIR, "media_cache.local.json")  # audio transcribed on this machine
-TODAY = dt.date(2026, 12, 18)  # the scenario date (hackathon/DATA.md)
+TODAY = dt.date.fromisoformat(os.environ.get("SCENARIO_DATE", "2026-12-18"))  # the scenario date (hackathon/DATA.md); SCENARIO_DATE overrides
 
 MONTHS = {m: i for i, m in enumerate(["january", "february", "march", "april", "may", "june", "july", "august",
                                       "september", "october", "november", "december"], 1)}
@@ -370,6 +370,13 @@ def parse_manual(text: str) -> dict:
         man["night"] = (to24(m.group(1), m.group(2)), to24(m.group(3), m.group(4)))
     m = re.search(r"4\.6 Where the odometer reading exceeds ([\d,]+) km", flat)
     man["high_use_km"] = money(m.group(1)) if m else None
+    # Annexure E: city -> labour tier (a different thing from Metro City, definition 1.14)
+    i = text.rfind("City tiers for labour rates")
+    tiers = {}
+    if i >= 0:
+        for city, tier in re.findall(r"^\s*([A-Z][A-Za-z ]+?)\s{2,}([123])\s*$", text[i:], re.M):
+            tiers.setdefault(city.strip(), int(tier))
+    man["city_tiers"] = tiers
     lines = text.splitlines()
     try:
         i = [i for i, l in enumerate(lines) if "Register of endorsements" in l and "Annexure C" in l][-1]  # the annexure, not the contents line

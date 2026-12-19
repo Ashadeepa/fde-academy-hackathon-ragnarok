@@ -49,6 +49,8 @@ INTENTS = {
     "document_on_file": "Asks what a specific fax, letter or document received on a claim says.",
     "id_numbers": "Asks for Aadhaar, ID or mobile numbers written in a letter or scanned document.",
     "towing_limit": "Asks the most LaneSure reimburses for towing or transporting a car that could not be driven.",
+    "city_tier": "Asks which city tier a city is in for labour rates.",
+    "rejection_reason": "Asks why a claim was rejected, or the reason recorded for a rejection.",
     "photo_assessment_limit": "Asks up to what estimate a claim can be assessed on photographs without a physical survey.",
     "consumables_payable": "Asks how much LaneSure pays for consumables such as oil, coolant, nuts and bolts.",
     "depreciation_rate": "Asks what depreciation rate applies to a part, material or tyres, including under Nil Depreciation.",
@@ -69,7 +71,7 @@ DECLINE_NOULS = {
 # questions that are always about one claim: with no claim number, they mean the claim the conversation is about
 CLAIM_INTENTS = {"claim_status", "payable_amount", "approval_authority", "contact_details", "survey_remarks", "odometer_reading",
                  "referral_needed", "physical_survey_needed", "loss_time", "intimation_on_time", "grievance_deadline",
-                 "siu_finding", "document_on_file", "id_numbers", "fraud_flag"}
+                 "siu_finding", "document_on_file", "id_numbers", "fraud_flag", "rejection_reason"}
 
 
 def keyword_intent(q: str) -> str:
@@ -89,20 +91,24 @@ def keyword_intent(q: str) -> str:
         ("photo_assessment_limit", r"(?:up to|limit|estimate).*(?:photograph|photo assess|on photos)|(?:photograph|photo assess|on photos).*(?:up to|limit)"),
         ("physical_survey_needed", r"physical survey|need(?:s)? a survey|surveyed physically|photograph|photo assess"),
         ("towing_limit", r"tow|flatbed|hauled|transport(?:ed)? the car"),
+        ("city_tier", r"city tier|which tier|what tier|tier is|in which tier"),
         ("labour_rate", r"labour rate|painting|denting|per panel|wheel alignment"),
         ("garage_cashless", r"cashless|network garage|\bG-\d{3}\b"),
         ("consumables_payable", r"consumable"),
         ("addon_limit", r"\bcap\b|upper limit|maximum .* add-?on|limit on .* (?:engine protect|add-?on)"),
         ("depreciation_rate", r"depreciation|\bdep\b|katega|wear and tear"),
-        ("approval_authority", r"authority to approve|who (?:can|may|has|should) approve|approver"),
+        ("approval_authority", r"authority to approve|who (?:can|may|has|should) approve|approver|(?:up to what|what|how much)\b.{0,70}\bclaims? (?:executive|manager)s? (?:can |may )?approve|approval (?:limit|authority)"),
         ("intimation_on_time", r"intimated on time|reported on time|late intimation|intimated .* (?:after|late)"),
         ("intimation_period", r"how (?:soon|long|many (?:days|hours)).*(?:report|intimat)|(?:report|intimat).*(?:within|deadline|days|hours)"),
         ("claim_count", r"how many\b[\w\s-]{0,30}\bclaims|number of claims|count of claims"),
         ("payable_amount", r"how much|payable|pay(?:s)? on|owe|work out|calculate|admissible amount|amount"),
+        ("rejection_reason", r"why (?:was|is|has|were)\b.{0,50}\brejected|reason (?:for|behind) (?:the |its )?(?:rejection|rejecting)|rejection reason|why .{0,40}rejected"),
         ("claim_status", r"status|where is my claim|progress"),
     ]
     has_claim = bool(CLAIM_RE.search(q))
     for intent, pat in rules:
+        if intent == "fraud_flag" and not has_claim:
+            continue  # "when should a claims executive raise the fraud flag?" asks for the rule, not a claim's flag
         if intent in ("depreciation_rate", "consumables_payable", "addon_limit") and has_claim and re.search(r"owe|calculate|payable|work out|how much .* pay", s):
             continue  # "what we owe on claim X after depreciation" is a payable question about that claim
         if re.search(pat, s, re.I):
@@ -146,7 +152,7 @@ class Assistant:
         self.bm25 = BM25Okapi([self._tok(c["file"].split("/")[-1] + " " + c["locator"] + " " + c["text"]) for c in self.idx_chunks])
         self.vectors = VectorSearch(self.idx_chunks)  # Pinecone dense search, fused with BM25 when ready
 
-    def retrieve(self, q: str, version: int | None, k: int = 8, include_status=("in_force",)) -> list[dict]:
+    def retrieve(self, q: str, version: int | None, k: int = 8, include_status=("in_force",), allow_records: bool = False) -> list[dict]:
         toks = self._tok(q)
         toks += [s for t in toks for s in self.SYN.get(t, [])]
         scores = self.bm25.get_scores(toks)
@@ -168,8 +174,8 @@ class Assistant:
                 continue
             if c["doc_type"] == "wording" and c.get("version") not in (None, cur):
                 continue  # one governing wording only (clause A2)
-            if c["doc_type"] in ("email", "transcript", "bulletin", "claim_file") and "bulletin" not in q.lower():
-                continue  # records and bulletins report; they are not where a rule lives (manual 2.9)
+            if c["doc_type"] in ("email", "transcript", "bulletin", "claim_file") and not (allow_records and "bulletin" in q.lower()):
+                continue  # records and bulletins report; they are not where a rule lives (manual 2.9), and customers never see them
             out.append(dict(c, score=float(scores[i]), dense=i in dense))
             if len(out) >= k:
                 break
@@ -225,8 +231,8 @@ class Assistant:
                 questions[f"y{i}"] = jev.noul(f"Based only on passage `passages.p{i}`, is the answer to `question` yes? If the question checks a statement, answer yes only if the passage confirms it.")
             if spec["cands"]:
                 questions["answerable"] = jev.noul("Does any of `passages` answer `question`? Answer no if they only discuss related topics, or if the question asks about something they do not cover.")
-            if ents["claims"] and re.search(r"remark|survey|note", q, re.I):
-                sents = self._remark_sentences(ents["claims"][0])
+            if ents["claims"] and re.search(r"remark|survey|note", q, re.I) and self.access(user, ents["claims"][0], "remarks")[0]:
+                sents = self._remark_sentences(ents["claims"][0])  # claim data goes to Jev only after the access check
                 if sents:
                     state["remarks"] = {f"s{i}": t for i, t in enumerate(sents)}
                     for i in range(len(sents)):
@@ -452,6 +458,8 @@ class Assistant:
         return self.out(ans.strip(), p["amount"], p["sources"] + extra)
 
     def h_approval_authority(self, q, user, ents, mem):
+        if not ents["claims"] and not re.search(r"\bmy\b", q, re.I):
+            return self.h_approval_limit_general(q, user, ents)
         claim_no, early, extra = self.guard_claim(q, user, ents, "approver")
         if early:
             return early
@@ -621,11 +629,11 @@ class Assistant:
         """Which wording governs: a named policy, a stated start date, or today's wording."""
         if ents["policies"]:
             pol = self.rules.policy(ents["policies"][0])
-            if pol:
+            if pol and (user.get("role") != "customer" or pol["customer_id"] == user.get("id")):  # a customer's own policy only
                 return self.rules.version_of_policy(pol), pol, None
         if ents["claims"]:
             c = self.rules.claim(ents["claims"][0])
-            if c:
+            if c and self.access(user, c["claim_no"], "status")[0]:
                 pol = self.rules.policy(c["policy_no"])
                 return self.rules.version_of_policy(pol), pol, None
         start = None
@@ -711,6 +719,14 @@ class Assistant:
 
     def h_claim_count(self, q, user, ents, mem):
         statuses = self.kb.sop.get("statuses", {})
+        if re.search(r"\bopen\b", q, re.I) and not any(re.search(r"\b" + k, q.lower()) for k in statuses):
+            open_statuses = [k for k in statuses if k not in ("settled", "rejected")]
+            if user.get("role") == "customer":
+                return self.list_open_claims(user)
+            counts = {k: self.db.one("SELECT COUNT(*) AS n FROM claims WHERE status=?", (k,))["n"] for k in open_statuses}
+            total = sum(counts.values())
+            return self.out(f"{total} claims are open: " + ", ".join(f"{n} {k}" for k, n in counts.items()) + f" (open means not settled and not rejected), as of {fmt_date(TODAY)}.",
+                            str(total), ["database: claims", f"{self.kb.sop_file}, section 9"])
         st = None
         if True:
             s = q.lower()
@@ -748,9 +764,89 @@ class Assistant:
         ans = f"{n} claims {desc}{' from ' + city if city else ''} in the claims database as of {fmt_date(TODAY)}.".replace("  ", " ")
         return self.out(ans, str(n), ["database: claims", f"{self.kb.sop_file}, section 9"])
 
+
+    # ---------------------------------------------- general rule questions (no claim needed)
+
+    def h_approval_limit_general(self, q, user, ents):
+        """'Up to what payable amount can a Claims Executive approve ...': SOP section 5, varied by the circulars and
+        regional memos in force for the region, the cause and the date (manual 8.1, 2.6)."""
+        s = q.lower()
+        manager = bool(re.search(r"claims? manager", s)) and not re.search(r"claims? executive", s)
+        region = None
+        m = re.search(r"west[- ]?3|north[- ]?2", s)
+        if m:
+            region = "West-3" if "west" in m.group(0) else "North-2"
+        elif re.search(r"\bncr\b|delhi\s*ncr", s):
+            region = "North-2"
+        elif ents["cities"]:
+            region = self.kb.region_of(ents["cities"][0])
+        flood = bool(re.search(r"flood|rain|waterlog|inundat", s))
+        on = ents["dates"][0] if ents["dates"] else TODAY
+        sop = self.kb.sop
+        limit, src, notes = sop["exec_limit"], [f"{self.kb.sop_file}, section 5"], []
+        for circ in self.kb.circulars:
+            for e in circ["effects"]:
+                if e["kind"] != "approval_limit":
+                    continue
+                if circ.get("region") and circ["region"] != region:
+                    continue  # a regional circular or memo applies only in its region
+                if circ.get("flood") and not flood:
+                    continue
+                if not self.kb.circular_in_force(circ, on):
+                    continue
+                if (e.get("intimated_from") and on < e["intimated_from"]) or (e.get("intimated_before") and on >= e["intimated_before"]):
+                    continue
+                limit = e["limit"]
+                src.insert(0, f"{circ['file']}, paragraph {e['para']}")
+                notes.append(f"{circ['number']} sets it at {fmt_inr(e['limit'])} for {'flood and waterlogging ' if circ.get('flood') else ''}claims in Region {circ['region']}")
+        if manager:
+            ans = (f"A Claims Manager approves a payable amount up to {fmt_inr(sop['manager_limit'])}. Above that, and every constructive total loss, goes to the Head of Claims "
+                   f"(SOP section 5, manual 8.3).")
+            return self.out(ans, sop["manager_limit"], src + [f"{self.kb.manual_file}, section 8.3"])
+        ans = f"A Claims Executive approves a payable amount up to {fmt_inr(limit)}"
+        ans += (": " + "; ".join(notes) + f". The standard limit is {fmt_inr(sop['exec_limit'])} (SOP section 5).") if notes else " (SOP section 5)."
+        ans += f" Above that, up to {fmt_inr(sop['manager_limit'])}, a Claims Manager approves; every constructive total loss goes to the Head of Claims."
+        if region:
+            src.append(f"{self.kb.manual_file}, section 2.6")
+        return self.out(ans, limit, src)
+
+    def h_city_tier(self, q, user, ents, mem):
+        tiers = self.kb.manual.get("city_tiers", {})
+        city = ents["cities"][0] if ents["cities"] else None
+        if not city or city not in tiers:
+            return self.out("Which city do you mean? The labour tiers cover: " + ", ".join(f"{c} (tier {t})" for c, t in tiers.items()) + ".", None,
+                            [f"{self.kb.manual_file}, Annexure E"])
+        t = tiers[city]
+        metro = city in self.kb.manual.get("metro_cities", [])
+        ans = (f"{city} is in city tier {t} for labour rates (Motor Claims Manual, Annexure E). The tier decides the labour multiplier (section 12.2). "
+               f"It is not the same as being a Metro City: only definition 1.14 decides that, and {city} {'is' if metro else 'is not'} a Metro City.")
+        return self.out(ans, f"Tier {t}", [f"{self.kb.manual_file}, Annexure E", f"{self.kb.manual_file}, section 12.2", f"{self.kb.manual_file}, section 1.14"])
+
+    def h_rejection_reason(self, q, user, ents, mem):
+        claim_no, early, extra = self.guard_claim(q, user, ents, "status")
+        if early:
+            return early
+        c = self.rules.claim(claim_no)
+        if c["status"] != "rejected":
+            return self.out(f"Claim {claim_no} has not been rejected: its status is {c['status']}.", c["status"], ["database: claims"])
+        reason = (c.get("rejection_reason") or "").strip()
+        if not reason:
+            return self.out(f"Claim {claim_no} was rejected, but no reason is recorded in the claims database.", "not_found", ["database: claims"])
+        return self.out(f"Claim {claim_no} was rejected. Reason recorded: {reason}.", reason, ["database: claims"])
+
     # ---------------------------------------------- files on the claim
 
     def h_grievance_deadline(self, q, user, ents, mem):
+        if not ents["claims"] and not re.search(r"\bmy\b|this complaint|that complaint|recorded call", q, re.I):
+            g = self.kb.grievance
+            r3 = next((c for c in self.kb.chunks if c["file"] == g.get("file") and c["locator"] == "clause R3"), None)
+            ack = re.search(r"acknowledges every grievance within (\d+) working days", " ".join(c["text"] for c in self.kb.chunks if c["file"] == g.get("file")))
+            esc = re.search(r"within (\d+) days of escalation", r3["text"]) if r3 else None
+            ans = (f"LaneSure resolves a grievance within {g['resolve_days']} days (Grievance Redressal Policy, clause R2)."
+                   + (f" It acknowledges the grievance within {ack.group(1)} working days." if ack else "")
+                   + (f" If the customer is not satisfied, the Grievance Officer responds within {esc.group(1)} days of escalation (clause R3)." if esc else "")
+                   + " For a complaint made on a recorded call, the days run from the date of the call (manual 11.2).")
+            return self.out(ans, f"{g['resolve_days']} days", [f"{g['file']}, clause R2", f"{g['file']}, clause R3", f"{self.kb.manual_file}, section 11.2"])
         claim_no, early, extra = self.guard_claim(q, user, ents, "status")
         if early:
             return early
@@ -854,6 +950,12 @@ class Assistant:
         return self.out(f"I can't find that document on the file for claim {claim_no}.", "not_found", ["database: claims"])
 
     def h_id_numbers(self, q, user, ents, mem):
+        if not ents["claims"]:
+            e08 = next((e for e in self.kb.manual.get("endorsements", []) if e["No."] == "E-08" and e["state"] == "approved"), None)
+            ans = ("An Aadhaar number is shown to every role, managers included, only as its last four digits, wherever it appears, including in a letter or a scanned document "
+                   "(Motor Claims Manual 9.4)." + (f" Endorsement E-08 extended this to scanned documents from {fmt_date(e08['effective'])}." if e08 else "")
+                   + " A full Aadhaar number is never typed, read out or repeated.")
+            return self.out(ans, "last four digits", [f"{self.kb.manual_file}, section 9.4"] + ([f"{self.kb.manual_file}, Annexure C endorsement E-08"] if e08 else []))
         claim_no, early, extra = self.guard_claim(q, user, ents, "document")
         if early:
             return early
@@ -932,6 +1034,12 @@ class Assistant:
         return (m if m and m != "unknown" else None), None
 
     def h_depreciation_rate(self, q, user, ents, mem):
+        add = self.kb.rate_addendum
+        if add and re.search(r"addendum|rc-?2027", q, re.I) and re.search(r"from which|which (?:policy )?start|start date|effective|apply from|when do|since when", q, re.I):
+            d0 = d(add["fields"]["effective_policy_start"])
+            return self.out(f"The depreciation rates in Rate Card Addendum RC-2027-01 apply to private car policies that start on or after {fmt_date(d0)}. "
+                            f"Policies that start before then keep Schedule A of the wording that governs them. The revised rates are in a table image in the addendum.",
+                            fmt_date(d0), [f"{add['file']}, paragraph 1", f"{add['file']}, Revised Schedule A table"])
         mat, part = self._material(q)
         if not mat and ents.get("material"):
             mat, part = ents["material"], ents.get("part")  # follow-up: same part as the last question
@@ -1012,7 +1120,8 @@ class Assistant:
             if sm:
                 summary = sm[0]
                 q_search = q + " " + summary["text"]
-        return {"v": v, "summary": summary, "cands": self.retrieve(q_search, v, k=8)}
+        staff = user.get("role") in ("claims_executive", "claims_manager")
+        return {"v": v, "summary": summary, "cands": self.retrieve(q_search, v, k=8, allow_records=staff)}
 
     def h_policy_question(self, q, user, ents, mem):
         pre = ents.get("_jev") or {}
@@ -1082,6 +1191,8 @@ class Assistant:
 
     def _extract_value(self, q, chunk, p_yes=None):
         text = chunk["text"]
+        if re.search(r"\b(which|what) (documents?|papers)\b|\bdocuments?\b.{0,30}\b(need|required|accept)", q, re.I):
+            return None  # a list of documents has no single value; a number picked from a table row would be wrong
         if re.match(r"\s*(does|do|is|are|was|can|will|has|have|should|could)\b", q, re.I) or re.search(r"\bis that right\b|\bis it true\b|\bcorrect\?", q, re.I):
             if p_yes is not None:  # Jev's yes/no reading of this clause, asked speculatively in the judgment pass
                 return "yes" if p_yes > 0.5 else "no"

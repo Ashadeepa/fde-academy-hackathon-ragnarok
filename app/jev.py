@@ -19,7 +19,8 @@ import time
 import httpx
 
 API = os.environ.get("TYPESAFE_API_URL", "https://api.typesafe.ai/v1/systemone")
-_cache: dict[str, dict] = {}
+_cache: "OrderedDict[str, dict]" = __import__("collections").OrderedDict()  # bounded LRU: at most 500 judgments
+_CACHE_MAX = 500
 # One persistent connection. Opening a new connection to the API costs 25-75 s; a reused one answers in about 0.5 s.
 _client: httpx.Client | None = None
 _client_lock = __import__("threading").Lock()
@@ -87,6 +88,7 @@ def ask(state, questions: dict[str, dict], timeout: float | None = None) -> dict
     body = {"model": os.environ.get("JEV_MODEL", "jev-latest"), "state": state, "questions": questions}
     key = hashlib.sha256(json.dumps(body, sort_keys=True, ensure_ascii=False, default=str).encode()).hexdigest()
     if key in _cache:
+        _cache.move_to_end(key)
         return _cache[key]
     # after a failure, skip Jev for a minute so a down API costs one timeout, not one per question
     if _last_error["error"] and time.time() - _last_error["at"] < 60:
@@ -96,6 +98,8 @@ def ask(state, questions: dict[str, dict], timeout: float | None = None) -> dict
         r.raise_for_status()
         answers = r.json().get("answers", {})
         _cache[key] = answers
+        while len(_cache) > _CACHE_MAX:
+            _cache.popitem(last=False)
         _last_error["error"] = None
         return answers
     except Exception as e:
