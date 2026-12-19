@@ -1,17 +1,17 @@
 {
   "schemaVersion": 1,
-  "receiptId": "792e9361-49dc-4fd9-af5b-968b9c392771",
+  "receiptId": "21a46f83-3b25-4350-a34a-fb3c85bcdc71",
   "status": "current",
   "command": "deliver",
   "type": "architecture",
   "input": "/Users/ashadeepa/Documents/Projects/fde-academy-hackathon-ragnarok/docs/architecture/archify/candidate.json",
   "output": "/Users/ashadeepa/Documents/Projects/fde-academy-hackathon-ragnarok/docs/architecture/archify/lanesure-assistant.html",
   "specification": {
-    "sha256": "70e083ab46fe2c20295d9d07776153778c013d18e079b1f1b4cf953703c19e52",
-    "bytes": 10444
+    "sha256": "f2096f1c51ca20c99d25682aaa6d34bcd614ae3b1198c1bc5923d4cd92d9a25a",
+    "bytes": 10442
   },
   "artifact": {
-    "sha256": "db02298314b8928621fbdacce96ec22466854f467d6ce03aa37ebebff5f11005",
-    "bytes": 985405
+    "sha256": "37a8dd14e6f074085d9c4f19e420989bbcb106f219091fce8e6020fa937e8497",
+    "bytes": 985403
   }
 }

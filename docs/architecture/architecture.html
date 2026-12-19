@@ -97,7 +97,7 @@
 
       <div class="step"><div class="num">2</div>
         <div class="box jev"><b>Judgment pass: one Jev request, every question in parallel, only when needed <span class="tag">Jev</span></b>
-          <small>Clear routes skip Jev. A warm keep-alive connection (pinged every 60 s) answers in about 0.5 s; a cold one took 25-75 s. 20 s cap, then the keyword fallback.</small>
+          <small>Clear routes skip Jev. A warm keep-alive connection (pinged every 60 s) answers in about 0.5 s; a cold one took 25-75 s. 20 s cap, then the rule-based routing fallback.</small>
           <div class="split" style="margin-top:6px">
             <div><small><b style="display:inline">Choice</b> intent</small>
               <ul class="q"><li>payable · approver · status</li><li>contact details · surveyor remarks</li><li>intimation on time · survey type</li><li>garage cashless · labour rate</li><li>count of claims · grievance date</li><li>SIU finding · document question</li></ul></div>
@@ -196,7 +196,7 @@
 │     ├── memory.py: scoped to role + user + conversation, 2 h TTL; follow-ups carry claim, policy, garage, city, part, intent
 │     ├── memory store: Upstash Redis (REST) when configured, so conversations survive restarts and any instance can serve any turn; falls back to in-process if Redis is down
 │     └─┬ 2  Jev judgment pass  (one System One request, questions in parallel)
-│       ├── only when needed (JEV_MODE=when_needed); warm keep-alive connection, pinged every 60 s; 20 s cap, then keyword fallback
+│       ├── only when needed (JEV_MODE=when_needed); warm keep-alive connection, pinged every 60 s; 20 s cap, then rule-based routing
 │       ├── Choice  intent  → payable · approver · status · contact · remarks · intimation · garage · labour · count · survey · grievance date · SIU · document question
 │       ├── Noul  asks for legal advice
 │       ├── Noul  asks to approve / change / write

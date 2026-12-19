@@ -43,7 +43,7 @@
                   "label": "2  Jev judgment pass  (one System One request, questions in parallel)",
                   "nodes": [
                     {
-                      "label": "only when needed (JEV_MODE=when_needed); warm keep-alive connection, pinged every 60 s; 20 s cap, then keyword fallback",
+                      "label": "only when needed (JEV_MODE=when_needed); warm keep-alive connection, pinged every 60 s; 20 s cap, then rule-based routing",
                       "nodes": []
                     },
                     {

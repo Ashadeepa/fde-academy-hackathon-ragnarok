@@ -1,6 +1,6 @@
 # Evaluation
 
-Numbers were measured on 18 to 19 December 2026. Retrieval and the own-question sets ran with the keyword fallback; the scenario score ran against the live server with Jev warm, Pinecone hybrid retrieval and LLM-written document answers.
+Numbers were measured on 18 to 19 December 2026. Retrieval and the own-question sets ran with rule-based routing instead of Jev; the scenario score ran against the live server with Jev warm, Pinecone hybrid retrieval and LLM-written document answers.
 
 ## 1. Scenario points
 

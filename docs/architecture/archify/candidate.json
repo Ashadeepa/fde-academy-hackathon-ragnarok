@@ -57,7 +57,7 @@
       "type": "backend",
       "label": "Jev judgment pass",
       "sublabel": "warm · only if needed",
-      "explanation": "Jev is called only for open document questions (JEV_MODE=when_needed), in one fan-out request: intent Choice, decline Nouls, per-passage rerank and yes/no Nouls. A persistent connection is warmed at startup and pinged every 60 s (a cold connection took 25-75 s; warm calls take about 0.5 s). JEV_TIMEOUT 20 s, then the keyword fallback answers."
+      "explanation": "Jev is called only for open document questions (JEV_MODE=when_needed), in one fan-out request: intent Choice, decline Nouls, per-passage rerank and yes/no Nouls. A persistent connection is warmed at startup and pinged every 60 s (a cold connection took 25-75 s; warm calls take about 0.5 s). JEV_TIMEOUT 20 s, then rule-based routing answers."
     },
     {
       "id": "guard",

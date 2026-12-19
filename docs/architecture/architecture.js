@@ -23,7 +23,7 @@ const GRAPH = {
     "2  Jev judgment pass  (one System One request, questions in parallel)",
   ],
   "2  Jev judgment pass  (one System One request, questions in parallel)": [
-    "only when needed (JEV_MODE=when_needed); warm keep-alive connection, pinged every 60 s; 20 s cap, then keyword fallback",
+    "only when needed (JEV_MODE=when_needed); warm keep-alive connection, pinged every 60 s; 20 s cap, then rule-based routing",
     ["Choice  intent", "", "  → payable · approver · status · contact · remarks · intimation · garage · labour · count · survey · grievance date · SIU · document question"],
     ["Noul  asks for legal advice", "", ""],
     ["Noul  asks to approve / change / write", "", ""],

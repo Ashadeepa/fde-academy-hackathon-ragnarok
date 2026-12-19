@@ -59,8 +59,8 @@ flowchart LR
 - **Jev** (`app/jev.py`) is used where code can't decide, and in at most one System One request per question (speculative fan-out).
   - A question with a clear deterministic route (a claim ID with payable, status or approver; a garage; towing; and so on) skips Jev and answers in milliseconds.
   - An open document question gets one request holding everything it might need: a Choice over 24 intents, four decline Nouls, a "does this passage state the rule?" Noul and a "read from this passage, is the answer yes?" Noul per retrieved clause, and an "answerable at all?" Noul (no means `not_found`).
-  - Code applies the thresholds. A decline takes the stronger of Jev's and the keyword rules' signals.
-  - `JEV_MODE=always` sends every question to Jev. Without a key, keyword rules take over.
+  - Code applies the thresholds. A decline takes the stronger of Jev's and the rule-based routing's signals.
+  - `JEV_MODE=always` sends every question to Jev. Without a key, rule-based routing takes over.
 - **Conversation memory** (`app/memory.py`) is scoped to role, user ID and conversation ID, so a reused conversation ID never shares another person's context. It expires after 2 hours and keeps at most 5,000 conversations.
   - A follow-up ("and…", "what about…", "it", or a short question without its own topic) takes the missing claim, policy, garage, city or part from earlier turns.
   - "And on a policy that starts today?" also inherits the last question's intent.

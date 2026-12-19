@@ -32,5 +32,5 @@
   - multi-turn reasoning beyond the last claim, policy or garage
 - **Risks:**
   - A new document phrased differently from the parsers' patterns (a new circular type). Caught by the startup log, which lists every circular with its parsed effects, and by `/health`.
-  - Jev misrouting a question. Specific handlers win over generic retrieval, decline signals take the stronger of Jev and keyword rules, and `debug=true` shows the intent and probabilities.
+  - Jev misrouting a question. Specific handlers win over generic retrieval, decline signals take the stronger of Jev and rule-based routing, and `debug=true` shows the intent and probabilities.
   - A stale media transcript. Prevented by keying on SHA-256: a changed file is reported unreadable rather than read from an old transcript.
