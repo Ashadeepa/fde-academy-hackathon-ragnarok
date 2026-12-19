@@ -46,7 +46,7 @@ Record in English at 1080p. Speak naturally; the lines below are what to say, in
 
 ## Part 3. The solution, live (3:30 to 7:30)
 
-**Show:** the architecture blocks diagram. "Five steps: understand, judge, guard, compute, answer. Jev is used only when code can't decide. Retrieval is BM25 plus Pinecone, filtered by status and wording version. Conversation memory is in Upstash Redis."
+**Show:** the architecture blocks diagram. "Six steps: secure input, understand, judge, guard, compute, answer. Jev is used only when code can't decide. Retrieval is BM25 plus Pinecone, filtered by status and wording version. Conversation memory is in Upstash Redis."
 
 "Every chunk carries its file, clause, wording version, status, region and authority. Drafts, archives and other insurers' papers are indexed but never used as rules."
 

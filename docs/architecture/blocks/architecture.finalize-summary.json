@@ -1,30 +1,49 @@
 {
   "schemaVersion": 1,
-  "ok": true,
+  "ok": false,
   "command": "finalize",
-  "status": "pass",
+  "status": "fail",
   "type": "architecture",
   "quality": "showcase",
   "specification": {
     "path": "/Users/ashadeepa/Documents/Projects/fde-academy-hackathon-ragnarok/docs/architecture/blocks/candidate.json",
-    "sha256": "edde1d167c08e7da7a59a13f07b334ac8ce78ed6ac4dfd1ff4839de311112bf0",
-    "bytes": 4746
+    "sha256": "209341e33e58102af812af814a27d860bfaea36fd5ab0c3c4e6e05f2747f529c",
+    "bytes": 7317
   },
   "artifact": {
     "path": "/Users/ashadeepa/Documents/Projects/fde-academy-hackathon-ragnarok/docs/architecture/blocks/architecture.html",
-    "sha256": "a0d00f49cfaed3626b269d0481ea7d5cc6e070e70a9631374ec34efcff1cdca2",
-    "bytes": 959556
+    "sha256": "15e77ec99b563f2b0e664ab4b93b96be6daa48229f7f9004cc695ab856ceb7f1",
+    "bytes": 965337
   },
   "gates": {
     "validate": "pass",
     "deliver": "pass",
     "check": "pass",
-    "browser-check": "pass"
+    "browser-check": "fail"
   },
-  "diagnostics": [],
+  "failedStage": "browser-check",
+  "diagnostics": [
+    {
+      "code": "viewer/evidence-path-conflict",
+      "severity": "error",
+      "message": "browser-check will not replace the existing unowned evidence path \"/Users/ashadeepa/Documents/Projects/fde-academy-hackathon-ragnarok/docs/architecture/blocks/architecture.browser-check.json\".",
+      "subject": {
+        "artifact": "/Users/ashadeepa/Documents/Projects/fde-academy-hackathon-ragnarok/docs/architecture/blocks/architecture.html",
+        "evidencePath": "/Users/ashadeepa/Documents/Projects/fde-academy-hackathon-ragnarok/docs/architecture/blocks/architecture.browser-check.json"
+      },
+      "evidence": {
+        "reason": {
+          "code": "ownership-artifact-mismatch"
+        }
+      },
+      "supportedFixes": [
+        "move the conflicting file aside, or choose a separate --out-dir, then rerun browser-check"
+      ]
+    }
+  ],
   "diagnosticSummary": {
-    "total": 0,
-    "shown": 0,
+    "total": 1,
+    "shown": 1,
     "truncated": false
   },
   "evidence": {
@@ -43,48 +62,9 @@
     "noticeText": null
   },
   "visualReview": "not-requested",
-  "durationMs": 2624,
+  "durationMs": 969,
   "browserCheck": {
     "requested": true,
-    "ran": true
-  },
-  "visualReviewRecommendation": {
-    "action": "inspect-route-readability",
-    "signals": {
-      "resolvedCrossovers": 1
-    },
-    "reason": "Automated gates passed, but crossings or detours still need perceptual review before claiming visual quality.",
-    "affectedRoutes": {
-      "crossings": [
-        {
-          "left": {
-            "id": "judge-jev",
-            "from": "judge",
-            "to": "jev",
-            "label": "1 request",
-            "collectionIndex": 9,
-            "artifactIndex": 10
-          },
-          "right": {
-            "id": "ingest-retrieval",
-            "from": "ingest",
-            "to": "retrieval",
-            "label": "clause chunks",
-            "collectionIndex": 15,
-            "artifactIndex": 16
-          },
-          "point": [
-            316,
-            424
-          ]
-        }
-      ],
-      "detours": [],
-      "truncated": false
-    },
-    "hints": [
-      "judge → jev crosses ingest → retrieval: move the node of whichever is a branch, return, or second entrance to the other side of the main path, so that relationship runs through an empty corridor."
-    ],
-    "repair": "Trace these relationships at the desktop viewport. For Architecture, use references/architecture-layout-repair.md: reflow a blocked main path or tangled connected scene, and repair an isolated defect locally only when the surrounding composition is accepted. Preserve all semantic content and user-fixed geometry. Rerun finalize once after the edit."
+    "ran": false
   }
 }

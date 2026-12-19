@@ -9,7 +9,7 @@
   },
   "layout": {
     "mode": "grid",
-    "cols": 6,
+    "cols": 7,
     "cellW": 170,
     "cellH": 66,
     "gapX": 46,
@@ -60,47 +60,55 @@
       "label": "Sarvam AI",
       "sublabel": "voice · LLM (glm5.3-flash)",
       "row": 2,
-      "col": 5
+      "col": 6
     },
     {
-      "id": "memory",
-      "type": "backend",
-      "label": "1 · Understand",
-      "sublabel": "entities + memory",
+      "id": "secure",
+      "type": "security",
+      "label": "1 · Secure input",
+      "sublabel": "role from staff table",
       "row": 2,
       "col": 0
     },
     {
-      "id": "judge",
+      "id": "memory",
       "type": "backend",
-      "label": "2 · Judge",
-      "sublabel": "Jev, warm · only when needed",
+      "label": "2 · Understand",
+      "sublabel": "entities + memory",
       "row": 2,
       "col": 1
     },
     {
-      "id": "guard",
-      "type": "security",
-      "label": "3 · Guard",
-      "sublabel": "role · owner · SIU",
+      "id": "judge",
+      "type": "backend",
+      "label": "3 · Judge",
+      "sublabel": "intent · declines · Jev",
       "row": 2,
       "col": 2
     },
     {
-      "id": "handlers",
-      "type": "backend",
-      "label": "4 · Compute",
-      "sublabel": "deterministic handlers",
+      "id": "guard",
+      "type": "security",
+      "label": "4 · Guard",
+      "sublabel": "owner · authorisation · SIU",
       "row": 2,
       "col": 3
     },
     {
-      "id": "compose",
-      "type": "security",
-      "label": "5 · Answer",
-      "sublabel": "LLM draft + checks · mask",
+      "id": "handlers",
+      "type": "backend",
+      "label": "5 · Compute",
+      "sublabel": "deterministic handlers",
       "row": 2,
       "col": 4
+    },
+    {
+      "id": "compose",
+      "type": "security",
+      "label": "6 · Answer",
+      "sublabel": "LLM draft + checks · mask",
+      "row": 2,
+      "col": 5
     },
     {
       "id": "ingest",
@@ -116,7 +124,7 @@
       "label": "Hybrid search",
       "sublabel": "BM25 + Pinecone · RRF",
       "row": 3,
-      "col": 2
+      "col": 3
     },
     {
       "id": "rules",
@@ -124,7 +132,7 @@
       "label": "Rule tables",
       "sublabel": "parsed from docs",
       "row": 3,
-      "col": 3
+      "col": 4
     },
     {
       "id": "sqlite",
@@ -132,7 +140,7 @@
       "label": "Claims DB",
       "sublabel": "SQLite · read-only",
       "row": 3,
-      "col": 4
+      "col": 5
     },
     {
       "id": "room",
@@ -148,7 +156,7 @@
       "label": "TypeSafe Jev",
       "sublabel": "Choice · Noul",
       "row": 4,
-      "col": 1
+      "col": 2
     },
     {
       "id": "pinecone",
@@ -156,7 +164,7 @@
       "label": "Pinecone",
       "sublabel": "dense vectors",
       "row": 4,
-      "col": 2
+      "col": 3
     },
     {
       "id": "redis",
@@ -164,7 +172,7 @@
       "label": "Upstash Redis",
       "sublabel": "memory · 2 h TTL",
       "row": 1,
-      "col": 5
+      "col": 6
     }
   ],
   "boundaries": [
@@ -173,6 +181,7 @@
       "label": "Cloud Run container",
       "wraps": [
         "api",
+        "secure",
         "memory",
         "judge",
         "guard",
@@ -213,8 +222,14 @@
       "variant": "dashed"
     },
     {
-      "id": "api-memory",
+      "id": "api-secure",
       "from": "api",
+      "to": "secure",
+      "variant": "emphasis"
+    },
+    {
+      "id": "secure-memory",
+      "from": "secure",
       "to": "memory",
       "variant": "emphasis"
     },
@@ -303,10 +318,11 @@
   "cards": [
     {
       "dot": "emerald",
-      "title": "Main path (1 → 5)",
+      "title": "Main path (1 → 6)",
       "items": [
+        "Secure input: the role comes from the staff table, never from the request",
         "Understand: IDs by regex, follow-ups from memory",
-        "Judge: Jev only for open questions; else keyword routes",
+        "Judge: intent and declines (legal, change, injection, off-scope); Jev only for open questions",
         "Guard → Compute → Answer, returned as answer · value · sources · refused"
       ]
     },
@@ -324,7 +340,7 @@
       "dot": "rose",
       "title": "Safety",
       "items": [
-        "Role checked against the staff table; unknown role = customer",
+        "Role checked against the staff table first; unknown role = customer",
         "Same refusal for others' and non-existent claim IDs",
         "Fraud flag and SIU file: managers only; DB read-only; bad costs flagged"
       ]

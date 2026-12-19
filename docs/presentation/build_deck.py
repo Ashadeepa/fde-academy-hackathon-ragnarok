@@ -140,9 +140,9 @@ slide('<div class="kicker">The repository</div><h2>Where <span class="gold">ever
       "Here is where everything lives. App ingest reads every file type and parses the rules, circulars and garage events from the documents. App rules is the calculator, the approver logic, garages, towing and labour. App assistant is the pipeline: extract, judge, guard, compute, answer and mask. Jev, vectors and generate hold the judgments, Pinecone search and the checked LLM answer. Memory and voice hold conversation memory and speech. The eval folder has our own tests: fifty three questions, retrieval recall, and forty six checks from the QA catalogue. Diagrams, decisions and the scorecard are in docs and the README. Keys live in a git ignored environment file, never in the repository.")
 
 # 6 ─ architecture
-slide('<div class="kicker">Architecture</div><h2 style="margin-bottom:26px">Five steps, one safe path.</h2>'
-      '<img class="arch" src="arch_crop_tight.png" style="width:1640px;height:auto;margin:0 auto;display:block">',
-      "Here is the design in five steps. Understand: pull out claim and policy IDs, and use conversation memory kept in Upstash Redis. Judge: Jev, only when code cannot decide. Guard: who is asking, and what they may see. Compute: deterministic handlers read the rules and the read-only claims database. Answer: a checked LLM draft, with masking applied last. Document questions use Pinecone and keyword search together, and Sarvam handles voice.")
+slide('<div class="kicker">Architecture</div><h2 style="margin-bottom:26px">Six steps, one safe path.</h2>'
+      '<img class="arch" src="arch_crop_tight.png" style="width:1700px;height:auto;margin:0 auto;display:block">',
+      "Here is the design in six steps. Secure input: the role comes from the staff table, never from what the request claims. Understand: pull out claim and policy IDs, and use conversation memory kept in Upstash Redis. Judge: Jev, only when code cannot decide, and it screens for legal, change, injection and off-scope requests. Guard: who is asking, and what they may see. Compute: deterministic handlers read the rules and the read-only claims database. Answer: a checked LLM draft, with masking applied last. Document questions use Pinecone and keyword search together, and Sarvam handles voice.")
 
 # 5 ─ ingestion
 slide('<div class="kicker">The data room</div><h2>Every file, <span class="gold">read the right way.</span></h2>'
