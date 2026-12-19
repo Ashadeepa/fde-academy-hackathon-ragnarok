@@ -119,11 +119,13 @@ const src = `flowchart TB
     API["POST /ask"]
     VO["voice.py<br/>Sarvam STT/TTS · spoken-ID normaliser"]
     MEM["Conversation memory<br/>role+user+conversation · 2 h TTL<br/>carries claim · policy · garage · city · part · intent"]
-    RT{{"Jev judgment pass · only when needed<br/>clear routes skip Jev · 1 fan-out request<br/>intent · declines · rerank + yes/no per passage · 20 s cap"}}
-    PG["Policy guard<br/>RBAC · ownership · written authorisation · SIU gate"]
+    RT{{"Jev judgment pass · only when needed<br/>clear routes skip Jev · 1 fan-out request · warm keep-alive<br/>intent · declines · rerank + yes/no per passage · 20 s cap"}}
+    PG["Policy guard<br/>RBAC · ownership · written authorisation<br/>SIU gate: managers only, SIU_PDF_PASSWORD"]
     RULES["Rules engine<br/>payable C8 · approver · intimation · garages<br/>towing · labour · survey"]
     RET["Hybrid retrieval<br/>BM25 + Pinecone dense · RRF<br/>filters: status · version · source type"]
     SQL["SQL tool<br/>read-only SELECT templates · role filter"]
+    GEN["generate.py · LLM draft<br/>glm5.3-flash on top 1-3 clauses, cites [p1]"]
+    CHK{{"Checks in code<br/>citations given? · every number in passages?<br/>yes/no agrees? · else quoted clause"}}
     WR["Answer composer<br/>templates · typed value · sources from metadata"]
     POST["Post-guard<br/>mask last 4 · Aadhaar last 4"]
   end
@@ -142,7 +144,7 @@ const src = `flowchart TB
     DB[("SQLite claims DB<br/>mode=ro")]
     JEV["TypeSafe Jev<br/>/v1/systemone"]
     PC[("Pinecone<br/>lanesure-clauses · llama-text-embed-v2")]
-    SV["Sarvam AI<br/>Saaras v4 · Bulbul v4 Flash"]
+    SV["Sarvam AI<br/>Saaras v4 · Bulbul v4 Flash · glm5.3-flash LLM"]
   end
   U1 --> U3
   U2 --> API
@@ -155,7 +157,8 @@ const src = `flowchart TB
   PG --> RET
   PG --> SQL
   RULES --> WR
-  RET --> WR
+  RET --> GEN --> CHK --> WR
+  GEN -.-> SV
   SQL --> WR
   WR --> POST
   POST -- "answer · value · sources · refused" --> API

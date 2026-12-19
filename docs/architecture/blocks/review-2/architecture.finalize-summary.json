@@ -1,0 +1,90 @@
+{
+  "schemaVersion": 1,
+  "ok": true,
+  "command": "finalize",
+  "status": "pass",
+  "type": "architecture",
+  "quality": "showcase",
+  "specification": {
+    "path": "/Users/ashadeepa/Documents/Projects/fde-academy-hackathon-ragnarok/docs/architecture/blocks/candidate.json",
+    "sha256": "f579f77613a3491ac81a0acbfc4e3d5787c27f12fd13c1afa07034b02a2cda42",
+    "bytes": 5566
+  },
+  "artifact": {
+    "path": "/Users/ashadeepa/Documents/Projects/fde-academy-hackathon-ragnarok/docs/architecture/blocks/architecture.html",
+    "sha256": "d245a6c9de1aac7409ab25be11ca3e9f119a1a5a3c12339071ecb2b4d305dae6",
+    "bytes": 960719
+  },
+  "gates": {
+    "validate": "pass",
+    "deliver": "pass",
+    "check": "pass",
+    "browser-check": "pass"
+  },
+  "diagnostics": [],
+  "diagnosticSummary": {
+    "total": 0,
+    "shown": 0,
+    "truncated": false
+  },
+  "evidence": {
+    "receipt": "/Users/ashadeepa/Documents/Projects/fde-academy-hackathon-ragnarok/docs/architecture/blocks/review-2/architecture.finalize.json",
+    "summaryReceipt": "/Users/ashadeepa/Documents/Projects/fde-academy-hackathon-ragnarok/docs/architecture/blocks/review-2/architecture.finalize-summary.json",
+    "browserCheckReceipt": "/Users/ashadeepa/Documents/Projects/fde-academy-hackathon-ragnarok/docs/architecture/blocks/review-2/architecture.browser-check.json"
+  },
+  "update": {
+    "status": "current",
+    "installedVersion": "3.3.5",
+    "availableVersion": "3.3.5",
+    "releaseNotes": null,
+    "checkedAt": "2026-12-18T17:54:07.071Z",
+    "source": "cache",
+    "noticeRequired": false,
+    "noticeText": null
+  },
+  "visualReview": "not-requested",
+  "durationMs": 2981,
+  "browserCheck": {
+    "requested": true,
+    "ran": true
+  },
+  "visualReviewRecommendation": {
+    "action": "inspect-route-readability",
+    "signals": {
+      "resolvedCrossovers": 1
+    },
+    "reason": "Automated gates passed, but crossings or detours still need perceptual review before claiming visual quality.",
+    "affectedRoutes": {
+      "crossings": [
+        {
+          "left": {
+            "id": "judge-jev",
+            "from": "judge",
+            "to": "jev",
+            "label": "1 request",
+            "collectionIndex": 9,
+            "artifactIndex": 10
+          },
+          "right": {
+            "id": "ingest-retrieval",
+            "from": "ingest",
+            "to": "retrieval",
+            "label": "clause chunks",
+            "collectionIndex": 15,
+            "artifactIndex": 16
+          },
+          "point": [
+            316,
+            424
+          ]
+        }
+      ],
+      "detours": [],
+      "truncated": false
+    },
+    "hints": [
+      "judge → jev crosses ingest → retrieval: move the node of whichever is a branch, return, or second entrance to the other side of the main path, so that relationship runs through an empty corridor."
+    ],
+    "repair": "Trace these relationships at the desktop viewport. For Architecture, use references/architecture-layout-repair.md: reflow a blocked main path or tangled connected scene, and repair an isolated defect locally only when the surrounding composition is accepted. Preserve all semantic content and user-fixed geometry. Rerun finalize once after the edit."
+  }
+}

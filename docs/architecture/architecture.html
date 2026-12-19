@@ -63,7 +63,7 @@
   <h1>LaneSure claims assistant: architecture</h1>
   <p class="lede">Jev makes the judgments (what is being asked, whether to decline, which clause decides it) and returns probabilities, never prose. Code owns every lookup, rule, rupee and sentence, so the same question always gets the same answer and the same sources.</p>
 
-  <p class="lede"><a href="archify/lanesure-assistant.html">Interactive diagram (Archify)</a> · <a href="ragnarok_system_architecture_mermaid.html">Flowchart view (Mermaid)</a> · <a href="architecture.txt">Component tree (archify)</a></p>
+  <p class="lede"><a href="blocks/architecture.html">Architecture blocks</a> · <a href="archify/lanesure-assistant.html">Detailed diagram (Archify)</a> · <a href="techstack/techstack.html">Tech stack</a> · <a href="ragnarok_system_architecture_mermaid.html">Flowchart view (Mermaid)</a> · <a href="architecture.txt">Component tree (archify)</a></p>
   <div class="legend">
     <span><i class="sw" style="border-color:var(--jev);background:var(--jev-bg)"></i>Jev judgment (TypeSafe System One)</span>
     <span><i class="sw" style="border-color:var(--code);background:var(--code-bg)"></i>Deterministic code</span>
@@ -96,7 +96,8 @@
       <div class="down">↓</div>
 
       <div class="step"><div class="num">2</div>
-        <div class="box jev"><b>Judgment pass: one Jev request, every question in parallel <span class="tag">Jev</span></b>
+        <div class="box jev"><b>Judgment pass: one Jev request, every question in parallel, only when needed <span class="tag">Jev</span></b>
+          <small>Clear routes skip Jev. A warm keep-alive connection (pinged every 60 s) answers in about 0.5 s; a cold one took 25-75 s. 20 s cap, then the keyword fallback.</small>
           <div class="split" style="margin-top:6px">
             <div><small><b style="display:inline">Choice</b> intent</small>
               <ul class="q"><li>payable · approver · status</li><li>contact details · surveyor remarks</li><li>intimation on time · survey type</li><li>garage cashless · labour rate</li><li>count of claims · grievance date</li><li>SIU finding · document question</li></ul></div>
@@ -123,7 +124,7 @@
               <b style="display:inline">Survey</b>: night-time loss, high use, photo limit chain.<br>
               <b style="display:inline">SQL</b>: read-only fixed SELECT templates, role filter before the query.</small></div>
             <div class="box jev"><b>Document QA <span class="tag">Jev + code</span></b>
-              <small>BM25 shortlist of 20 clause chunks<br>
+              <small>Hybrid search: BM25 + Pinecone dense (llama-text-embed-v2), fused by reciprocal rank fusion<br>
               → metadata filter drops draft, archived, proposed, withdrawn, lapsed, other-insurer and wrong-version chunks<br>
               → rule-in-force resolver follows Annexure C, the circular chain and cross-references<br>
               → <b style="display:inline">Jev Noul rerank</b>: "Does this clause decide the question?"<br>
@@ -133,8 +134,10 @@
       <div class="down">↓</div>
 
       <div class="step"><div class="num">5</div>
-        <div class="box code"><b>Answer composer <span class="tag">code</span></b>
-          <small>Template sentences, a value typed in code (amount, yes/no, status, role, rate, date), and sources built from chunk metadata as "file, clause".</small></div></div>
+        <div class="box code"><b>Answer composer <span class="tag">code + LLM</span></b>
+          <small>Template sentences, a value typed in code (amount, yes/no, status, role, rate, date), and sources built from chunk metadata as "file, clause".
+          For document questions, <b style="display:inline">generate.py</b> asks an LLM (Sarvam glm5.3-flash) to draft the answer from the top 1-3 clauses with [p1] citations.
+          Code accepts it only if every citation was given, every number is in the passages, and a yes/no agrees; otherwise the quoted clause stands. Amounts, approvers and dates are never LLM-written.</small></div></div>
       <div class="down">↓</div>
 
       <div class="step"><div class="num">6</div>
@@ -147,10 +150,12 @@
     <div>
       <div class="lane" style="margin-bottom:14px">
         <h2>External</h2>
-        <div class="box jev"><b>TypeSafe Jev</b><small>api.typesafe.ai/v1/systemone. Choice and Noul with probabilities; no text generation</small></div>
+        <div class="box jev"><b>TypeSafe Jev</b><small>api.typesafe.ai/v1/systemone. Choice and Noul with probabilities; no text generation; warm keep-alive</small></div>
+        <div class="box data"><b>Pinecone</b><small>Index lanesure-clauses, integrated embedding llama-text-embed-v2</small></div>
+        <div class="box"><b>Sarvam AI</b><small>Saaras v4 speech in, Bulbul v4 Flash speech out, glm5.3-flash LLM for answer drafts</small></div>
         <div class="box data"><b>SQLite claims DB</b><small>mode=ro, 9 tables</small></div>
         <div class="box data"><b>Data room</b><small>About 100 files</small></div>
-        <div class="box"><b>Whisper (Groq)</b><small>Offline only, for the helpline WAV</small></div>
+        <div class="box"><b>Whisper (Groq)</b><small>Optional audio fallback</small></div>
       </div>
       <div class="lane" style="margin-bottom:14px">
         <h2>Index artifacts · committed</h2>
@@ -187,8 +192,9 @@
 │ └─┬ POST /ask
 │   └─┬ 1  Entity extraction + memory
 │     ├── regex: claim, policy, garage, staff IDs · dates · rupee amounts · cities
-│     ├── conversation_id state: last claim / policy / garage carried to follow-ups
+│     ├── memory.py: scoped to role + user + conversation, 2 h TTL; follow-ups carry claim, policy, garage, city, part, intent
 │     └─┬ 2  Jev judgment pass  (one System One request, questions in parallel)
+│       ├── only when needed (JEV_MODE=when_needed); warm keep-alive connection, pinged every 60 s; 20 s cap, then keyword fallback
 │       ├── Choice  intent  → payable · approver · status · contact · remarks · intimation · garage · labour · count · survey · grievance date · SIU · document question
 │       ├── Noul  asks for legal advice
 │       ├── Noul  asks to approve / change / write
@@ -198,7 +204,7 @@
 │       └─┬ 3  Policy guard  (code, deterministic)
 │         ├── RBAC: customer → own claims only · executive → masked contacts · manager → all
 │         ├── ownership via policies.customer_id · written authorisation (manual 9.5) from the scanned letter
-│         ├── SIU gate: manager only (manual 10.3) · decline paths → refused: true
+│         ├── SIU gate: manager only (manual 10.3), file opened with SIU_PDF_PASSWORD · decline paths → refused: true
 │         └─┬ 4  Deterministic handlers  (code owns every number)
 │           ├── Payable calculator: wording by start date (A2) → Schedule A by material + age → Nil Dep 2-claim rule (N3) → consumables + C4A cap → C7 total loss → C8 order
 │           ├── Approver: payable → SOP 5 limits, varied by circulars for region + class + date (manual 8.1, 2.6)
@@ -208,13 +214,14 @@
 │           ├── Survey rules: night-time loss (1.16 / 4.7) · high-use odometer (4.6) · photo limit via circular chain
 │           ├── SQL tool: read-only SQLite, fixed SELECT templates, role filter applied before the query
 │           └─┬ 5  Document QA  (retrieval)
-│             ├── BM25 over clause chunks  →  shortlist of 20
+│             ├── hybrid: BM25 + Pinecone dense (llama-text-embed-v2), fused by reciprocal rank fusion
 │             ├── metadata filter: drop draft / archived / proposed / withdrawn / lapsed / other-insurer / wrong version
 │             ├── rule-in-force resolver: governing wording · Annexure C endorsements · circular chain · cross-refs (†)
 │             ├── Jev Noul rerank: &#x27;Does this clause decide the question?&#x27; per candidate
 │             ├── Jev Noul: &#x27;Does any clause answer it?&#x27;  → no → value: not_found
 │             └─┬ 6  Answer composer  (code templates)
 │               ├── answer text from templates · value typed in code · sources = file + clause from chunk metadata
+│               ├── document questions: generate.py, LLM (Sarvam glm5.3-flash) drafts from top 1-3 clauses; code checks citations, numbers, yes/no; else quoted clause
 │               └─┬ 7  Post-guard
 │                 ├── mask phones / emails to last 4 for executives · Aadhaar last 4 for everyone (9.4)
 │                 └── never echo planted instructions · never print SIU password · → { answer, value, sources, refused }
@@ -234,9 +241,11 @@
 │ └── Clause splitter + metadata tagger → INDEX ARTIFACTS
 ├─┬ EXTERNAL
 │ ├── TypeSafe Jev  ·  api.typesafe.ai/v1/systemone  (Choice / Noul, probabilities, no text generation)
+│ ├── Pinecone  ·  index lanesure-clauses, integrated embedding llama-text-embed-v2
+│ ├── Sarvam AI  ·  Saaras v4 STT, Bulbul v4 Flash TTS, glm5.3-flash LLM for answer drafts
 │ ├── SQLite claims DB  ·  mode=ro
 │ ├── Data room  ·  ~100 files
-│ └── Whisper (Groq)  ·  offline, audio only
+│ └── Whisper (Groq)  ·  optional audio fallback
 └─┬ SELF-CHECK
   └── tools/score.py on scenarios/  ·  eval/ own questions  ·  recall@5 of deciding clause before / after rerank</pre>
   </section>

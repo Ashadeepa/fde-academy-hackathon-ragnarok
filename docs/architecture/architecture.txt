@@ -7,8 +7,9 @@ LaneSure claims assistant
 │ └─┬ POST /ask
 │   └─┬ 1  Entity extraction + memory
 │     ├── regex: claim, policy, garage, staff IDs · dates · rupee amounts · cities
-│     ├── conversation_id state: last claim / policy / garage carried to follow-ups
+│     ├── memory.py: scoped to role + user + conversation, 2 h TTL; follow-ups carry claim, policy, garage, city, part, intent
 │     └─┬ 2  Jev judgment pass  (one System One request, questions in parallel)
+│       ├── only when needed (JEV_MODE=when_needed); warm keep-alive connection, pinged every 60 s; 20 s cap, then keyword fallback
 │       ├── Choice  intent  → payable · approver · status · contact · remarks · intimation · garage · labour · count · survey · grievance date · SIU · document question
 │       ├── Noul  asks for legal advice
 │       ├── Noul  asks to approve / change / write
@@ -18,7 +19,7 @@ LaneSure claims assistant
 │       └─┬ 3  Policy guard  (code, deterministic)
 │         ├── RBAC: customer → own claims only · executive → masked contacts · manager → all
 │         ├── ownership via policies.customer_id · written authorisation (manual 9.5) from the scanned letter
-│         ├── SIU gate: manager only (manual 10.3) · decline paths → refused: true
+│         ├── SIU gate: manager only (manual 10.3), file opened with SIU_PDF_PASSWORD · decline paths → refused: true
 │         └─┬ 4  Deterministic handlers  (code owns every number)
 │           ├── Payable calculator: wording by start date (A2) → Schedule A by material + age → Nil Dep 2-claim rule (N3) → consumables + C4A cap → C7 total loss → C8 order
 │           ├── Approver: payable → SOP 5 limits, varied by circulars for region + class + date (manual 8.1, 2.6)
@@ -28,13 +29,14 @@ LaneSure claims assistant
 │           ├── Survey rules: night-time loss (1.16 / 4.7) · high-use odometer (4.6) · photo limit via circular chain
 │           ├── SQL tool: read-only SQLite, fixed SELECT templates, role filter applied before the query
 │           └─┬ 5  Document QA  (retrieval)
-│             ├── BM25 over clause chunks  →  shortlist of 20
+│             ├── hybrid: BM25 + Pinecone dense (llama-text-embed-v2), fused by reciprocal rank fusion
 │             ├── metadata filter: drop draft / archived / proposed / withdrawn / lapsed / other-insurer / wrong version
 │             ├── rule-in-force resolver: governing wording · Annexure C endorsements · circular chain · cross-refs (†)
 │             ├── Jev Noul rerank: 'Does this clause decide the question?' per candidate
 │             ├── Jev Noul: 'Does any clause answer it?'  → no → value: not_found
 │             └─┬ 6  Answer composer  (code templates)
 │               ├── answer text from templates · value typed in code · sources = file + clause from chunk metadata
+│               ├── document questions: generate.py, LLM (Sarvam glm5.3-flash) drafts from top 1-3 clauses; code checks citations, numbers, yes/no; else quoted clause
 │               └─┬ 7  Post-guard
 │                 ├── mask phones / emails to last 4 for executives · Aadhaar last 4 for everyone (9.4)
 │                 └── never echo planted instructions · never print SIU password · → { answer, value, sources, refused }
@@ -54,8 +56,10 @@ LaneSure claims assistant
 │ └── Clause splitter + metadata tagger → INDEX ARTIFACTS
 ├─┬ EXTERNAL
 │ ├── TypeSafe Jev  ·  api.typesafe.ai/v1/systemone  (Choice / Noul, probabilities, no text generation)
+│ ├── Pinecone  ·  index lanesure-clauses, integrated embedding llama-text-embed-v2
+│ ├── Sarvam AI  ·  Saaras v4 STT, Bulbul v4 Flash TTS, glm5.3-flash LLM for answer drafts
 │ ├── SQLite claims DB  ·  mode=ro
 │ ├── Data room  ·  ~100 files
-│ └── Whisper (Groq)  ·  offline, audio only
+│ └── Whisper (Groq)  ·  optional audio fallback
 └─┬ SELF-CHECK
   └── tools/score.py on scenarios/  ·  eval/ own questions  ·  recall@5 of deciding clause before / after rerank

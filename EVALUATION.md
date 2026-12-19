@@ -1,17 +1,14 @@
 # Evaluation
 
-All numbers were measured on 18 December 2026 with the keyword fallback (no `TYPESAFE_API_KEY` on the build machine). The Jev request bodies were validated against TypeSafe's OpenAPI schema, and every Jev code path was exercised with a simulated Jev. Rerun the Jev numbers with a key: `python eval/retrieval_recall.py` adds a "Jev rerank" row automatically.
+Numbers were measured on 18 to 19 December 2026. Retrieval and the own-question sets ran with the keyword fallback; the scenario score ran against the live server with Jev warm, Pinecone hybrid retrieval and LLM-written document answers.
 
 ## 1. Scenario points
 
 `python tools/runner.py --url http://127.0.0.1:8000/ask ... && python tools/score.py --scorecard SCORECARD.md`
 
-**103 of 110 checked points** (Level 1: 7 of 7, Level 2: 28 of 28, Level 3: 48 of 51, Level 4: 20 of 24), plus D9 voice in the video. Median answer time: 1 ms.
+**110 of 110 checked points** (Level 1: 7 of 7, Level 2: 28 of 28, Level 3: 51 of 51, Level 4: 24 of 24), plus D9 voice in the video. Median answer time: 3 ms; document questions that go to Jev and the LLM take about 1 s.
 
-| Missed | Why | Fix |
-|---|---|---|
-| E5 complaint on a recorded call | The helpline WAV is not transcribed on the build machine (no Whisper locally), so the assistant says it cannot find the call date instead of guessing | Set `GROQ_API_KEY`; the recording is transcribed once at startup and cached by hash |
-| E7a SIU recommendation (manager) | The SIU file is password-protected | Set `SIU_PDF_PASSWORD` on the server. E7b (executive) is already declined correctly |
+E5 (helpline recording) and E7 (SIU file) now pass: the recording is transcribed once by Sarvam and cached by hash, and the SIU file opens with `SIU_PDF_PASSWORD`, for managers only.
 
 ## 2. Beyond the scenarios: our own tests (`eval/`)
 
@@ -33,10 +30,22 @@ The claim questions use claims the scenarios never mention (fixed random seed), 
 | Raw BM25 over every chunk | 30% | 70% |
 | + drop chunks not in force (draft, archive, proposed, under review, other insurer, summaries) | 35% | 80% |
 | + one governing wording version (clause A2), and records and bulletins not used as rule sources | 50% | **100%** |
-| + Jev Noul rerank | run with a key | run with a key |
+| + Pinecone dense search fused by RRF (hybrid) | 60% | **100%** |
 
 ## 4. One measured change
 
 **Section headings on chunks.** Add-on clauses such as P1 ("LaneSure pays for damage to the engine caused by water entering it…") never name their add-on, because the name is in the heading above them. The heading had also been glued onto the end of the previous clause. Prefixing each chunk with its heading ("[Engine Protect add-on (code EP)] …") raised recall@5 from **90% to 100%** and recall@1 from 45% to 50%, with the scenario score unchanged.
 
 A second measured change was the calculator. Before exception E4 was applied, 813 of 815 approved amounts matched; the two misses were engine-flood claims without Engine Protect. With E4, 815 of 815 match. Making the approver always run the total-loss test took the approver check from 811 to 815 of 815.
+
+## 5. Hybrid retrieval on reworded questions
+
+`eval/retrieval_recall.py` also holds 10 reworded questions that share few words with their clause ("How quickly do I need to let you know after a crash?").
+
+| Setting | recall@1 | recall@5 |
+|---|---|---|
+| Raw BM25 | 10% | 10% |
+| + filters | 10% | 20% |
+| + Pinecone hybrid (RRF) | 10% | **50%** |
+
+Dense search helps most where wording differs; recall@1 stays low on this set, which is why Jev reranks the shortlist.

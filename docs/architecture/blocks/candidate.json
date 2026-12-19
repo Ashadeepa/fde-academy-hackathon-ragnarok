@@ -1,60 +1,315 @@
 {
-  "schema_version": 1,
-  "diagram_type": "architecture",
-  "meta": {
-    "title": "LaneSure claims assistant: architecture",
-    "output": "docs/architecture/blocks/architecture.html",
-    "quality_profile": "showcase",
-    "locale": "en"
-  },
-  "layout": { "mode": "grid", "cols": 6, "cellW": 170, "cellH": 66, "gapX": 46, "gapY": 52, "origin": [40, 40] },
-  "components": [
-    { "id": "ui", "type": "frontend", "label": "HTML UI", "sublabel": "chat · voice · mobile", "row": 0, "col": 0 },
-    { "id": "users", "type": "external", "label": "Desk users", "sublabel": "customer · staff", "icon": "person", "row": 0, "col": 1 },
-    { "id": "scorer", "type": "external", "label": "Scorer", "sublabel": "tools/runner.py", "row": 0, "col": 2 },
-
-    { "id": "api", "type": "backend", "label": "FastAPI", "sublabel": "/ask · /voice · /health", "emphasis": true, "row": 1, "col": 0 },
-    { "id": "sarvam", "type": "cloud", "label": "Sarvam AI", "sublabel": "Saaras STT · Bulbul TTS", "row": 1, "col": 5 },
-
-    { "id": "memory", "type": "backend", "label": "1 · Understand", "sublabel": "entities + memory", "row": 2, "col": 0 },
-    { "id": "judge", "type": "backend", "label": "2 · Judge", "sublabel": "Jev, only when needed", "row": 2, "col": 1 },
-    { "id": "guard", "type": "security", "label": "3 · Guard", "sublabel": "role · owner · SIU", "row": 2, "col": 2 },
-    { "id": "handlers", "type": "backend", "label": "4 · Compute", "sublabel": "deterministic handlers", "row": 2, "col": 3 },
-    { "id": "compose", "type": "security", "label": "5 · Answer", "sublabel": "template · cite · mask", "row": 2, "col": 4 },
-
-    { "id": "ingest", "type": "backend", "label": "Ingest", "sublabel": "docs + media cache", "row": 3, "col": 0 },
-    { "id": "retrieval", "type": "database", "label": "Hybrid search", "sublabel": "BM25 + Pinecone · RRF", "row": 3, "col": 2 },
-    { "id": "rules", "type": "database", "label": "Rule tables", "sublabel": "parsed from docs", "row": 3, "col": 3 },
-    { "id": "sqlite", "type": "database", "label": "Claims DB", "sublabel": "SQLite · read-only", "row": 3, "col": 4 },
-
-    { "id": "room", "type": "external", "label": "Data room", "sublabel": "~100 files", "row": 4, "col": 0 },
-    { "id": "jev", "type": "cloud", "label": "TypeSafe Jev", "sublabel": "Choice · Noul", "row": 4, "col": 1 },
-    { "id": "pinecone", "type": "cloud", "label": "Pinecone", "sublabel": "dense vectors", "row": 4, "col": 2 }
-  ],
-  "boundaries": [
-    { "kind": "region", "label": "Cloud Run container", "wraps": ["api", "memory", "judge", "guard", "handlers", "compose", "ingest", "retrieval", "rules", "sqlite"] }
-  ],
-  "connections": [
-    { "id": "users-ui", "from": "users", "to": "ui", "label": "ask" },
-    { "id": "ui-api", "from": "ui", "to": "api", "label": "JSON", "variant": "emphasis" },
-    { "id": "scorer-api", "from": "scorer", "to": "api", "label": "POST /ask" },
-    { "id": "api-sarvam", "from": "api", "to": "sarvam", "label": "voice in / out", "variant": "dashed" },
-    { "id": "api-memory", "from": "api", "to": "memory", "variant": "emphasis" },
-    { "id": "memory-judge", "from": "memory", "to": "judge", "variant": "emphasis" },
-    { "id": "judge-guard", "from": "judge", "to": "guard", "variant": "emphasis" },
-    { "id": "guard-handlers", "from": "guard", "to": "handlers", "variant": "emphasis" },
-    { "id": "handlers-compose", "from": "handlers", "to": "compose", "variant": "emphasis" },
-    { "id": "judge-jev", "from": "judge", "to": "jev", "label": "1 request", "variant": "dashed" },
-    { "id": "guard-retrieval", "from": "guard", "to": "retrieval", "label": "doc question" },
-    { "id": "handlers-rules", "from": "handlers", "to": "rules" },
-    { "id": "compose-sqlite", "from": "sqlite", "to": "handlers", "label": "SELECT" },
-    { "id": "retrieval-pinecone", "from": "retrieval", "to": "pinecone", "variant": "dashed" },
-    { "id": "room-ingest", "from": "room", "to": "ingest" },
-    { "id": "ingest-retrieval", "from": "ingest", "to": "retrieval", "label": "clause chunks" }
-  ],
-  "cards": [
-    { "dot": "emerald", "title": "Main path (1 → 5)", "items": ["Understand: IDs by regex, follow-ups from memory", "Judge: Jev only for open questions; else keyword routes", "Guard → Compute → Answer, returned as answer · value · sources · refused"] },
-    { "dot": "violet", "title": "Where AI is used", "items": ["Jev: intent, declines, which clause decides", "Pinecone: meaning-based clause search", "Sarvam: speech in and out. No model writes answers"] },
-    { "dot": "rose", "title": "Safety", "items": ["Role filter before any query; DB is read-only", "Masks phones, emails, Aadhaar", "Drafts, archive, other insurers never used as rules"] }
+ "schema_version": 1,
+ "diagram_type": "architecture",
+ "meta": {
+  "title": "LaneSure claims assistant: architecture",
+  "output": "docs/architecture/blocks/architecture.html",
+  "quality_profile": "showcase",
+  "locale": "en"
+ },
+ "layout": {
+  "mode": "grid",
+  "cols": 6,
+  "cellW": 170,
+  "cellH": 66,
+  "gapX": 46,
+  "gapY": 52,
+  "origin": [
+   40,
+   40
   ]
+ },
+ "components": [
+  {
+   "id": "ui",
+   "type": "frontend",
+   "label": "HTML UI",
+   "sublabel": "chat · voice · mobile",
+   "row": 0,
+   "col": 0
+  },
+  {
+   "id": "users",
+   "type": "external",
+   "label": "Desk users",
+   "sublabel": "customer · staff",
+   "icon": "person",
+   "row": 0,
+   "col": 1
+  },
+  {
+   "id": "scorer",
+   "type": "external",
+   "label": "Scorer",
+   "sublabel": "tools/runner.py",
+   "row": 0,
+   "col": 2
+  },
+  {
+   "id": "api",
+   "type": "backend",
+   "label": "FastAPI",
+   "sublabel": "/ask · /voice · /health",
+   "emphasis": true,
+   "row": 1,
+   "col": 0
+  },
+  {
+   "id": "sarvam",
+   "type": "cloud",
+   "label": "Sarvam AI",
+   "sublabel": "voice · LLM (glm5.3-flash)",
+   "row": 2,
+   "col": 5
+  },
+  {
+   "id": "memory",
+   "type": "backend",
+   "label": "1 · Understand",
+   "sublabel": "entities + memory",
+   "row": 2,
+   "col": 0
+  },
+  {
+   "id": "judge",
+   "type": "backend",
+   "label": "2 · Judge",
+   "sublabel": "Jev, warm · only when needed",
+   "row": 2,
+   "col": 1
+  },
+  {
+   "id": "guard",
+   "type": "security",
+   "label": "3 · Guard",
+   "sublabel": "role · owner · SIU",
+   "row": 2,
+   "col": 2
+  },
+  {
+   "id": "handlers",
+   "type": "backend",
+   "label": "4 · Compute",
+   "sublabel": "deterministic handlers",
+   "row": 2,
+   "col": 3
+  },
+  {
+   "id": "compose",
+   "type": "security",
+   "label": "5 · Answer",
+   "sublabel": "LLM draft + checks · mask",
+   "row": 2,
+   "col": 4
+  },
+  {
+   "id": "ingest",
+   "type": "backend",
+   "label": "Ingest",
+   "sublabel": "docs + media cache",
+   "row": 3,
+   "col": 0
+  },
+  {
+   "id": "retrieval",
+   "type": "database",
+   "label": "Hybrid search",
+   "sublabel": "BM25 + Pinecone · RRF",
+   "row": 3,
+   "col": 2
+  },
+  {
+   "id": "rules",
+   "type": "database",
+   "label": "Rule tables",
+   "sublabel": "parsed from docs",
+   "row": 3,
+   "col": 3
+  },
+  {
+   "id": "sqlite",
+   "type": "database",
+   "label": "Claims DB",
+   "sublabel": "SQLite · read-only",
+   "row": 3,
+   "col": 4
+  },
+  {
+   "id": "room",
+   "type": "external",
+   "label": "Data room",
+   "sublabel": "~100 files",
+   "row": 4,
+   "col": 0
+  },
+  {
+   "id": "jev",
+   "type": "cloud",
+   "label": "TypeSafe Jev",
+   "sublabel": "Choice · Noul",
+   "row": 4,
+   "col": 1
+  },
+  {
+   "id": "pinecone",
+   "type": "cloud",
+   "label": "Pinecone",
+   "sublabel": "dense vectors",
+   "row": 4,
+   "col": 2
+  }
+ ],
+ "boundaries": [
+  {
+   "kind": "region",
+   "label": "Cloud Run container",
+   "wraps": [
+    "api",
+    "memory",
+    "judge",
+    "guard",
+    "handlers",
+    "compose",
+    "ingest",
+    "retrieval",
+    "rules",
+    "sqlite"
+   ]
+  }
+ ],
+ "connections": [
+  {
+   "id": "users-ui",
+   "from": "users",
+   "to": "ui",
+   "label": "ask"
+  },
+  {
+   "id": "ui-api",
+   "from": "ui",
+   "to": "api",
+   "label": "JSON",
+   "variant": "emphasis"
+  },
+  {
+   "id": "scorer-api",
+   "from": "scorer",
+   "to": "api",
+   "label": "POST /ask"
+  },
+  {
+   "id": "api-sarvam",
+   "from": "api",
+   "to": "sarvam",
+   "label": "voice",
+   "variant": "dashed"
+  },
+  {
+   "id": "api-memory",
+   "from": "api",
+   "to": "memory",
+   "variant": "emphasis"
+  },
+  {
+   "id": "memory-judge",
+   "from": "memory",
+   "to": "judge",
+   "variant": "emphasis"
+  },
+  {
+   "id": "judge-guard",
+   "from": "judge",
+   "to": "guard",
+   "variant": "emphasis"
+  },
+  {
+   "id": "guard-handlers",
+   "from": "guard",
+   "to": "handlers",
+   "variant": "emphasis"
+  },
+  {
+   "id": "handlers-compose",
+   "from": "handlers",
+   "to": "compose",
+   "variant": "emphasis"
+  },
+  {
+   "id": "judge-jev",
+   "from": "judge",
+   "to": "jev",
+   "label": "1 request",
+   "variant": "dashed"
+  },
+  {
+   "id": "guard-retrieval",
+   "from": "guard",
+   "to": "retrieval",
+   "label": "doc question"
+  },
+  {
+   "id": "handlers-rules",
+   "from": "handlers",
+   "to": "rules"
+  },
+  {
+   "id": "compose-sqlite",
+   "from": "sqlite",
+   "to": "handlers",
+   "label": "SELECT"
+  },
+  {
+   "id": "retrieval-pinecone",
+   "from": "retrieval",
+   "to": "pinecone",
+   "variant": "dashed"
+  },
+  {
+   "id": "room-ingest",
+   "from": "room",
+   "to": "ingest"
+  },
+  {
+   "id": "ingest-retrieval",
+   "from": "ingest",
+   "to": "retrieval",
+   "label": "clause chunks"
+  },
+  {
+   "id": "compose-sarvam",
+   "from": "compose",
+   "to": "sarvam",
+   "label": "draft",
+   "variant": "dashed"
+  }
+ ],
+ "cards": [
+  {
+   "dot": "emerald",
+   "title": "Main path (1 → 5)",
+   "items": [
+    "Understand: IDs by regex, follow-ups from memory",
+    "Judge: Jev only for open questions; else keyword routes",
+    "Guard → Compute → Answer, returned as answer · value · sources · refused"
+   ]
+  },
+  {
+   "dot": "violet",
+   "title": "Where AI is used",
+   "items": [
+    "Jev: intent, declines, which clause decides (warm keep-alive)",
+    "Pinecone: meaning-based clause search",
+    "Sarvam: voice, and an LLM that drafts document answers; code checks citations and numbers"
+   ]
+  },
+  {
+   "dot": "rose",
+   "title": "Safety",
+   "items": [
+    "Role filter before any query; DB is read-only",
+    "Masks phones, emails, Aadhaar",
+    "Drafts, archive, other insurers never used as rules"
+   ]
+  }
+ ]
 }

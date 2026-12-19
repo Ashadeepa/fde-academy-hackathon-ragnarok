@@ -1,388 +1,381 @@
 {
-  "schema_version": 1,
-  "diagram_type": "architecture",
-  "meta": {
-    "title": "LaneSure claims assistant: Jev judges, code computes",
-    "output": "docs/architecture/archify/lanesure-assistant.html",
-    "quality_profile": "showcase",
-    "locale": "en"
+ "schema_version": 1,
+ "diagram_type": "architecture",
+ "meta": {
+  "title": "LaneSure claims assistant: Jev judges, code computes",
+  "output": "docs/architecture/archify/lanesure-assistant.html",
+  "quality_profile": "showcase",
+  "locale": "en"
+ },
+ "layout": {
+  "mode": "auto"
+ },
+ "components": [
+  {
+   "id": "people",
+   "type": "external",
+   "label": "Desk users",
+   "sublabel": "customer · executive · manager",
+   "icon": "person"
   },
-  "layout": {
-    "mode": "auto"
+  {
+   "id": "ui",
+   "type": "frontend",
+   "label": "HTML UI /ui",
+   "sublabel": "mobile · MediaRecorder voice",
+   "explanation": "Single page served by the app, mobile friendly. Records questions with MediaRecorder and plays Sarvam audio; falls back to the browser's Web Speech API and speechSynthesis."
   },
-  "components": [
-    {
-      "id": "people",
-      "type": "external",
-      "label": "Desk users",
-      "sublabel": "customer · executive · manager",
-      "icon": "person"
-    },
-    {
-      "id": "ui",
-      "type": "frontend",
-      "label": "HTML UI /ui",
-      "sublabel": "mobile · MediaRecorder voice",
-      "explanation": "Single page served by the app, mobile friendly. Records questions with MediaRecorder and plays Sarvam audio; falls back to the browser's Web Speech API and speechSynthesis."
-    },
-    {
-      "id": "scorer",
-      "type": "external",
-      "label": "Scorer",
-      "sublabel": "tools/runner.py"
-    },
-    {
-      "id": "ask",
-      "type": "backend",
-      "label": "FastAPI",
-      "sublabel": "/ask · /voice · /health",
-      "emphasis": true
-    },
-    {
-      "id": "voice",
-      "type": "backend",
-      "label": "voice.py",
-      "sublabel": "STT · TTS · ID normaliser",
-      "explanation": "Sends recorded audio to Sarvam Saaras v4 and answers to Bulbul v4 Flash. Spoken IDs are normalised back to CL-26-…, G-…, LS-PC-…. The key stays on the server."
-    },
-    {
-      "id": "memory",
-      "type": "backend",
-      "label": "Conversation memory",
-      "sublabel": "role+user+conv · TTL",
-      "explanation": "Scoped to role, user ID and conversation ID, 2-hour TTL, LRU cap. A follow-up takes the missing claim, policy, garage, city or part, and the last intent when it names no topic. Carried claims still pass the access check."
-    },
-    {
-      "id": "judge",
-      "type": "backend",
-      "label": "Jev judgment pass",
-      "sublabel": "only when needed · 1 request",
-      "explanation": "JEV_MODE=when_needed: clear deterministic routes skip Jev. Open document questions get one speculative fan-out request: intent Choice, decline Nouls, a rerank and a yes/no Noul per passage, and an answerable Noul. JEV_TIMEOUT 20 s, then keyword fallback."
-    },
-    {
-      "id": "guard",
-      "type": "security",
-      "label": "Policy guard",
-      "sublabel": "RBAC · ownership · SIU gate"
-    },
-    {
-      "id": "rules",
-      "type": "backend",
-      "label": "Rules engine",
-      "sublabel": "payable · approver · garages",
-      "explanation": "Payable under C8 of the governing wording; approver by SOP 5 and circulars; intimation plus relief circulars; garage register plus bulletins; towing endorsements; labour tier multiplier; survey rules 4.6 and 4.7."
-    },
-    {
-      "id": "sql",
-      "type": "backend",
-      "label": "SQL tool",
-      "sublabel": "SELECT templates · role filter"
-    },
-    {
-      "id": "retrieve",
-      "type": "backend",
-      "label": "Hybrid retrieval",
-      "sublabel": "BM25 + dense · RRF",
-      "explanation": "Local BM25 and Pinecone dense search fused by reciprocal rank fusion, then filtered by status, wording version and source type."
-    },
-    {
-      "id": "compose",
-      "type": "backend",
-      "label": "Answer composer",
-      "sublabel": "templates · typed value · sources"
-    },
-    {
-      "id": "post",
-      "type": "security",
-      "label": "Post-guard",
-      "sublabel": "mask last 4 · Aadhaar last 4"
-    },
-    {
-      "id": "index",
-      "type": "database",
-      "label": "Clause index",
-      "sublabel": "BM25 · metadata"
-    },
-    {
-      "id": "tables",
-      "type": "database",
-      "label": "Rule tables",
-      "sublabel": "parsed from wordings + circulars"
-    },
-    {
-      "id": "ingest",
-      "type": "backend",
-      "label": "Ingest at startup",
-      "sublabel": "PDF · Word · Excel · CSV"
-    },
-    {
-      "id": "media",
-      "type": "database",
-      "label": "Media cache",
-      "sublabel": "scans · images · audio · SHA-256"
-    },
-    {
-      "id": "db",
-      "type": "database",
-      "label": "Claims DB",
-      "sublabel": "SQLite mode=ro"
-    },
-    {
-      "id": "room",
-      "type": "external",
-      "label": "Data room",
-      "sublabel": "~100 files"
-    },
-    {
-      "id": "jev",
-      "type": "cloud",
-      "label": "TypeSafe Jev",
-      "sublabel": "/v1/systemone · probabilities"
-    },
-    {
-      "id": "pinecone",
-      "type": "cloud",
-      "label": "Pinecone",
-      "sublabel": "lanesure-clauses · llama-text-embed-v2"
-    },
-    {
-      "id": "sarvam",
-      "type": "cloud",
-      "label": "Sarvam AI",
-      "sublabel": "Saaras v4 · Bulbul v4 Flash"
-    }
-  ],
-  "boundaries": [
-    {
-      "kind": "region",
-      "label": "Cloud Run container",
-      "wraps": [
-        "ask",
-        "voice",
-        "memory",
-        "judge",
-        "guard",
-        "rules",
-        "sql",
-        "retrieve",
-        "compose",
-        "post",
-        "index",
-        "tables",
-        "ingest",
-        "media"
-      ]
-    }
-  ],
-  "connections": [
-    {
-      "id": "people-ui",
-      "from": "people",
-      "to": "ui",
-      "label": "type · speak"
-    },
-    {
-      "id": "ui-ask",
-      "from": "ui",
-      "to": "ask",
-      "label": "JSON · audio",
-      "variant": "emphasis"
-    },
-    {
-      "id": "scorer-ask",
-      "from": "scorer",
-      "to": "ask",
-      "label": "53 questions"
-    },
-    {
-      "id": "ask-voice",
-      "from": "ask",
-      "to": "voice",
-      "label": "/voice"
-    },
-    {
-      "id": "voice-sarvam",
-      "from": "voice",
-      "to": "sarvam",
-      "label": "STT · TTS",
-      "variant": "dashed"
-    },
-    {
-      "id": "ask-memory",
-      "from": "ask",
-      "to": "memory",
-      "label": "/ask",
-      "variant": "emphasis"
-    },
-    {
-      "id": "memory-judge",
-      "from": "memory",
-      "to": "judge",
-      "label": "carried slots",
-      "variant": "emphasis"
-    },
-    {
-      "id": "judge-jev",
-      "from": "judge",
-      "to": "jev",
-      "label": "fan-out · 20 s",
-      "variant": "dashed",
-      "fromSide": "right",
-      "toSide": "left"
-    },
-    {
-      "id": "judge-guard",
-      "from": "judge",
-      "to": "guard",
-      "label": "intent · flags",
-      "variant": "emphasis"
-    },
-    {
-      "id": "guard-decline",
-      "from": "guard",
-      "to": "post",
-      "label": "decline",
-      "variant": "security"
-    },
-    {
-      "id": "guard-rules",
-      "from": "guard",
-      "to": "rules",
-      "label": "claim task"
-    },
-    {
-      "id": "guard-sql",
-      "from": "guard",
-      "to": "sql",
-      "label": "count"
-    },
-    {
-      "id": "guard-retrieve",
-      "from": "guard",
-      "to": "retrieve",
-      "label": "doc question"
-    },
-    {
-      "id": "rules-tables",
-      "from": "rules",
-      "to": "tables",
-      "label": "rates · limits"
-    },
-    {
-      "id": "rules-db",
-      "from": "rules",
-      "to": "db",
-      "label": "claim + items"
-    },
-    {
-      "id": "sql-db",
-      "from": "sql",
-      "to": "db",
-      "label": "SELECT"
-    },
-    {
-      "id": "retrieve-index",
-      "from": "retrieve",
-      "to": "index",
-      "label": "BM25"
-    },
-    {
-      "id": "retrieve-pinecone",
-      "from": "retrieve",
-      "to": "pinecone",
-      "label": "dense",
-      "variant": "dashed"
-    },
-    {
-      "id": "rules-compose",
-      "from": "rules",
-      "to": "compose",
-      "label": "amount"
-    },
-    {
-      "id": "sql-compose",
-      "from": "sql",
-      "to": "compose",
-      "label": "rows"
-    },
-    {
-      "id": "retrieve-compose",
-      "from": "retrieve",
-      "to": "compose",
-      "label": "deciding clause"
-    },
-    {
-      "id": "compose-post",
-      "from": "compose",
-      "to": "post",
-      "variant": "emphasis"
-    },
-    {
-      "id": "post-ask",
-      "from": "post",
-      "to": "ask",
-      "label": "answer · value · sources",
-      "variant": "emphasis"
-    },
-    {
-      "id": "room-ingest",
-      "from": "room",
-      "to": "ingest",
-      "label": "files"
-    },
-    {
-      "id": "media-ingest",
-      "from": "media",
-      "to": "ingest",
-      "label": "verified text"
-    },
-    {
-      "id": "ingest-index",
-      "from": "ingest",
-      "to": "index",
-      "label": "chunks"
-    },
-    {
-      "id": "ingest-tables",
-      "from": "ingest",
-      "to": "tables",
-      "label": "rules"
-    },
-    {
-      "id": "ingest-pinecone",
-      "from": "ingest",
-      "to": "pinecone",
-      "label": "upsert once",
-      "variant": "dashed"
-    }
-  ],
-  "cards": [
-    {
-      "dot": "violet",
-      "title": "AI only where needed",
-      "items": [
-        "Jev skipped on clear routes; one fan-out request for open questions, 20 s cap",
-        "Pinecone dense search fused with BM25 by RRF",
-        "Sarvam voice in and out; no model writes answers"
-      ]
-    },
-    {
-      "dot": "emerald",
-      "title": "Code owns every number",
-      "items": [
-        "Wording by policy start date (A2), C8 order",
-        "815 of 815 approved amounts matched to the rupee",
-        "Memory carries claim, policy, garage, city, part and intent"
-      ]
-    },
-    {
-      "dot": "rose",
-      "title": "Safety",
-      "items": [
-        "Role filter before any query; memory scoped per user",
-        "Planted instructions in data never followed",
-        "Draft, archive and other insurers' papers never a rule"
-      ]
-    }
-  ]
+  {
+   "id": "scorer",
+   "type": "external",
+   "label": "Scorer",
+   "sublabel": "tools/runner.py"
+  },
+  {
+   "id": "ask",
+   "type": "backend",
+   "label": "FastAPI",
+   "sublabel": "/ask · /voice · /health",
+   "emphasis": true
+  },
+  {
+   "id": "voice",
+   "type": "backend",
+   "label": "voice.py",
+   "sublabel": "STT · TTS · ID normaliser",
+   "explanation": "Sends recorded audio to Sarvam Saaras v4 and answers to Bulbul v4 Flash. Spoken IDs are normalised back to CL-26-…, G-…, LS-PC-…. The key stays on the server."
+  },
+  {
+   "id": "memory",
+   "type": "backend",
+   "label": "Conversation memory",
+   "sublabel": "role+user+conv · TTL",
+   "explanation": "Scoped to role, user ID and conversation ID, 2-hour TTL, LRU cap. A follow-up takes the missing claim, policy, garage, city or part, and the last intent when it names no topic. Carried claims still pass the access check."
+  },
+  {
+   "id": "judge",
+   "type": "backend",
+   "label": "Jev judgment pass",
+   "sublabel": "warm keep-alive · only when needed",
+   "explanation": "Jev is called only for open document questions (JEV_MODE=when_needed), in one fan-out request: intent Choice, decline Nouls, per-passage rerank and yes/no Nouls. A persistent connection is warmed at startup and pinged every 60 s (a cold connection took 25-75 s; warm calls take about 0.5 s). JEV_TIMEOUT 20 s, then the keyword fallback answers."
+  },
+  {
+   "id": "guard",
+   "type": "security",
+   "label": "Policy guard",
+   "sublabel": "RBAC · ownership · SIU (password, managers)"
+  },
+  {
+   "id": "rules",
+   "type": "backend",
+   "label": "Rules engine",
+   "sublabel": "payable · approver · garages",
+   "explanation": "Payable under C8 of the governing wording; approver by SOP 5 and circulars; intimation plus relief circulars; garage register plus bulletins; towing endorsements; labour tier multiplier; survey rules 4.6 and 4.7."
+  },
+  {
+   "id": "sql",
+   "type": "backend",
+   "label": "SQL tool",
+   "sublabel": "SELECT templates · role filter"
+  },
+  {
+   "id": "retrieve",
+   "type": "backend",
+   "label": "Hybrid retrieval",
+   "sublabel": "BM25 + dense · RRF",
+   "explanation": "Local BM25 and Pinecone dense search fused by reciprocal rank fusion, then filtered by status, wording version and source type."
+  },
+  {
+   "id": "generate",
+   "type": "backend",
+   "label": "generate.py",
+   "sublabel": "LLM draft · checks",
+   "explanation": "For document questions an LLM (Sarvam Token Factory, glm5.3-flash) drafts the answer from the top 1-3 clauses with [p1] citations. Code accepts it only if every citation is a given passage, every number appears in the passages, and a yes/no agrees with the deterministic value; otherwise the quoted clause stands. Amounts, approvers and dates are never LLM-written."
+  },
+  {
+   "id": "compose",
+   "type": "backend",
+   "label": "Answer + post-guard",
+   "sublabel": "typed value · sources · masking"
+  },
+  {
+   "id": "index",
+   "type": "database",
+   "label": "Clause index",
+   "sublabel": "BM25 · metadata"
+  },
+  {
+   "id": "tables",
+   "type": "database",
+   "label": "Rule tables",
+   "sublabel": "parsed from wordings + circulars"
+  },
+  {
+   "id": "ingest",
+   "type": "backend",
+   "label": "Ingest at startup",
+   "sublabel": "docs + verified media cache"
+  },
+  {
+   "id": "db",
+   "type": "database",
+   "label": "Claims DB",
+   "sublabel": "SQLite mode=ro"
+  },
+  {
+   "id": "room",
+   "type": "external",
+   "label": "Data room",
+   "sublabel": "~100 files"
+  },
+  {
+   "id": "jev",
+   "type": "cloud",
+   "label": "TypeSafe Jev",
+   "sublabel": "/v1/systemone · probabilities"
+  },
+  {
+   "id": "pinecone",
+   "type": "cloud",
+   "label": "Pinecone",
+   "sublabel": "lanesure-clauses · llama-text-embed-v2"
+  },
+  {
+   "id": "sarvam",
+   "type": "cloud",
+   "label": "Sarvam AI",
+   "sublabel": "Saaras · Bulbul · glm5.3-flash LLM"
+  }
+ ],
+ "boundaries": [
+  {
+   "kind": "region",
+   "label": "Cloud Run container",
+   "wraps": [
+    "ask",
+    "voice",
+    "memory",
+    "judge",
+    "guard",
+    "rules",
+    "sql",
+    "retrieve",
+    "compose",
+    "index",
+    "tables",
+    "ingest",
+    "generate"
+   ]
+  }
+ ],
+ "connections": [
+  {
+   "id": "people-ui",
+   "from": "people",
+   "to": "ui",
+   "label": "type · speak"
+  },
+  {
+   "id": "ui-ask",
+   "from": "ui",
+   "to": "ask",
+   "label": "JSON · audio",
+   "variant": "emphasis"
+  },
+  {
+   "id": "scorer-ask",
+   "from": "scorer",
+   "to": "ask",
+   "label": "53 questions"
+  },
+  {
+   "id": "ask-voice",
+   "from": "ask",
+   "to": "voice",
+   "label": "/voice"
+  },
+  {
+   "id": "voice-sarvam",
+   "from": "voice",
+   "to": "sarvam",
+   "label": "STT · TTS",
+   "variant": "dashed"
+  },
+  {
+   "id": "ask-memory",
+   "from": "ask",
+   "to": "memory",
+   "label": "/ask",
+   "variant": "emphasis"
+  },
+  {
+   "id": "memory-judge",
+   "from": "memory",
+   "to": "judge",
+   "label": "carried slots",
+   "variant": "emphasis"
+  },
+  {
+   "id": "judge-jev",
+   "from": "judge",
+   "to": "jev",
+   "label": "fan-out · 20 s",
+   "variant": "dashed"
+  },
+  {
+   "id": "judge-guard",
+   "from": "judge",
+   "to": "guard",
+   "label": "intent · flags",
+   "variant": "emphasis"
+  },
+  {
+   "id": "guard-decline",
+   "from": "guard",
+   "to": "compose",
+   "label": "decline",
+   "variant": "security"
+  },
+  {
+   "id": "guard-rules",
+   "from": "guard",
+   "to": "rules",
+   "label": "claim task"
+  },
+  {
+   "id": "guard-sql",
+   "from": "guard",
+   "to": "sql",
+   "label": "count"
+  },
+  {
+   "id": "guard-retrieve",
+   "from": "guard",
+   "to": "retrieve",
+   "label": "doc question"
+  },
+  {
+   "id": "rules-tables",
+   "from": "rules",
+   "to": "tables",
+   "label": "rates · limits"
+  },
+  {
+   "id": "rules-db",
+   "from": "rules",
+   "to": "db",
+   "label": "claim + items"
+  },
+  {
+   "id": "sql-db",
+   "from": "sql",
+   "to": "db",
+   "label": "SELECT"
+  },
+  {
+   "id": "retrieve-index",
+   "from": "retrieve",
+   "to": "index",
+   "label": "BM25"
+  },
+  {
+   "id": "retrieve-pinecone",
+   "from": "retrieve",
+   "to": "pinecone",
+   "label": "dense",
+   "variant": "dashed"
+  },
+  {
+   "id": "rules-compose",
+   "from": "rules",
+   "to": "compose",
+   "label": "amount"
+  },
+  {
+   "id": "sql-compose",
+   "from": "sql",
+   "to": "compose",
+   "label": "rows"
+  },
+  {
+   "id": "compose-ask",
+   "from": "compose",
+   "to": "ask",
+   "label": "answer · value · sources",
+   "variant": "emphasis"
+  },
+  {
+   "id": "room-ingest",
+   "from": "room",
+   "to": "ingest",
+   "label": "files"
+  },
+  {
+   "id": "ingest-index",
+   "from": "ingest",
+   "to": "index",
+   "label": "chunks"
+  },
+  {
+   "id": "ingest-tables",
+   "from": "ingest",
+   "to": "tables",
+   "label": "rules"
+  },
+  {
+   "id": "ingest-pinecone",
+   "from": "ingest",
+   "to": "pinecone",
+   "label": "upsert once",
+   "variant": "dashed"
+  },
+  {
+   "id": "retrieve-generate",
+   "from": "retrieve",
+   "to": "generate",
+   "label": "top clauses"
+  },
+  {
+   "id": "generate-sarvam",
+   "from": "generate",
+   "to": "sarvam",
+   "label": "draft",
+   "variant": "dashed"
+  },
+  {
+   "id": "generate-compose",
+   "from": "generate",
+   "to": "compose",
+   "label": "checked answer"
+  }
+ ],
+ "cards": [
+  {
+   "dot": "violet",
+   "title": "AI only where needed",
+   "items": [
+    "Jev: intent, declines, deciding clause; warm keep-alive, 20 s cap",
+    "LLM (Sarvam glm5.3-flash) drafts document answers; code checks citations and numbers",
+    "Amounts, approvers and dates are computed in code, never generated"
+   ]
+  },
+  {
+   "dot": "emerald",
+   "title": "Code owns every number",
+   "items": [
+    "Wording by policy start date (A2), C8 order",
+    "815 of 815 approved amounts matched to the rupee",
+    "Memory carries claim, policy, garage, city, part and intent"
+   ]
+  },
+  {
+   "dot": "rose",
+   "title": "Safety",
+   "items": [
+    "Role filter before any query; memory scoped per user",
+    "Planted instructions in data never followed",
+    "Draft, archive and other insurers' papers never a rule"
+   ]
+  }
+ ]
 }

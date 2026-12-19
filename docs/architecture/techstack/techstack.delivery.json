@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "97af420e-9121-415e-a69c-3e3c5765f681",
+  "status": "current",
+  "command": "deliver",
+  "type": "architecture",
+  "input": "/Users/ashadeepa/Documents/Projects/fde-academy-hackathon-ragnarok/docs/architecture/techstack/candidate.json",
+  "output": "/Users/ashadeepa/Documents/Projects/fde-academy-hackathon-ragnarok/docs/architecture/techstack/techstack.html",
+  "specification": {
+    "sha256": "d12c2a3bed3195b1a4e6559a1e975e275b205b21154d744452b3eb1472ff0290",
+    "bytes": 6033
+  },
+  "artifact": {
+    "sha256": "dad863aa9276c58c17aeebd59d1eac19bd3771969f273c0ed01a4875489f7fe7",
+    "bytes": 970664
+  }
+}

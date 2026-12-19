@@ -32,12 +32,16 @@
                   "nodes": []
                 },
                 {
-                  "label": "conversation_id state: last claim / policy / garage carried to follow-ups",
+                  "label": "memory.py: scoped to role + user + conversation, 2 h TTL; follow-ups carry claim, policy, garage, city, part, intent",
                   "nodes": []
                 },
                 {
                   "label": "2  Jev judgment pass  (one System One request, questions in parallel)",
                   "nodes": [
+                    {
+                      "label": "only when needed (JEV_MODE=when_needed); warm keep-alive connection, pinged every 60 s; 20 s cap, then keyword fallback",
+                      "nodes": []
+                    },
                     {
                       "label": "Choice  intent  → payable · approver · status · contact · remarks · intimation · garage · labour · count · survey · grievance date · SIU · document question",
                       "nodes": []
@@ -74,7 +78,7 @@
                           "nodes": []
                         },
                         {
-                          "label": "SIU gate: manager only (manual 10.3) · decline paths → refused: true",
+                          "label": "SIU gate: manager only (manual 10.3), file opened with SIU_PDF_PASSWORD · decline paths → refused: true",
                           "nodes": []
                         },
                         {
@@ -112,7 +116,7 @@
                               "label": "5  Document QA  (retrieval)",
                               "nodes": [
                                 {
-                                  "label": "BM25 over clause chunks  →  shortlist of 20",
+                                  "label": "hybrid: BM25 + Pinecone dense (llama-text-embed-v2), fused by reciprocal rank fusion",
                                   "nodes": []
                                 },
                                 {
@@ -136,6 +140,10 @@
                                   "nodes": [
                                     {
                                       "label": "answer text from templates · value typed in code · sources = file + clause from chunk metadata",
+                                      "nodes": []
+                                    },
+                                    {
+                                      "label": "document questions: generate.py, LLM (Sarvam glm5.3-flash) drafts from top 1-3 clauses; code checks citations, numbers, yes/no; else quoted clause",
                                       "nodes": []
                                     },
                                     {
@@ -233,6 +241,14 @@
           "nodes": []
         },
         {
+          "label": "Pinecone  ·  index lanesure-clauses, integrated embedding llama-text-embed-v2",
+          "nodes": []
+        },
+        {
+          "label": "Sarvam AI  ·  Saaras v4 STT, Bulbul v4 Flash TTS, glm5.3-flash LLM for answer drafts",
+          "nodes": []
+        },
+        {
           "label": "SQLite claims DB  ·  mode=ro",
           "nodes": []
         },
@@ -241,7 +257,7 @@
           "nodes": []
         },
         {
-          "label": "Whisper (Groq)  ·  offline, audio only",
+          "label": "Whisper (Groq)  ·  optional audio fallback",
           "nodes": []
         }
       ]

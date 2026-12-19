@@ -18,7 +18,7 @@ An assistant for LaneSure's own-damage claims desk. Customers, claims executives
 
 ## How it works
 
-Diagrams: [interactive (Archify)](docs/architecture/archify/lanesure-assistant.html) · [one page with legend](docs/architecture/architecture.html) · [flowchart (Mermaid)](docs/architecture/ragnarok_system_architecture_mermaid.html) · [component tree](docs/architecture/architecture.txt)
+Diagrams: [architecture blocks](docs/architecture/blocks/architecture.html) · [detailed (Archify)](docs/architecture/archify/lanesure-assistant.html) · [tech stack](docs/architecture/techstack/techstack.html) · [one page with legend](docs/architecture/architecture.html) · [flowchart (Mermaid)](docs/architecture/ragnarok_system_architecture_mermaid.html) · [component tree](docs/architecture/architecture.txt)
 
 ```mermaid
 flowchart LR
@@ -89,11 +89,12 @@ python app/app.py                   # serves http://localhost:8000/ask and http:
 
 | Test | Result |
 |---|---|
-| RAGnarök scenarios, from [SCORECARD.md](SCORECARD.md) | **103 of 110** checked, plus voice (D9) in the video. Misses: E5 needs the helpline recording transcribed (set `GROQ_API_KEY`); E7 needs `SIU_PDF_PASSWORD` |
+| RAGnarök scenarios, from [SCORECARD.md](SCORECARD.md) | **110 of 110** checked, plus voice (D9) in the video |
 | Payable calculator vs approved amounts in the database | **815 of 815** to the rupee |
 | Approver role vs the recorded approver | **815 of 815** |
 | Own questions in `eval/` (other claims, new wording) | **53 of 53** |
 | Deciding clause in the top 5 (20 labelled questions) | **100%**, from 70% with raw BM25 |
+| Same, on 10 reworded questions | **50%** with Pinecone hybrid, from 20% with BM25 and filters |
 
 The details are in [EVALUATION.md](EVALUATION.md), the product brief in [PRD.md](PRD.md) and the key decisions in [DECISIONS.md](DECISIONS.md).
 

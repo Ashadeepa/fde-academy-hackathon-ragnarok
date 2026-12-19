@@ -6213,14 +6213,14 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       </div>
     </div>
 
-    <script id="archify-explanations-data" type="application/json">{"ui":"Single page served by the app, mobile friendly. Records questions with MediaRecorder and plays Sarvam audio; falls back to the browser's Web Speech API and speechSynthesis.","voice":"Sends recorded audio to Sarvam Saaras v4 and answers to Bulbul v4 Flash. Spoken IDs are normalised back to CL-26-…, G-…, LS-PC-…. The key stays on the server.","memory":"Scoped to role, user ID and conversation ID, 2-hour TTL, LRU cap. A follow-up takes the missing claim, policy, garage, city or part, and the last intent when it names no topic. Carried claims still pass the access check.","judge":"JEV_MODE=when_needed: clear deterministic routes skip Jev. Open document questions get one speculative fan-out request: intent Choice, decline Nouls, a rerank and a yes/no Noul per passage, and an answerable Noul. JEV_TIMEOUT 20 s, then keyword fallback.","rules":"Payable under C8 of the governing wording; approver by SOP 5 and circulars; intimation plus relief circulars; garage register plus bulletins; towing endorsements; labour tier multiplier; survey rules 4.6 and 4.7.","retrieve":"Local BM25 and Pinecone dense search fused by reciprocal rank fusion, then filtered by status, wording version and source type."}</script>
+    <script id="archify-explanations-data" type="application/json">{"ui":"Single page served by the app, mobile friendly. Records questions with MediaRecorder and plays Sarvam audio; falls back to the browser's Web Speech API and speechSynthesis.","voice":"Sends recorded audio to Sarvam Saaras v4 and answers to Bulbul v4 Flash. Spoken IDs are normalised back to CL-26-…, G-…, LS-PC-…. The key stays on the server.","memory":"Scoped to role, user ID and conversation ID, 2-hour TTL, LRU cap. A follow-up takes the missing claim, policy, garage, city or part, and the last intent when it names no topic. Carried claims still pass the access check.","judge":"Jev is called only for open document questions (JEV_MODE=when_needed), in one fan-out request: intent Choice, decline Nouls, per-passage rerank and yes/no Nouls. A persistent connection is warmed at startup and pinged every 60 s (a cold connection took 25-75 s; warm calls take about 0.5 s). JEV_TIMEOUT 20 s, then the keyword fallback answers.","rules":"Payable under C8 of the governing wording; approver by SOP 5 and circulars; intimation plus relief circulars; garage register plus bulletins; towing endorsements; labour tier multiplier; survey rules 4.6 and 4.7.","retrieve":"Local BM25 and Pinecone dense search fused by reciprocal rank fusion, then filtered by status, wording version and source type.","generate":"For document questions an LLM (Sarvam Token Factory, glm5.3-flash) drafts the answer from the top 1-3 clauses with [p1] citations. Code accepts it only if every citation is a given passage, every number appears in the passages, and a yes/no agrees with the deterministic value; otherwise the quoted clause stands. Amounts, approvers and dates are never LLM-written."}</script>
 
 
     <script id="archify-i18n-data" type="application/json">{"locale":"en","messages":{"viewer.kind.frontend":"Frontend","viewer.kind.backend":"Backend","viewer.kind.database":"Database","viewer.kind.cloud":"Cloud","viewer.kind.security":"Security","viewer.kind.messagebus":"Message bus","viewer.kind.external":"External","viewer.kind.neutral":"Neutral","viewer.kind.node":"Node","viewer.kind.start":"Start","viewer.kind.active":"Active","viewer.kind.waiting":"Waiting","viewer.kind.decision":"Decision","viewer.kind.success":"Success","viewer.kind.failure":"Failure","viewer.toolbar.actions":"Diagram actions","viewer.diagnosis.button":"Code Analysis","viewer.diagnosis.title":"Architecture Diagnosis","viewer.diagnosis.local":"Built into Archify, runs locally","viewer.diagnosis.starMapTitle":"Radial star map","viewer.diagnosis.starMap":"Explore dependencies across files and functions in a radial star map.","viewer.diagnosis.modelTitle":"Rotatable 3D model","viewer.diagnosis.model":"Rotate a 3D model to see how modules connect.","viewer.diagnosis.countsTitle":"Issues per component","viewer.diagnosis.counts":"See issue counts on each component in this diagram, including the most crowded areas, dependency cycles, and dependencies the diagram doesn’t show.","viewer.diagnosis.findingsTitle":"Source and AI fixes","viewer.diagnosis.findings":"Open the source behind each finding and hand it to an AI as a fix task.","viewer.diagnosis.ask":"Ask your AI assistant:","viewer.diagnosis.prompt":"Use Archify to create an architecture diagram for this project and start Architecture Diagnosis.","viewer.diagnosis.copy":"Copy prompt","viewer.theme.toggle.title":"Toggle theme (T)","viewer.theme.toggle":"Toggle color theme","viewer.theme.dark":"Dark","viewer.theme.light":"Light","viewer.preset.choose.title":"Choose visual style (S cycles)","viewer.preset.choose":"Choose visual style","viewer.preset.style":"Style","viewer.preset.menu":"Visual style","viewer.preset.identity":"Visual identity","viewer.preset.cycles":"to cycle","viewer.preset.classic":"Classic","viewer.preset.classic.short":"Classic","viewer.preset.classic.hint":"Stable technical default","viewer.preset.flow":"Signal Flow","viewer.preset.flow.short":"Flow","viewer.preset.flow.hint":"Motion-forward presentation","viewer.preset.blueprint":"Blueprint","viewer.preset.blueprint.hint":"Engineering review","viewer.preset.editorial":"Editorial","viewer.preset.editorial.hint":"Publication and launch notes","viewer.preset.badge.signalFlow":"SIGNAL FLOW","viewer.preset.badge.blueprint":"BLUEPRINT / REV 01","viewer.preset.badge.editorial":"EDITORIAL / FIELD NOTE","viewer.preset.badge.editorialPlate":"ARCHIFY / PLATE 04","viewer.preset.current":"Visual style: {style}. Choose visual style","viewer.motion.live":"Live","viewer.motion.still":"Still","viewer.motion.pause":"Pause motion","viewer.motion.resume":"Resume motion","viewer.motion.reduced":"Motion paused by reduced-motion preference","viewer.motion.hidden":"Motion paused while this page is hidden","viewer.motion.yielding":"Pause motion; currently yielding to {owner}","viewer.motion.yielding.title":"Live preview enabled · yielding to {owner}","viewer.owner.route":"Route Probe","viewer.owner.lens":"Semantic Lens","viewer.owner.relationship":"Relationship Preview","viewer.owner.intent":"Intent Trace","viewer.owner.focus":"semantic focus","viewer.owner.legend":"legend preview","viewer.owner.reader":"reader interaction","viewer.present.enter":"Enter presentation stage","viewer.present.enter.title":"Presentation stage (F)","viewer.present.exit":"Exit presentation stage","viewer.present.exit.title":"Exit presentation stage (F or Escape)","viewer.present.present":"Present","viewer.present.exit.label":"Exit","viewer.export.button":"Export","viewer.export.button.title":"Export diagram (E)","viewer.export.diagram":"Export diagram","viewer.export.menu":"Export","viewer.export.subtitle":"Portable, clean outputs","viewer.export.share":"Share","viewer.export.shareCard":"Share Card","viewer.export.routeShareCard":"Route Share Card","viewer.export.reachShareCard":"Reach Share Card","viewer.export.copyDiagram":"Copy diagram","viewer.export.clipboardPng":"PNG to clipboard","viewer.export.raster":"Raster images","viewer.export.image":"Image","viewer.export.lossless":"Lossless image","viewer.export.compact":"Compact image","viewer.export.modern":"Modern image","viewer.export.vectorMotion":"Vector and motion","viewer.export.vectorMotion.heading":"Vector \u0026 motion","viewer.export.editable":"Editable vector","viewer.export.svg.auto":"SVG · Auto","viewer.export.svg.auto.hint":"Matches host theme","viewer.export.svg.light":"SVG · Light","viewer.export.svg.light.hint":"Always light","viewer.export.svg.dark":"SVG · Dark","viewer.export.svg.dark.hint":"Always dark","viewer.export.motion6s":"6s motion","viewer.export.unsupported":"Not supported by this browser","viewer.export.clipboardUnsupported":"Clipboard image write not supported by this browser","viewer.export.clipboardUnsupported.short":"Clipboard image write not supported in this browser.","viewer.export.motionUnavailable":"Motion capture unavailable in this browser","viewer.export.webmUnavailable":"WebM unavailable in this browser","viewer.export.failed":"Export failed: {message}","viewer.export.unknownVariant":"Unknown Share Card variant: {variant}","viewer.export.routeRequired":"Trace a route before exporting a Route Share Card","viewer.export.reachRequired":"Trace authored reach before exporting a Reach Share Card","viewer.export.unknown":"unknown","viewer.export.routeFailed":"Route Share Card export failed: {message}","viewer.export.reachFailed":"Reach Share Card export failed: {message}","viewer.export.copyFailed":"Copy failed: {message}","viewer.export.copiedPng":"Copied PNG to clipboard","viewer.export.downloadedRoute":"Downloaded Route Share Card","viewer.export.downloadedReach":"Downloaded Reach Share Card","viewer.export.downloadedWebm":"Downloaded WebM","viewer.export.recording":"Recording 6 seconds of motion…","viewer.export.card.routeSummary.one":"Path: {source} → {target} · {count} step","viewer.export.card.routeSummary.other":"Path: {source} → {target} · {count} steps","viewer.export.card.reachSummary":"Authored {direction} from {origin} · {nodes} · {links} · max {hops}","viewer.export.card.node.one":"{count} node","viewer.export.card.node.other":"{count} nodes","viewer.export.card.link.one":"{count} link","viewer.export.card.link.other":"{count} links","viewer.export.card.hop.one":"{count} hop","viewer.export.card.hop.other":"{count} hops","viewer.export.card.routeBadge":"ARCHIFY · ROUTE · {hops}","viewer.export.card.reachBadge":"ARCHIFY · {direction} REACH","viewer.export.direction.upstream":"Upstream","viewer.export.direction.downstream":"Downstream","viewer.export.error.canvasUnavailable":"Canvas unavailable for {label}","viewer.export.error.contextUnavailable":"2D canvas context unavailable for {label}","viewer.export.error.toBlobUnavailable":"canvas.toBlob unavailable for {label}","viewer.export.error.toBlobNull":"canvas.toBlob returned no data for {label}","viewer.export.error.variantsCombined":"Share Card variants cannot be combined","viewer.export.error.viewerState":"Share Card export could not remove temporary viewer state","viewer.export.error.routeState":"Route Card export could not preserve the resolved route safely","viewer.export.error.reachState":"Reach Card export could not preserve authored reach safely","viewer.export.error.webmRequirements":"WebM motion export requires a trace animation and browser MediaRecorder support","viewer.export.error.mediaRecorder":"MediaRecorder failed","viewer.export.error.emptyWebm":"MediaRecorder produced an empty WebM","viewer.export.error.webmBackground":"SVG background could not be loaded for WebM export","viewer.guide.title":"Explore this system","viewer.focus.selectedNodes":"{count} selected nodes","viewer.guide.eyebrow":"Diagram guide","viewer.guide.close":"Close diagram guide","viewer.guide.inspecting":"Inspecting compiled semantics","viewer.guide.actions":"Diagram exploration actions","viewer.guide.find":"Find any node","viewer.guide.find.hint":"Search labels, responsibilities, kinds, and stable IDs.","viewer.guide.route":"Trace a route","viewer.guide.route.aria":"Trace a directed route","viewer.guide.route.hint":"Ask how two semantic nodes connect in authored direction.","viewer.guide.map":"See the whole system","viewer.guide.map.hint":"Open Semantic Radar with a live viewport and stable nodes.","viewer.guide.lens":"Compare semantic kinds","viewer.guide.lens.hint":"Count roles, reveal their traffic, and compare direct authored links.","viewer.guide.present":"Enter Presentation Stage","viewer.guide.present.hint":"Give the live diagram the viewport without changing export.","viewer.guide.shortcuts":"Additional keyboard shortcuts","viewer.guide.shortcut.export":"Export","viewer.guide.shortcut.theme":"Theme","viewer.guide.shortcut.style":"Style","viewer.guide.shortcut.reset":"Reset","viewer.guide.shortcut.zoomIn":"Zoom in","viewer.guide.shortcut.zoomOut":"Zoom out","viewer.guide.shortcut.close":"Close","viewer.guide.credit":"Find Archify useful? A star on GitHub helps","viewer.guide.star":"Star","viewer.feedback.label":"Feedback and support","viewer.feedback.tagline":"Turn anything you want to understand, plan, or share into an interactive visual.","viewer.feedback.trigger":"Feedback","viewer.feedback.issue":"Open an issue","viewer.feedback.issueHint":"Bug report or suggestion","viewer.feedback.email":"Send email","viewer.feedback.copyEmail":"Copy email address","viewer.feedback.starPrompt":"If Archify helped you","viewer.feedback.star":"Star","viewer.feedback.starLabel":"Star Archify on GitHub","viewer.feedback.starTitle":"Support Archify on GitHub","viewer.feedback.starBody":"Every star helps us keep building and sharing it openly.","viewer.guide.facts":"{nodes} · {relationships}","viewer.guide.fact.node.one":"{count} semantic node","viewer.guide.fact.node.other":"{count} semantic nodes","viewer.guide.fact.relationship.one":"{count} relationship","viewer.guide.fact.relationship.other":"{count} relationships","viewer.guide.open":"Open diagram guide","viewer.finder.title":"Find a node","viewer.finder.close":"Close node finder","viewer.finder.placeholder":"Search labels or IDs","viewer.finder.search":"Search diagram nodes","viewer.finder.results":"Diagram nodes","viewer.finder.empty":"No matching nodes","viewer.finder.result.focus":"Focus {label}","viewer.finder.result.routeStart":"Choose {label} as route start","viewer.finder.result.routeTarget":"Choose {label} as route destination, {links}","viewer.finder.status.empty":"No matching nodes","viewer.finder.status.count.one":"{count} matching node","viewer.finder.status.count.other":"{count} matching nodes","viewer.finder.noun.nodes":"nodes","viewer.finder.link.one":"{count} link","viewer.finder.link.other":"{count} links","viewer.finder.result.focus.one":"Focus {label}, {count} related connection","viewer.finder.result.focus.other":"Focus {label}, {count} related connections","viewer.finder.status.filtered":"{visible} of {available} {noun}","viewer.finder.status.all":"{available} {noun}","viewer.passport.eyebrow":"Semantic passport","viewer.passport.metadata":"Node metadata","viewer.passport.evidence":"Verified source evidence","viewer.passport.verified":"Verified source","viewer.passport.verificationScope":"Verified against local Git at the pinned revision. Remote access has not been checked.","viewer.passport.payload":"Payload","viewer.passport.payload.role.request":"Request","viewer.passport.payload.role.response":"Response","viewer.passport.payload.role.flow":"Flow","viewer.passport.payload.diff":"{added} added · {removed} removed · {modified} changed · {unchanged} unchanged","viewer.passport.payload.unchanged":"{count} unchanged fields","viewer.passport.payload.sample":"Sample payload (read-only)","viewer.passport.payload.after":"Payload after this change (read-only)","viewer.passport.payload.before":"Payload before this change (read-only)","viewer.passport.payload.field.added":"Added {path}: {after}","viewer.passport.payload.field.removed":"Removed {path}: {before}","viewer.passport.payload.field.modified":"Changed {path}: {before} → {after}","viewer.passport.payload.field.unchanged":"{path}: {after}","viewer.passport.reach":"Authored reach","viewer.passport.reach.trace":"Trace authored reachability","viewer.passport.upstream":"Upstream","viewer.passport.downstream":"Downstream","viewer.passport.upstream.trace":"Trace upstream authored reachability","viewer.passport.downstream.trace":"Trace downstream authored reachability","viewer.passport.close":"Close semantic passport","viewer.passport.move":"Move semantic passport. Drag, use arrow keys, or press Home to reset.","viewer.passport.copy":"Copy link","viewer.passport.copy.focus":"Copy link to focused node","viewer.passport.relations":"Relations","viewer.passport.relations.show":"Show connected relationships","viewer.passport.relations.hide":"Hide connected relationships","viewer.passport.relations.list":"Connected relationships","viewer.passport.copyRelation":"Copy relation","viewer.passport.copyNode":"Copy node","viewer.passport.copyPinned":"Copy link to pinned relationship","viewer.passport.copySource":"Copy link to source node","viewer.passport.copy.focused.success":"Focused node link copied","viewer.passport.copy.pinned.success":"Pinned relationship link copied","viewer.passport.copy.focused.failed":"Could not copy focused node link","viewer.passport.copy.pinned.failed":"Could not copy pinned relationship link","viewer.passport.relationship.none":"No connected relationships","viewer.passport.relationship.count.one":"{count} relation","viewer.passport.relationship.count.other":"{count} relations","viewer.passport.relationship.show.one":"Show {count} connected relationship","viewer.passport.relationship.show.other":"Show {count} connected relationships","viewer.passport.relationship.summary":"{out} outgoing · {in} incoming{loops}","viewer.passport.relationship.loops":" · {count} loop","viewer.passport.relationship.explorer":"Direct relationship explorer","viewer.passport.relationship.help":"Use arrow keys to explore relationships. Press Enter or Space to pin details; Escape clears.","viewer.passport.relationship.loopsBack":"loops back","viewer.passport.relationship.connectsTo":"connects to","viewer.passport.relationship.connectsFrom":"connects from","viewer.passport.relationship.pinned":"Pinned relationship · {from} → {to} · {label}","viewer.passport.relationship.inspect":"Inspect relationship {index} of {total}: {from} to {to}, {label}. Press Enter for details.","viewer.passport.relationship.group.out":"Outgoing","viewer.passport.relationship.group.in":"Incoming","viewer.passport.relationship.group.loop":"Self loops","viewer.passport.relationship.row":"{group}: {relationship}, {neighbor}","viewer.passport.relationship.direction.out":"OUT →","viewer.passport.relationship.direction.in":"← IN","viewer.passport.relationship.direction.loop":"LOOP","viewer.passport.sourceCount.one":"{count} verified source reference","viewer.passport.sourceCount.other":"{count} verified source references","viewer.passport.repository.open":"Open verified repository revision {revision}","viewer.passport.source.open":"Open verified source {path} at revision {revision}","viewer.passport.source.openLink":"Open ↗","viewer.passport.reach.upstream.one":"Trace {count} upstream authored node","viewer.passport.reach.upstream.other":"Trace {count} upstream authored nodes","viewer.passport.reach.downstream.one":"Trace {count} downstream authored node","viewer.passport.reach.downstream.other":"Trace {count} downstream authored nodes","viewer.passport.reach.noUpstream":"No upstream authored nodes","viewer.passport.reach.noDownstream":"No downstream authored nodes","viewer.passport.reach.status":"{direction} · {nodes} nodes · {links} links · max {hops} hops","viewer.route.eyebrow":"Path","viewer.route.start":"Click where the path starts","viewer.route.start.find":"Find start","viewer.route.start.find.aria":"Find a route start","viewer.route.copy":"Copy link","viewer.route.copy.aria":"Copy link to traced route","viewer.route.clear":"Clear","viewer.route.clear.aria":"Clear route probe","viewer.route.traced":"Path","viewer.route.pickTwo":"Click two nodes on the diagram","viewer.route.pickOne":"Click a node on the diagram","viewer.route.controls":"Route journey controls","viewer.route.previous":"Previous route position","viewer.route.play":"Play route journey","viewer.route.pause":"Pause route journey","viewer.route.replay":"Replay route journey","viewer.route.next":"Next route position","viewer.route.journey":"Journey","viewer.route.pause.label":"Pause","viewer.route.replay.label":"Replay","viewer.route.overview":"Overview","viewer.route.overview.aria":"Show complete route overview","viewer.route.instructions":"Click a start, then an end. Paths follow the arrows.","viewer.route.destination":"Where does the path from {label} end?","viewer.route.destination.find":"Find target","viewer.route.destination.find.aria":"Find a reachable route destination","viewer.route.differentDestination":"Choose a different destination","viewer.route.distinct":"Pick two different nodes.","viewer.route.unreachable":"Cannot reach {label} from here","viewer.route.unreachable.detail":"{target} cannot be reached from {source} along the arrows. Pick a highlighted node.","viewer.route.start.instructions":"Next, pick the end. Only nodes you can reach will light up.","viewer.route.copy.success":"Traced route link copied","viewer.route.copy.failed":"Could not copy traced route link","viewer.route.position":"Route position {index} of {total}: {label}","viewer.route.step":"Step {index} of {total} · {phase} · {label}","viewer.route.motionRequired":"Automatic journey requires Live motion","viewer.route.trigger.clear":"Clear traced route","viewer.route.overview.status":"{nodes} · {hops} · shortest path","viewer.route.overview.node.one":"{count} node","viewer.route.overview.node.other":"{count} nodes","viewer.route.overview.hop.one":"{count} step","viewer.route.overview.hop.other":"{count} steps","viewer.route.phase.playing":"Playing","viewer.route.phase.complete":"Complete","viewer.route.phase.inspecting":"Inspecting","viewer.route.destination.count.one":"{count} reachable node is highlighted. Click it.","viewer.route.destination.count.other":"{count} reachable nodes are highlighted. Click one.","viewer.route.noOutgoing":"No arrows lead out of this node. Clear it and pick another start.","viewer.route.result.title":"{source} to {target}","viewer.route.finder.source.title":"Choose route start","viewer.route.finder.source.placeholder":"Search route sources","viewer.route.finder.source.empty":"No matching route sources","viewer.route.finder.source.results":"Nodes that can start a route","viewer.route.finder.source.noun":"route sources","viewer.route.finder.source.badge":"start","viewer.route.finder.target.title":"Destination from {label}","viewer.route.finder.target.placeholder":"Search reachable destinations","viewer.route.finder.target.empty":"No matching reachable destinations","viewer.route.finder.target.results":"Reachable route destinations","viewer.route.finder.target.noun":"reachable destinations","viewer.route.hop.one":"{count} hop","viewer.route.hop.other":"{count} hops","viewer.lens.eyebrow":"Semantic lens","viewer.lens.title":"Compare system roles","viewer.lens.close":"Close semantic lens","viewer.lens.instruction":"Choose up to two semantic kinds. One reveals its real traffic; two compare only direct authored relationships.","viewer.lens.kinds":"Semantic kinds","viewer.lens.choose":"Choose a kind to inspect its nodes and touching relationships.","viewer.lens.copy":"Copy link to semantic lens","viewer.lens.clear":"Clear semantic lens","viewer.lens.open":"Open semantic lens","viewer.lens.openActive":"Open active semantic lens","viewer.lens.legend":"Semantic legend","viewer.lens.legend.inspect.one":"Inspect {label}, {count} node","viewer.lens.legend.inspect.other":"Inspect {label}, {count} nodes","viewer.lens.kind.count.one":"{label}, {count} node","viewer.lens.kind.count.other":"{label}, {count} nodes","viewer.lens.compare.one":"{first} → {second}: {forward} · {second} → {first}: {reverse} · {count} direct relationship","viewer.lens.compare.other":"{first} → {second}: {forward} · {second} → {first}: {reverse} · {count} direct relationships","viewer.lens.single":"{nodes} · {relationships} · connected peers remain visible","viewer.lens.node.one":"{count} {label} node","viewer.lens.node.other":"{count} {label} nodes","viewer.lens.relationship.one":"{count} touching relationship","viewer.lens.relationship.other":"{count} touching relationships","viewer.radar.title":"Semantic radar","viewer.radar.building":"Building overview","viewer.radar.openFull":"Open full semantic radar","viewer.radar.open":"Open radar","viewer.radar.close":"Close semantic radar","viewer.radar.surface":"Diagram overview. Click a node to focus it, or use arrow keys to pan.","viewer.radar.click":"Click node","viewer.radar.drag":"Drag to pan","viewer.radar.space":"Semantic radar needs more MAP space.","viewer.radar.nodes":"Semantic diagram radar nodes","viewer.radar.focus":"Focus {label} from Semantic Radar","viewer.radar.status":"{count} nodes · {viewport}","viewer.radar.fullMap":"{count} nodes · full map","viewer.radar.compacted":"Radar compacted to avoid covering the Semantic Passport or MAP controls.","viewer.radar.cancelWaiting":"Cancel semantic radar waiting for more MAP space","viewer.radar.needsSpace":"Semantic radar needs more visible MAP space","viewer.radar.viewport.full":"full map","viewer.radar.viewport.width":"{percent}% width","viewer.radar.viewport.scale":"{percent}% viewport","viewer.nav.controls":"Diagram view controls","viewer.nav.route":"Trace a directed route","viewer.nav.route.title":"Trace route (R)","viewer.nav.route.short":"ROUTE","viewer.nav.radar":"Open semantic radar","viewer.nav.radar.title":"Semantic radar (M)","viewer.nav.radar.short":"MAP","viewer.nav.lens":"Open semantic lens","viewer.nav.lens.title":"Semantic lens (L)","viewer.nav.lens.short":"LENS","viewer.nav.find":"Find a node","viewer.nav.find.title":"Find a node (/)","viewer.outline.title":"Node index","viewer.rail.show":"Notes \u0026 index","viewer.rail.controls":"Side panel","viewer.rail.collapse":"Collapse side panel","viewer.rail.bottom":"Move panel below the diagram","viewer.rail.right":"Move panel beside the diagram","viewer.nav.guide":"Open diagram guide","viewer.nav.guide.title":"Diagram guide (?)","viewer.nav.zoomOut":"Zoom out","viewer.nav.zoomOut.title":"Zoom out (-)","viewer.nav.reset":"Reset diagram view","viewer.nav.reset.title":"Reset view (0)","viewer.nav.read":"READ","viewer.nav.zoomIn":"Zoom in","viewer.nav.zoomIn.title":"Zoom in (+)","viewer.nav.camera":"{hint}. Reset diagram view","viewer.nav.camera.title":"{semantic}{hint} · reset view (0)","viewer.nav.camera.semantic":"Semantic camera active · ","viewer.nav.level.map":"MAP","viewer.nav.level.read":"READ","viewer.nav.level.full":"FULL","viewer.nav.level.auto":"AUTO","viewer.nav.detail.map":"Zoom in to reveal relationship labels and node context","viewer.nav.detail.read":"Zoom in again to reveal tags and annotations","viewer.nav.detail.full":"Full diagram detail","viewer.intent.summary":"{label}. {out} outgoing, {in} incoming{loops}. {total} connections. Press Enter for details.","viewer.intent.loops":", {count} self loop","viewer.common.copied":"Copied","viewer.common.copyFailed":"Copy failed","viewer.common.copyLink":"Copy link","viewer.common.clear":"Clear","viewer.common.close":"Close","viewer.passport.explain":"Explain","viewer.passport.explain.show":"Show the explanation for this node","viewer.passport.explanation":"Explanation","viewer.passport.explanation.back":"{label} explanation. Activate to return to the passport","viewer.passport.explanation.backLink":"Back to passport","viewer.passport.drilldowns":"Child diagrams","viewer.passport.drilldowns.list":"Open a child diagram","viewer.passport.drilldowns.hint":"Ctrl+click or double-click opens the first entry","viewer.passport.drilldowns.open":"Open {label}","viewer.passport.back":"Back to parent","viewer.passport.back.aria":"Return to the parent diagram","viewer.nav.back":"Back","viewer.nav.back.title":"Return to the parent diagram"}}</script>
     <!-- Main Diagram -->
     <div class="diagram-container" data-detail-level="read"
          data-preset-badge-editorial-plate="ARCHIFY / PLATE 04">
-      <svg viewBox="0 0 1440 1424" role="img" lang="en" aria-labelledby="archify-diagram-title archify-diagram-description" data-animation="trace" data-preset="classic" data-quality-profile="showcase" data-node-ui="" data-reader-fit="intrinsic-height" data-reader-min-text="7.5" data-reader-primary-text="14">
+      <svg viewBox="0 0 1488 1408" role="img" lang="en" aria-labelledby="archify-diagram-title archify-diagram-description" data-animation="trace" data-preset="classic" data-quality-profile="showcase" data-node-ui="" data-reader-fit="intrinsic-height" data-reader-min-text="7.5" data-reader-primary-text="14">
         <title id="archify-diagram-title">LaneSure claims assistant: Jev judges, code computes</title>
         <desc id="archify-diagram-description">An architecture diagram generated by Archify.</desc>
         <!-- Definitions -->
@@ -6267,519 +6267,509 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         <rect width="100%" height="100%" fill="url(#grid)" />
 
         <!-- Boundaries (behind everything) -->
-        <rect data-graph-role="structural-frame" data-composition-frame-kind="region" data-composition-frame-id="0" data-composition-frame-label="Cloud Run container" x="48" y="304" width="964" height="878" rx="12" class="c-region" stroke-width="1"/>
+        <rect data-graph-role="structural-frame" data-composition-frame-kind="region" data-composition-frame-id="0" data-composition-frame-label="Cloud Run container" x="48" y="304" width="971.5" height="878" rx="12" class="c-region" stroke-width="1"/>
 
         <!-- Connection paths (before components for correct z-order) -->
         <g data-graph-role="automatic-crossover" style="--step:0">
-          <path data-graph-role="automatic-crossover-underlay" d="M 530 108 L 530 176" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="people" data-edge-to="ui" data-edge-label="type · speak" data-edge-key="0" data-edge-id="people-ui" data-composition-points="530,108;530,176" data-composition-crossover="halo" data-composition-independent="true" d="M 530 108 L 530 176" class="a-default" data-animate="edge" style="--step:0" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+          <path data-graph-role="automatic-crossover-underlay" d="M 533.75 108 L 533.75 176" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="people" data-edge-to="ui" data-edge-label="type · speak" data-edge-key="0" data-edge-id="people-ui" data-composition-points="533.75,108;533.75,176" data-composition-crossover="halo" data-composition-independent="true" d="M 533.75 108 L 533.75 176" class="a-default" data-animate="edge" style="--step:0" stroke-width="1.5" marker-end="url(#arrowhead)"/>
         </g>
         <g data-graph-role="automatic-crossover" style="--step:1">
-          <path data-graph-role="automatic-crossover-underlay" d="M 437.5 220 L 408.5 220 Q 400.5 220 400.5 228 L 400.5 334" fill="none" stroke="var(--mask)" stroke-width="5.8" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="ui" data-edge-to="ask" data-edge-label="JSON · audio" data-edge-key="1" data-edge-id="ui-ask" data-composition-points="437.5,220;400.5,220;400.5,334" data-composition-crossover="halo" data-composition-independent="true" d="M 437.5 220 L 408.5 220 Q 400.5 220 400.5 228 L 400.5 334" class="a-emphasis" data-animate="edge" style="--step:1" stroke-width="1.8" marker-end="url(#arrowhead-emphasis)"/>
+          <path data-graph-role="automatic-crossover-underlay" d="M 626.25 206 L 655 206 Q 663 206 663 214 L 663 334" fill="none" stroke="var(--mask)" stroke-width="5.8" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="ui" data-edge-to="ask" data-edge-label="JSON · audio" data-edge-key="1" data-edge-id="ui-ask" data-composition-points="626.25,206;663,206;663,334" data-composition-crossover="halo" data-composition-independent="true" d="M 626.25 206 L 655 206 Q 663 206 663 214 L 663 334" class="a-emphasis" data-animate="edge" style="--step:1" stroke-width="1.8" marker-end="url(#arrowhead-emphasis)"/>
         </g>
         <g data-graph-role="automatic-crossover" style="--step:2">
-          <path data-graph-role="automatic-crossover-underlay" d="M 752.5 108 L 752.5 284 Q 752.5 292 744.5 292 L 423.55 292 Q 415.55 292 415.55 300 L 415.55 334" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="scorer" data-edge-to="ask" data-edge-label="53 questions" data-edge-key="2" data-edge-id="scorer-ask" data-composition-points="752.5,108;752.5,292;415.55,292;415.55,334" data-composition-crossover="halo" data-composition-independent="true" d="M 752.5 108 L 752.5 284 Q 752.5 292 744.5 292 L 423.55 292 Q 415.55 292 415.55 300 L 415.55 334" class="a-default" data-animate="edge" style="--step:2" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+          <path data-graph-role="automatic-crossover-underlay" d="M 730.5 108 L 730.5 334" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="scorer" data-edge-to="ask" data-edge-label="53 questions" data-edge-key="2" data-edge-id="scorer-ask" data-composition-points="730.5,108;730.5,334" data-composition-crossover="halo" data-composition-independent="true" d="M 730.5 108 L 730.5 334" class="a-default" data-animate="edge" style="--step:2" stroke-width="1.5" marker-end="url(#arrowhead)"/>
         </g>
         <g data-graph-role="automatic-crossover" style="--step:3">
-          <path data-graph-role="automatic-crossover-underlay" d="M 324 378 L 236 378 Q 228 378 228 386 L 228 462" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="ask" data-edge-to="voice" data-edge-label="/voice" data-edge-key="3" data-edge-id="ask-voice" data-composition-points="324,378;228,378;228,462" data-composition-crossover="halo" data-composition-independent="true" d="M 324 378 L 236 378 Q 228 378 228 386 L 228 462" class="a-default" data-animate="edge" style="--step:3" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+          <path data-graph-role="automatic-crossover-underlay" d="M 593.5 378 L 505.5 378 Q 497.5 378 497.5 386 L 497.5 462" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="ask" data-edge-to="voice" data-edge-label="/voice" data-edge-key="3" data-edge-id="ask-voice" data-composition-points="593.5,378;497.5,378;497.5,462" data-composition-crossover="halo" data-composition-independent="true" d="M 593.5 378 L 505.5 378 Q 497.5 378 497.5 386 L 497.5 462" class="a-default" data-animate="edge" style="--step:3" stroke-width="1.5" marker-end="url(#arrowhead)"/>
         </g>
         <g data-graph-role="automatic-crossover" style="--step:4">
-          <path data-graph-role="automatic-crossover-underlay" d="M 94 522 L 94 1348 Q 94 1356 102 1356 L 1229 1356 Q 1237 1356 1237 1348 L 1237 1340" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="voice" data-edge-to="sarvam" data-edge-label="STT · TTS" data-edge-key="4" data-edge-id="voice-sarvam" data-composition-points="94,522;94,1356;1237,1356;1237,1340" data-composition-crossover="halo" data-composition-independent="true" d="M 94 522 L 94 1348 Q 94 1356 102 1356 L 1229 1356 Q 1237 1356 1237 1348 L 1237 1340" class="a-dashed" data-animate="edge" style="--step:4" stroke-width="1.5" marker-end="url(#arrowhead-dashed)"/>
+          <path data-graph-role="automatic-crossover-underlay" d="M 430.5 522 L 430.5 579 Q 430.5 587 438.5 587 L 1328.25 587 Q 1336.25 587 1336.25 595 L 1336.25 1280" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="voice" data-edge-to="sarvam" data-edge-label="STT · TTS" data-edge-key="4" data-edge-id="voice-sarvam" data-composition-points="430.5,522;430.5,587;1336.25,587;1336.25,1280" data-composition-crossover="halo" data-composition-independent="true" d="M 430.5 522 L 430.5 579 Q 430.5 587 438.5 587 L 1328.25 587 Q 1336.25 587 1336.25 595 L 1336.25 1280" class="a-dashed" data-animate="edge" style="--step:4" stroke-width="1.5" marker-end="url(#arrowhead-dashed)"/>
         </g>
         <g data-graph-role="automatic-crossover" style="--step:5">
-          <path data-graph-role="automatic-crossover-underlay" d="M 461 394 L 461 462" fill="none" stroke="var(--mask)" stroke-width="5.8" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="ask" data-edge-to="memory" data-edge-label="/ask" data-edge-key="5" data-edge-id="ask-memory" data-composition-points="461,394;461,462" data-composition-crossover="halo" data-composition-independent="true" d="M 461 394 L 461 462" class="a-emphasis" data-animate="edge" style="--step:5" stroke-width="1.8" marker-end="url(#arrowhead-emphasis)"/>
+          <path data-graph-role="automatic-crossover-underlay" d="M 667.9 394 L 667.9 462" fill="none" stroke="var(--mask)" stroke-width="5.8" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="ask" data-edge-to="memory" data-edge-label="/ask" data-edge-key="5" data-edge-id="ask-memory" data-composition-points="667.9,394;667.9,462" data-composition-crossover="halo" data-composition-independent="true" d="M 667.9 394 L 667.9 462" class="a-emphasis" data-animate="edge" style="--step:5" stroke-width="1.8" marker-end="url(#arrowhead-emphasis)"/>
         </g>
         <g data-graph-role="automatic-crossover" style="--step:6">
-          <path data-graph-role="automatic-crossover-underlay" d="M 400.5 522 L 400.5 590" fill="none" stroke="var(--mask)" stroke-width="5.8" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="memory" data-edge-to="judge" data-edge-label="carried slots" data-edge-key="6" data-edge-id="memory-judge" data-composition-points="400.5,522;400.5,590" data-composition-crossover="halo" data-composition-independent="true" d="M 400.5 522 L 400.5 590" class="a-emphasis" data-animate="edge" style="--step:6" stroke-width="1.8" marker-end="url(#arrowhead-emphasis)"/>
+          <path data-graph-role="automatic-crossover-underlay" d="M 670 522 L 670 590" fill="none" stroke="var(--mask)" stroke-width="5.8" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="memory" data-edge-to="judge" data-edge-label="carried slots" data-edge-key="6" data-edge-id="memory-judge" data-composition-points="670,522;670,590" data-composition-crossover="halo" data-composition-independent="true" d="M 670 522 L 670 590" class="a-emphasis" data-animate="edge" style="--step:6" stroke-width="1.8" marker-end="url(#arrowhead-emphasis)"/>
         </g>
         <g data-graph-role="automatic-crossover" style="--step:7">
-          <path data-graph-role="automatic-crossover-underlay" d="M 493 620 L 546 620 Q 554 620 554 628 L 554 1269 Q 554 1277 562 1277 L 622 1277 Q 630 1277 630 1285 L 630 1302 Q 630 1310 638 1310 L 654 1310" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="judge" data-edge-to="jev" data-edge-label="fan-out · 20 s" data-edge-key="7" data-edge-id="judge-jev" data-composition-points="493,620;554,620;554,1277;630,1277;630,1310;654,1310" data-composition-crossover="halo" data-composition-independent="true" d="M 493 620 L 546 620 Q 554 620 554 628 L 554 1269 Q 554 1277 562 1277 L 622 1277 Q 630 1277 630 1285 L 630 1302 Q 630 1310 638 1310 L 654 1310" class="a-dashed" data-animate="edge" style="--step:7" stroke-width="1.5" marker-end="url(#arrowhead-dashed)"/>
+          <path data-graph-role="automatic-crossover-underlay" d="M 558.5 620 L 330.25 620 Q 322.25 620 322.25 628 L 322.25 1269 Q 322.25 1277 330.25 1277 L 625.75 1277 Q 633.75 1277 633.75 1285 L 633.75 1302 Q 633.75 1310 641.75 1310 L 657.75 1310" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="judge" data-edge-to="jev" data-edge-label="fan-out · 20 s" data-edge-key="7" data-edge-id="judge-jev" data-composition-points="558.5,620;322.25,620;322.25,1277;633.75,1277;633.75,1310;657.75,1310" data-composition-crossover="halo" data-composition-independent="true" d="M 558.5 620 L 330.25 620 Q 322.25 620 322.25 628 L 322.25 1269 Q 322.25 1277 330.25 1277 L 625.75 1277 Q 633.75 1277 633.75 1285 L 633.75 1302 Q 633.75 1310 641.75 1310 L 657.75 1310" class="a-dashed" data-animate="edge" style="--step:7" stroke-width="1.5" marker-end="url(#arrowhead-dashed)"/>
         </g>
         <g data-graph-role="automatic-crossover" style="--step:8">
-          <path data-graph-role="automatic-crossover-underlay" d="M 400.5 650 L 400.5 718" fill="none" stroke="var(--mask)" stroke-width="5.8" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="judge" data-edge-to="guard" data-edge-label="intent · flags" data-edge-key="8" data-edge-id="judge-guard" data-composition-points="400.5,650;400.5,718" data-composition-crossover="halo" data-composition-independent="true" d="M 400.5 650 L 400.5 718" class="a-emphasis" data-animate="edge" style="--step:8" stroke-width="1.8" marker-end="url(#arrowhead-emphasis)"/>
+          <path data-graph-role="automatic-crossover-underlay" d="M 661.95 650 L 661.95 718" fill="none" stroke="var(--mask)" stroke-width="5.8" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="judge" data-edge-to="guard" data-edge-label="intent · flags" data-edge-key="8" data-edge-id="judge-guard" data-composition-points="661.95,650;661.95,718" data-composition-crossover="halo" data-composition-independent="true" d="M 661.95 650 L 661.95 718" class="a-emphasis" data-animate="edge" style="--step:8" stroke-width="1.8" marker-end="url(#arrowhead-emphasis)"/>
         </g>
         <g data-graph-role="automatic-crossover" style="--step:9">
-          <path data-graph-role="automatic-crossover-underlay" d="M 311 762 L 296 762 Q 288 762 288 770 L 288 1110 Q 288 1118 296 1118 L 308 1118" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="guard" data-edge-to="post" data-edge-label="decline" data-edge-key="9" data-edge-id="guard-decline" data-composition-points="311,762;288,762;288,1118;308,1118" data-composition-crossover="halo" data-composition-independent="true" d="M 311 762 L 296 762 Q 288 762 288 770 L 288 1110 Q 288 1118 296 1118 L 308 1118" class="a-security" data-animate="edge" style="--step:9" stroke-width="1.5" marker-end="url(#arrowhead-security)"/>
+          <path data-graph-role="automatic-crossover-underlay" d="M 677 778 L 677 835 Q 677 843 685 843 L 843.75 843 Q 851.75 843 851.75 851 L 851.75 963 Q 851.75 971 843.75 971 L 745 971 Q 737 971 737 979 L 737 1070 Q 737 1078 729 1078 L 706 1078 Q 698 1078 698 1086 L 698 1102" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="guard" data-edge-to="compose" data-edge-label="decline" data-edge-key="9" data-edge-id="guard-decline" data-composition-points="677,778;677,843;851.75,843;851.75,971;737,971;737,1078;698,1078;698,1102" data-composition-crossover="halo" data-composition-independent="true" d="M 677 778 L 677 835 Q 677 843 685 843 L 843.75 843 Q 851.75 843 851.75 851 L 851.75 963 Q 851.75 971 843.75 971 L 745 971 Q 737 971 737 979 L 737 1070 Q 737 1078 729 1078 L 706 1078 Q 698 1078 698 1086 L 698 1102" class="a-security" data-animate="edge" style="--step:9" stroke-width="1.5" marker-end="url(#arrowhead-security)"/>
         </g>
         <g data-graph-role="automatic-crossover" style="--step:10">
-          <path data-graph-role="automatic-crossover-underlay" d="M 393.5 778 L 393.5 846" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="guard" data-edge-to="rules" data-edge-label="claim task" data-edge-key="10" data-edge-id="guard-rules" data-composition-points="393.5,778;393.5,846" data-composition-crossover="halo" data-composition-independent="true" d="M 393.5 778 L 393.5 846" class="a-default" data-animate="edge" style="--step:10" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+          <path data-graph-role="automatic-crossover-underlay" d="M 542 762 L 178.5 762 Q 170.5 762 170.5 770 L 170.5 846" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="guard" data-edge-to="rules" data-edge-label="claim task" data-edge-key="10" data-edge-id="guard-rules" data-composition-points="542,762;170.5,762;170.5,846" data-composition-crossover="halo" data-composition-independent="true" d="M 542 762 L 178.5 762 Q 170.5 762 170.5 770 L 170.5 846" class="a-default" data-animate="edge" style="--step:10" stroke-width="1.5" marker-end="url(#arrowhead)"/>
         </g>
         <g data-graph-role="automatic-crossover" style="--step:11">
-          <path data-graph-role="automatic-crossover-underlay" d="M 490 762 L 565 762 Q 573 762 573 770 L 573 846" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="guard" data-edge-to="sql" data-edge-label="count" data-edge-key="11" data-edge-id="guard-sql" data-composition-points="490,762;573,762;573,846" data-composition-crossover="halo" data-composition-independent="true" d="M 490 762 L 565 762 Q 573 762 573 770 L 573 846" class="a-default" data-animate="edge" style="--step:11" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+          <path data-graph-role="automatic-crossover-underlay" d="M 558 778 L 558 854 Q 558 862 550 862 L 524 862" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="guard" data-edge-to="sql" data-edge-label="count" data-edge-key="11" data-edge-id="guard-sql" data-composition-points="558,778;558,862;524,862" data-composition-crossover="halo" data-composition-independent="true" d="M 558 778 L 558 854 Q 558 862 550 862 L 524 862" class="a-default" data-animate="edge" style="--step:11" stroke-width="1.5" marker-end="url(#arrowhead)"/>
         </g>
         <g data-graph-role="automatic-crossover" style="--step:12">
-          <path data-graph-role="automatic-crossover-underlay" d="M 490 734 L 826 734 Q 834 734 834 742 L 834 846" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="guard" data-edge-to="retrieve" data-edge-label="doc question" data-edge-key="12" data-edge-id="guard-retrieve" data-composition-points="490,734;834,734;834,846" data-composition-crossover="halo" data-composition-independent="true" d="M 490 734 L 826 734 Q 834 734 834 742 L 834 846" class="a-default" data-animate="edge" style="--step:12" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+          <path data-graph-role="automatic-crossover-underlay" d="M 663 778 L 663 846" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="guard" data-edge-to="retrieve" data-edge-label="doc question" data-edge-key="12" data-edge-id="guard-retrieve" data-composition-points="663,778;663,846" data-composition-crossover="halo" data-composition-independent="true" d="M 663 778 L 663 846" class="a-default" data-animate="edge" style="--step:12" stroke-width="1.5" marker-end="url(#arrowhead)"/>
         </g>
         <g data-graph-role="automatic-crossover" style="--step:13">
-          <path data-graph-role="automatic-crossover-underlay" d="M 414.5 906 L 414.5 942 Q 414.5 950 422.5 950 L 662.5 950 Q 670.5 950 670.5 958 L 670.5 974" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="rules" data-edge-to="tables" data-edge-label="rates · limits" data-edge-key="13" data-edge-id="rules-tables" data-composition-points="414.5,906;414.5,950;670.5,950;670.5,974" data-composition-crossover="halo" data-composition-independent="true" d="M 414.5 906 L 414.5 942 Q 414.5 950 422.5 950 L 662.5 950 Q 670.5 950 670.5 958 L 670.5 974" class="a-default" data-animate="edge" style="--step:12" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+          <path data-graph-role="automatic-crossover-underlay" d="M 247 906 L 247 996 Q 247 1004 255 1004 L 332 1004" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="rules" data-edge-to="tables" data-edge-label="rates · limits" data-edge-key="13" data-edge-id="rules-tables" data-composition-points="247,906;247,1004;332,1004" data-composition-crossover="halo" data-composition-independent="true" d="M 247 906 L 247 996 Q 247 1004 255 1004 L 332 1004" class="a-default" data-animate="edge" style="--step:12" stroke-width="1.5" marker-end="url(#arrowhead)"/>
         </g>
         <g data-graph-role="automatic-crossover" style="--step:14">
-          <path data-graph-role="automatic-crossover-underlay" d="M 308 876 L 292 876 Q 284 876 284 884 L 284 1302 Q 284 1310 292 1310 L 470 1310" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="rules" data-edge-to="db" data-edge-label="claim + items" data-edge-key="14" data-edge-id="rules-db" data-composition-points="308,876;284,876;284,1310;470,1310" data-composition-crossover="halo" data-composition-independent="true" d="M 308 876 L 292 876 Q 284 876 284 884 L 284 1302 Q 284 1310 292 1310 L 470 1310" class="a-default" data-animate="edge" style="--step:12" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+          <path data-graph-role="automatic-crossover-underlay" d="M 163.5 906 L 163.5 1288 Q 163.5 1296 171.5 1296 L 473.75 1296" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="rules" data-edge-to="db" data-edge-label="claim + items" data-edge-key="14" data-edge-id="rules-db" data-composition-points="163.5,906;163.5,1296;473.75,1296" data-composition-crossover="halo" data-composition-independent="true" d="M 163.5 906 L 163.5 1288 Q 163.5 1296 171.5 1296 L 473.75 1296" class="a-default" data-animate="edge" style="--step:12" stroke-width="1.5" marker-end="url(#arrowhead)"/>
         </g>
         <g data-graph-role="automatic-crossover" style="--step:15">
-          <path data-graph-role="automatic-crossover-underlay" d="M 557 890 L 545 890 Q 537 890 537 898 L 537 1280" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="sql" data-edge-to="db" data-edge-label="SELECT" data-edge-key="15" data-edge-id="sql-db" data-composition-points="557,890;537,890;537,1280" data-composition-crossover="halo" data-composition-independent="true" d="M 557 890 L 545 890 Q 537 890 537 898 L 537 1280" class="a-default" data-animate="edge" style="--step:12" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+          <path data-graph-role="automatic-crossover-underlay" d="M 327 876 L 311 876 Q 303 876 303 884 L 303 1248 Q 303 1256 311 1256 L 532.75 1256 Q 540.75 1256 540.75 1264 L 540.75 1280" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="sql" data-edge-to="db" data-edge-label="SELECT" data-edge-key="15" data-edge-id="sql-db" data-composition-points="327,876;303,876;303,1256;540.75,1256;540.75,1280" data-composition-crossover="halo" data-composition-independent="true" d="M 327 876 L 311 876 Q 303 876 303 884 L 303 1248 Q 303 1256 311 1256 L 532.75 1256 Q 540.75 1256 540.75 1264 L 540.75 1280" class="a-default" data-animate="edge" style="--step:12" stroke-width="1.5" marker-end="url(#arrowhead)"/>
         </g>
         <g data-graph-role="automatic-crossover" style="--step:16">
-          <path data-graph-role="automatic-crossover-underlay" d="M 900 906 L 900 974" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="retrieve" data-edge-to="index" data-edge-label="BM25" data-edge-key="16" data-edge-id="retrieve-index" data-composition-points="900,906;900,974" data-composition-crossover="halo" data-composition-independent="true" d="M 900 906 L 900 974" class="a-default" data-animate="edge" style="--step:12" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+          <path data-graph-role="automatic-crossover-underlay" d="M 677 906 L 677 932 Q 677 940 685 940 L 843.5 940 Q 851.5 940 851.5 948 L 851.5 974" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="retrieve" data-edge-to="index" data-edge-label="BM25" data-edge-key="16" data-edge-id="retrieve-index" data-composition-points="677,906;677,940;851.5,940;851.5,974" data-composition-crossover="halo" data-composition-independent="true" d="M 677 906 L 677 932 Q 677 940 685 940 L 843.5 940 Q 851.5 940 851.5 948 L 851.5 974" class="a-default" data-animate="edge" style="--step:12" stroke-width="1.5" marker-end="url(#arrowhead)"/>
         </g>
         <g data-graph-role="automatic-crossover" style="--step:17">
-          <path data-graph-role="automatic-crossover-underlay" d="M 982 876 L 1018 876 Q 1026 876 1026 884 L 1026 1280" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="retrieve" data-edge-to="pinecone" data-edge-label="dense" data-edge-key="17" data-edge-id="retrieve-pinecone" data-composition-points="982,876;1026,876;1026,1280" data-composition-crossover="halo" data-composition-independent="true" d="M 982 876 L 1018 876 Q 1026 876 1026 884 L 1026 1280" class="a-dashed" data-animate="edge" style="--step:12" stroke-width="1.5" marker-end="url(#arrowhead-dashed)"/>
+          <path data-graph-role="automatic-crossover-underlay" d="M 752 890 L 1021.75 890 Q 1029.75 890 1029.75 898 L 1029.75 1280" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="retrieve" data-edge-to="pinecone" data-edge-label="dense" data-edge-key="17" data-edge-id="retrieve-pinecone" data-composition-points="752,890;1029.75,890;1029.75,1280" data-composition-crossover="halo" data-composition-independent="true" d="M 752 890 L 1021.75 890 Q 1029.75 890 1029.75 898 L 1029.75 1280" class="a-dashed" data-animate="edge" style="--step:12" stroke-width="1.5" marker-end="url(#arrowhead-dashed)"/>
         </g>
         <g data-graph-role="automatic-crossover" style="--step:18">
-          <path data-graph-role="automatic-crossover-underlay" d="M 386.5 906 L 386.5 974" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="rules" data-edge-to="compose" data-edge-label="amount" data-edge-key="18" data-edge-id="rules-compose" data-composition-points="386.5,906;386.5,974" data-composition-crossover="halo" data-composition-independent="true" d="M 386.5 906 L 386.5 974" class="a-default" data-animate="edge" style="--step:12" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+          <path data-graph-role="automatic-crossover-underlay" d="M 177.5 906 L 177.5 1110 Q 177.5 1118 185.5 1118 L 568 1118" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="rules" data-edge-to="compose" data-edge-label="amount" data-edge-key="18" data-edge-id="rules-compose" data-composition-points="177.5,906;177.5,1118;568,1118" data-composition-crossover="halo" data-composition-independent="true" d="M 177.5 906 L 177.5 1110 Q 177.5 1118 185.5 1118 L 568 1118" class="a-default" data-animate="edge" style="--step:12" stroke-width="1.5" marker-end="url(#arrowhead)"/>
         </g>
         <g data-graph-role="automatic-crossover" style="--step:19">
-          <path data-graph-role="automatic-crossover-underlay" d="M 557 876 L 540.75 876 Q 532.75 876 532.75 884 L 532.75 996 Q 532.75 1004 524.75 1004 L 508.5 1004" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="sql" data-edge-to="compose" data-edge-label="rows" data-edge-key="19" data-edge-id="sql-compose" data-composition-points="557,876;532.75,876;532.75,1004;508.5,1004" data-composition-crossover="halo" data-composition-independent="true" d="M 557 876 L 540.75 876 Q 532.75 876 532.75 884 L 532.75 996 Q 532.75 1004 524.75 1004 L 508.5 1004" class="a-default" data-animate="edge" style="--step:12" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+          <path data-graph-role="automatic-crossover-underlay" d="M 524 890 L 576 890 Q 584 890 584 898 L 584 1102" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="sql" data-edge-to="compose" data-edge-label="rows" data-edge-key="19" data-edge-id="sql-compose" data-composition-points="524,890;584,890;584,1102" data-composition-crossover="halo" data-composition-independent="true" d="M 524 890 L 576 890 Q 584 890 584 898 L 584 1102" class="a-default" data-animate="edge" style="--step:12" stroke-width="1.5" marker-end="url(#arrowhead)"/>
         </g>
         <g data-graph-role="automatic-crossover" style="--step:20">
-          <path data-graph-role="automatic-crossover-underlay" d="M 834 906 L 834 1042 Q 834 1050 826 1050 L 500.5 1050 Q 492.5 1050 492.5 1042 L 492.5 1034" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="retrieve" data-edge-to="compose" data-edge-label="deciding clause" data-edge-key="20" data-edge-id="retrieve-compose" data-composition-points="834,906;834,1050;492.5,1050;492.5,1034" data-composition-crossover="halo" data-composition-independent="true" d="M 834 906 L 834 1042 Q 834 1050 826 1050 L 500.5 1050 Q 492.5 1050 492.5 1042 L 492.5 1034" class="a-default" data-animate="edge" style="--step:12" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+          <path data-graph-role="automatic-crossover-underlay" d="M 670 1162 L 670 1166 Q 670 1170 674 1170 L 928 1170 Q 936 1170 936 1162 L 936 426 Q 936 418 928 418 L 692 418 Q 684 418 684 410 L 684 394" fill="none" stroke="var(--mask)" stroke-width="5.8" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="compose" data-edge-to="ask" data-edge-label="answer · value · sources" data-edge-key="20" data-edge-id="compose-ask" data-composition-points="670,1162;670,1170;936,1170;936,418;684,418;684,394" data-composition-crossover="halo" data-composition-independent="true" d="M 670 1162 L 670 1166 Q 670 1170 674 1170 L 928 1170 Q 936 1170 936 1162 L 936 426 Q 936 418 928 418 L 692 418 Q 684 418 684 410 L 684 394" class="a-emphasis" data-animate="edge" style="--step:12" stroke-width="1.8" marker-end="url(#arrowhead-emphasis)"/>
         </g>
         <g data-graph-role="automatic-crossover" style="--step:21">
-          <path data-graph-role="automatic-crossover-underlay" d="M 385.45 1034 L 385.45 1102" fill="none" stroke="var(--mask)" stroke-width="5.8" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="compose" data-edge-to="post" data-edge-key="21" data-edge-id="compose-post" data-composition-points="385.45,1034;385.45,1102" data-composition-crossover="halo" data-composition-independent="true" d="M 385.45 1034 L 385.45 1102" class="a-emphasis" data-animate="edge" style="--step:12" stroke-width="1.8" marker-end="url(#arrowhead-emphasis)"/>
+          <path data-graph-role="automatic-crossover-underlay" d="M 916.25 108 L 916.25 334" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="room" data-edge-to="ingest" data-edge-label="files" data-edge-key="21" data-edge-id="room-ingest" data-composition-points="916.25,108;916.25,334" data-composition-crossover="halo" data-composition-independent="true" d="M 916.25 108 L 916.25 334" class="a-default" data-animate="edge" style="--step:12" stroke-width="1.5" marker-end="url(#arrowhead)"/>
         </g>
         <g data-graph-role="automatic-crossover" style="--step:22">
-          <path data-graph-role="automatic-crossover-underlay" d="M 324 1102 L 324 1062 Q 324 1054 316 1054 L 289.5 1054 Q 281.5 1054 281.5 1046 L 281.5 467 Q 281.5 459 289.5 459 L 332 459 Q 340 459 340 451 L 340 394" fill="none" stroke="var(--mask)" stroke-width="5.8" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="post" data-edge-to="ask" data-edge-label="answer · value · sources" data-edge-key="22" data-edge-id="post-ask" data-composition-points="324,1102;324,1054;281.5,1054;281.5,459;340,459;340,394" data-composition-crossover="halo" data-composition-independent="true" d="M 324 1102 L 324 1062 Q 324 1054 316 1054 L 289.5 1054 Q 281.5 1054 281.5 1046 L 281.5 467 Q 281.5 459 289.5 459 L 332 459 Q 340 459 340 451 L 340 394" class="a-emphasis" data-animate="edge" style="--step:12" stroke-width="1.8" marker-end="url(#arrowhead-emphasis)"/>
+          <path data-graph-role="automatic-crossover-underlay" d="M 865.5 394 L 865.5 974" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="ingest" data-edge-to="index" data-edge-label="chunks" data-edge-key="22" data-edge-id="ingest-index" data-composition-points="865.5,394;865.5,974" data-composition-crossover="halo" data-composition-independent="true" d="M 865.5 394 L 865.5 974" class="a-default" data-animate="edge" style="--step:12" stroke-width="1.5" marker-end="url(#arrowhead)"/>
         </g>
         <g data-graph-role="automatic-crossover" style="--step:23">
-          <path data-graph-role="automatic-crossover-underlay" d="M 936.5 108 L 936.5 430 Q 936.5 438 928.5 438 L 661 438 Q 653 438 653 446 L 653 462" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="room" data-edge-to="ingest" data-edge-label="files" data-edge-key="23" data-edge-id="room-ingest" data-composition-points="936.5,108;936.5,438;653,438;653,462" data-composition-crossover="halo" data-composition-independent="true" d="M 936.5 108 L 936.5 430 Q 936.5 438 928.5 438 L 661 438 Q 653 438 653 446 L 653 462" class="a-default" data-animate="edge" style="--step:12" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+          <path data-graph-role="automatic-crossover-underlay" d="M 886 334 L 886 300 Q 886 292 878 292 L 316 292 Q 308 292 308 300 L 308 982 Q 308 990 316 990 L 332 990" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="ingest" data-edge-to="tables" data-edge-label="rules" data-edge-key="23" data-edge-id="ingest-tables" data-composition-points="886,334;886,292;308,292;308,990;332,990" data-composition-crossover="halo" data-composition-independent="true" d="M 886 334 L 886 300 Q 886 292 878 292 L 316 292 Q 308 292 308 300 L 308 982 Q 308 990 316 990 L 332 990" class="a-default" data-animate="edge" style="--step:12" stroke-width="1.5" marker-end="url(#arrowhead)"/>
         </g>
         <g data-graph-role="automatic-crossover" style="--step:24">
-          <path data-graph-role="automatic-crossover-underlay" d="M 639 394 L 639 462" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="media" data-edge-to="ingest" data-edge-label="verified text" data-edge-key="24" data-edge-id="media-ingest" data-composition-points="639,394;639,462" data-composition-crossover="halo" data-composition-independent="true" d="M 639 394 L 639 462" class="a-default" data-animate="edge" style="--step:12" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+          <path data-graph-role="automatic-crossover-underlay" d="M 989.5 364 L 1035.75 364 Q 1043.75 364 1043.75 372 L 1043.75 1280" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="ingest" data-edge-to="pinecone" data-edge-label="upsert once" data-edge-key="24" data-edge-id="ingest-pinecone" data-composition-points="989.5,364;1043.75,364;1043.75,1280" data-composition-crossover="halo" data-composition-independent="true" d="M 989.5 364 L 1035.75 364 Q 1043.75 364 1043.75 372 L 1043.75 1280" class="a-dashed" data-animate="edge" style="--step:12" stroke-width="1.5" marker-end="url(#arrowhead-dashed)"/>
         </g>
         <g data-graph-role="automatic-crossover" style="--step:25">
-          <path data-graph-role="automatic-crossover-underlay" d="M 646 522 L 646 538 Q 646 546 654 546 L 992 546 Q 1000 546 1000 554 L 1000 996 Q 1000 1004 992 1004 L 981.5 1004" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="ingest" data-edge-to="index" data-edge-label="chunks" data-edge-key="25" data-edge-id="ingest-index" data-composition-points="646,522;646,546;1000,546;1000,1004;981.5,1004" data-composition-crossover="halo" data-composition-independent="true" d="M 646 522 L 646 538 Q 646 546 654 546 L 992 546 Q 1000 546 1000 554 L 1000 996 Q 1000 1004 992 1004 L 981.5 1004" class="a-default" data-animate="edge" style="--step:12" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+          <path data-graph-role="automatic-crossover-underlay" d="M 663 906 L 663 974" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="retrieve" data-edge-to="generate" data-edge-label="top clauses" data-edge-key="25" data-edge-id="retrieve-generate" data-composition-points="663,906;663,974" data-composition-crossover="halo" data-composition-independent="true" d="M 663 906 L 663 974" class="a-default" data-animate="edge" style="--step:12" stroke-width="1.5" marker-end="url(#arrowhead)"/>
         </g>
         <g data-graph-role="automatic-crossover" style="--step:26">
-          <path data-graph-role="automatic-crossover-underlay" d="M 632 522 L 632 740 Q 632 748 640 748 L 758.5 748 Q 766.5 748 766.5 756 L 766.5 974" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="ingest" data-edge-to="tables" data-edge-label="rules" data-edge-key="26" data-edge-id="ingest-tables" data-composition-points="632,522;632,748;766.5,748;766.5,974" data-composition-crossover="halo" data-composition-independent="true" d="M 632 522 L 632 740 Q 632 748 640 748 L 758.5 748 Q 766.5 748 766.5 756 L 766.5 974" class="a-default" data-animate="edge" style="--step:12" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+          <path data-graph-role="automatic-crossover-underlay" d="M 718 1034 L 718 1042 Q 718 1050 726 1050 L 1232.75 1050 Q 1240.75 1050 1240.75 1058 L 1240.75 1280" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="generate" data-edge-to="sarvam" data-edge-label="draft" data-edge-key="26" data-edge-id="generate-sarvam" data-composition-points="718,1034;718,1050;1240.75,1050;1240.75,1280" data-composition-crossover="halo" data-composition-independent="true" d="M 718 1034 L 718 1042 Q 718 1050 726 1050 L 1232.75 1050 Q 1240.75 1050 1240.75 1058 L 1240.75 1280" class="a-dashed" data-animate="edge" style="--step:12" stroke-width="1.5" marker-end="url(#arrowhead-dashed)"/>
         </g>
         <g data-graph-role="automatic-crossover" style="--step:27">
-          <path data-graph-role="automatic-crossover-underlay" d="M 731.5 506 L 1032 506 Q 1040 506 1040 514 L 1040 1280" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="ingest" data-edge-to="pinecone" data-edge-label="upsert once" data-edge-key="27" data-edge-id="ingest-pinecone" data-composition-points="731.5,506;1040,506;1040,1280" data-composition-crossover="halo" data-composition-independent="true" d="M 731.5 506 L 1032 506 Q 1040 506 1040 514 L 1040 1280" class="a-dashed" data-animate="edge" style="--step:12" stroke-width="1.5" marker-end="url(#arrowhead-dashed)"/>
+          <path data-graph-role="automatic-crossover-underlay" d="M 684 1034 L 684 1102" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="generate" data-edge-to="compose" data-edge-label="checked answer" data-edge-key="27" data-edge-id="generate-compose" data-composition-points="684,1034;684,1102" data-composition-crossover="halo" data-composition-independent="true" d="M 684 1034 L 684 1102" class="a-default" data-animate="edge" style="--step:12" stroke-width="1.5" marker-end="url(#arrowhead)"/>
         </g>
 
         <!-- Components -->
         <g id="node-people" data-node-id="people" data-node-label="Desk users" tabindex="0" role="button" aria-label="Focus Desk users, customer · executive · manager, Architecture component" aria-pressed="false" data-node-kind="external" data-node-sublabel="customer · executive · manager" data-node-context="Architecture component">
           <title>Desk users · customer · executive · manager · Architecture component</title>
-          <rect x="431.5" y="48" width="197" height="60" rx="8" class="c-mask"/>
-          <rect x="431.5" y="48" width="197" height="60" rx="8" class="c-external" data-animate="node" style="--step:0" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="person" class="semantic-sigil s-external" transform="translate(437.5 54) scale(0.6875)">
+          <rect x="435.25" y="48" width="197" height="60" rx="8" class="c-mask"/>
+          <rect x="435.25" y="48" width="197" height="60" rx="8" class="c-external" data-animate="node" style="--step:0" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="person" class="semantic-sigil s-external" transform="translate(441.25 54) scale(0.6875)">
             <circle cx="8" cy="4.5" r="2.5"/><path d="M3 14v-2a5 5 0 0 1 10 0v2"/>
           </g>
-          <text data-node-label="" data-detail-anchor="" x="530" y="76" class="t-primary" font-size="14" font-weight="600" text-anchor="middle">Desk users</text>
-        <text data-detail="context" x="530" y="92" class="t-muted" font-size="10.5" text-anchor="middle">customer · executive · manager</text>
+          <text data-node-label="" data-detail-anchor="" x="533.75" y="76" class="t-primary" font-size="14" font-weight="600" text-anchor="middle">Desk users</text>
+        <text data-detail="context" x="533.75" y="92" class="t-muted" font-size="10.5" text-anchor="middle">customer · executive · manager</text>
         </g>
 
         <g id="node-ui" data-node-id="ui" data-node-label="HTML UI /ui" tabindex="0" role="button" aria-label="Focus HTML UI /ui, mobile · MediaRecorder voice, Architecture component" aria-pressed="false" data-node-kind="frontend" data-node-sublabel="mobile · MediaRecorder voice" data-node-context="Architecture component">
           <title>HTML UI /ui · mobile · MediaRecorder voice · Architecture component</title>
-          <rect x="437.5" y="176" width="185" height="60" rx="8" class="c-mask"/>
-          <rect x="437.5" y="176" width="185" height="60" rx="8" class="c-frontend" data-animate="node" style="--step:1" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="frontend" class="semantic-sigil s-frontend" transform="translate(443.5 182) scale(0.6875)">
+          <rect x="441.25" y="176" width="185" height="60" rx="8" class="c-mask"/>
+          <rect x="441.25" y="176" width="185" height="60" rx="8" class="c-frontend" data-animate="node" style="--step:1" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="frontend" class="semantic-sigil s-frontend" transform="translate(447.25 182) scale(0.6875)">
             <rect x="2" y="3" width="12" height="10" rx="2"/>
             <path d="M2 6.5h12"/>
             <circle cx="4.1" cy="4.8" r=".7" class="sigil-fill"/>
             <circle cx="6.3" cy="4.8" r=".7" class="sigil-fill"/>
           </g>
-          <text data-node-label="" data-detail-anchor="" x="530" y="204" class="t-primary" font-size="14" font-weight="600" text-anchor="middle">HTML UI /ui</text>
-        <text data-detail="context" x="530" y="220" class="t-muted" font-size="10.5" text-anchor="middle">mobile · MediaRecorder voice</text>
+          <text data-node-label="" data-detail-anchor="" x="533.75" y="204" class="t-primary" font-size="14" font-weight="600" text-anchor="middle">HTML UI /ui</text>
+        <text data-detail="context" x="533.75" y="220" class="t-muted" font-size="10.5" text-anchor="middle">mobile · MediaRecorder voice</text>
         </g>
 
         <g id="node-scorer" data-node-id="scorer" data-node-label="Scorer" tabindex="0" role="button" aria-label="Focus Scorer, tools/runner.py, Architecture component" aria-pressed="false" data-node-kind="external" data-node-sublabel="tools/runner.py" data-node-context="Architecture component">
           <title>Scorer · tools/runner.py · Architecture component</title>
-          <rect x="692.5" y="48" width="120" height="60" rx="8" class="c-mask"/>
-          <rect x="692.5" y="48" width="120" height="60" rx="8" class="c-external" data-animate="node" style="--step:2" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="external" class="semantic-sigil s-external" transform="translate(698.5 54) scale(0.6875)">
+          <rect x="672.25" y="48" width="120" height="60" rx="8" class="c-mask"/>
+          <rect x="672.25" y="48" width="120" height="60" rx="8" class="c-external" data-animate="node" style="--step:2" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="external" class="semantic-sigil s-external" transform="translate(678.25 54) scale(0.6875)">
             <rect x="2.5" y="5" width="8.5" height="8" rx="1.5"/>
             <path d="M8 2.5h5.5V8M13.5 2.5 7.5 8.5"/>
           </g>
-          <text data-node-label="" data-detail-anchor="" x="752.5" y="76" class="t-primary" font-size="14" font-weight="600" text-anchor="middle">Scorer</text>
-        <text data-detail="context" x="752.5" y="92" class="t-muted" font-size="10.5" text-anchor="middle">tools/runner.py</text>
+          <text data-node-label="" data-detail-anchor="" x="732.25" y="76" class="t-primary" font-size="14" font-weight="600" text-anchor="middle">Scorer</text>
+        <text data-detail="context" x="732.25" y="92" class="t-muted" font-size="10.5" text-anchor="middle">tools/runner.py</text>
         </g>
 
         <g id="node-ask" data-node-id="ask" data-node-label="FastAPI" tabindex="0" role="button" aria-label="Focus FastAPI, /ask · /voice · /health, Cloud Run container" aria-pressed="false" data-node-kind="backend" data-node-sublabel="/ask · /voice · /health" data-node-context="Cloud Run container" data-emphasis="">
           <title>FastAPI · /ask · /voice · /health · Cloud Run container</title>
-          <rect x="324" y="334" width="153" height="60" rx="8" class="c-mask"/>
-          <rect x="324" y="334" width="153" height="60" rx="8" class="c-backend" data-animate="node" style="--step:2" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(330 340) scale(0.6875)">
+          <rect x="593.5" y="334" width="153" height="60" rx="8" class="c-mask"/>
+          <rect x="593.5" y="334" width="153" height="60" rx="8" class="c-backend" data-animate="node" style="--step:2" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(599.5 340) scale(0.6875)">
             <path d="M6 3 3 8l3 5M10 3l3 5-3 5"/>
           </g>
-          <text data-node-label="" data-detail-anchor="" x="400.5" y="362" class="t-primary" font-size="14" font-weight="600" text-anchor="middle">FastAPI</text>
-        <text data-detail="context" x="400.5" y="378" class="t-muted" font-size="10.5" text-anchor="middle">/ask · /voice · /health</text>
+          <text data-node-label="" data-detail-anchor="" x="670" y="362" class="t-primary" font-size="14" font-weight="600" text-anchor="middle">FastAPI</text>
+        <text data-detail="context" x="670" y="378" class="t-muted" font-size="10.5" text-anchor="middle">/ask · /voice · /health</text>
         </g>
 
         <g id="node-voice" data-node-id="voice" data-node-label="voice.py" tabindex="0" role="button" aria-label="Focus voice.py, STT · TTS · ID normaliser, Cloud Run container" aria-pressed="false" data-node-kind="backend" data-node-sublabel="STT · TTS · ID normaliser" data-node-context="Cloud Run container">
           <title>voice.py · STT · TTS · ID normaliser · Cloud Run container</title>
-          <rect x="78" y="462" width="166" height="60" rx="8" class="c-mask"/>
-          <rect x="78" y="462" width="166" height="60" rx="8" class="c-backend" data-animate="node" style="--step:4" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(84 468) scale(0.6875)">
+          <rect x="347.5" y="462" width="166" height="60" rx="8" class="c-mask"/>
+          <rect x="347.5" y="462" width="166" height="60" rx="8" class="c-backend" data-animate="node" style="--step:4" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(353.5 468) scale(0.6875)">
             <path d="M6 3 3 8l3 5M10 3l3 5-3 5"/>
           </g>
-          <text data-node-label="" data-detail-anchor="" x="161" y="490" class="t-primary" font-size="14" font-weight="600" text-anchor="middle">voice.py</text>
-        <text data-detail="context" x="161" y="506" class="t-muted" font-size="10.5" text-anchor="middle">STT · TTS · ID normaliser</text>
+          <text data-node-label="" data-detail-anchor="" x="430.5" y="490" class="t-primary" font-size="14" font-weight="600" text-anchor="middle">voice.py</text>
+        <text data-detail="context" x="430.5" y="506" class="t-muted" font-size="10.5" text-anchor="middle">STT · TTS · ID normaliser</text>
         </g>
 
         <g id="node-memory" data-node-id="memory" data-node-label="Conversation memory" tabindex="0" role="button" aria-label="Focus Conversation memory, role+user+conv · TTL, Cloud Run container" aria-pressed="false" data-node-kind="backend" data-node-sublabel="role+user+conv · TTL" data-node-context="Cloud Run container">
           <title>Conversation memory · role+user+conv · TTL · Cloud Run container</title>
-          <rect x="308" y="462" width="185" height="60" rx="8" class="c-mask"/>
-          <rect x="308" y="462" width="185" height="60" rx="8" class="c-backend" data-animate="node" style="--step:6" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(314 468) scale(0.6875)">
+          <rect x="577.5" y="462" width="185" height="60" rx="8" class="c-mask"/>
+          <rect x="577.5" y="462" width="185" height="60" rx="8" class="c-backend" data-animate="node" style="--step:6" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(583.5 468) scale(0.6875)">
             <path d="M6 3 3 8l3 5M10 3l3 5-3 5"/>
           </g>
-          <text data-node-label="" data-detail-anchor="" x="400.5" y="490" class="t-primary" font-size="12" font-weight="600" text-anchor="middle">Conversation memory</text>
-        <text data-detail="context" x="400.5" y="506" class="t-muted" font-size="10.5" text-anchor="middle">role+user+conv · TTL</text>
+          <text data-node-label="" data-detail-anchor="" x="670" y="490" class="t-primary" font-size="12" font-weight="600" text-anchor="middle">Conversation memory</text>
+        <text data-detail="context" x="670" y="506" class="t-muted" font-size="10.5" text-anchor="middle">role+user+conv · TTL</text>
         </g>
 
-        <g id="node-judge" data-node-id="judge" data-node-label="Jev judgment pass" tabindex="0" role="button" aria-label="Focus Jev judgment pass, only when needed · 1 request, Cloud Run container" aria-pressed="false" data-node-kind="backend" data-node-sublabel="only when needed · 1 request" data-node-context="Cloud Run container">
-          <title>Jev judgment pass · only when needed · 1 request · Cloud Run container</title>
-          <rect x="308" y="590" width="185" height="60" rx="8" class="c-mask"/>
-          <rect x="308" y="590" width="185" height="60" rx="8" class="c-backend" data-animate="node" style="--step:7" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(314 596) scale(0.6875)">
+        <g id="node-judge" data-node-id="judge" data-node-label="Jev judgment pass" tabindex="0" role="button" aria-label="Focus Jev judgment pass, warm keep-alive · only when needed, Cloud Run container" aria-pressed="false" data-node-kind="backend" data-node-sublabel="warm keep-alive · only when needed" data-node-context="Cloud Run container">
+          <title>Jev judgment pass · warm keep-alive · only when needed · Cloud Run container</title>
+          <rect x="558.5" y="590" width="223" height="60" rx="8" class="c-mask"/>
+          <rect x="558.5" y="590" width="223" height="60" rx="8" class="c-backend" data-animate="node" style="--step:7" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(564.5 596) scale(0.6875)">
             <path d="M6 3 3 8l3 5M10 3l3 5-3 5"/>
           </g>
-          <text data-node-label="" data-detail-anchor="" x="400.5" y="618" class="t-primary" font-size="13.4" font-weight="600" text-anchor="middle">Jev judgment pass</text>
-        <text data-detail="context" x="400.5" y="634" class="t-muted" font-size="10.5" text-anchor="middle">only when needed · 1 request</text>
+          <text data-node-label="" data-detail-anchor="" x="670" y="618" class="t-primary" font-size="14" font-weight="600" text-anchor="middle">Jev judgment pass</text>
+        <text data-detail="context" x="670" y="634" class="t-muted" font-size="10.5" text-anchor="middle">warm keep-alive · only when needed</text>
         </g>
 
-        <g id="node-guard" data-node-id="guard" data-node-label="Policy guard" tabindex="0" role="button" aria-label="Focus Policy guard, RBAC · ownership · SIU gate, Cloud Run container" aria-pressed="false" data-node-kind="security" data-node-sublabel="RBAC · ownership · SIU gate" data-node-context="Cloud Run container">
-          <title>Policy guard · RBAC · ownership · SIU gate · Cloud Run container</title>
-          <rect x="311" y="718" width="179" height="60" rx="8" class="c-mask"/>
-          <rect x="311" y="718" width="179" height="60" rx="8" class="c-security" data-animate="node" style="--step:9" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="security" class="semantic-sigil s-security" transform="translate(317 724) scale(0.6875)">
+        <g id="node-guard" data-node-id="guard" data-node-label="Policy guard" tabindex="0" role="button" aria-label="Focus Policy guard, RBAC · ownership · SIU (password, managers), Cloud Run container" aria-pressed="false" data-node-kind="security" data-node-sublabel="RBAC · ownership · SIU (password, managers)" data-node-context="Cloud Run container">
+          <title>Policy guard · RBAC · ownership · SIU (password, managers) · Cloud Run container</title>
+          <rect x="542" y="718" width="256" height="60" rx="8" class="c-mask"/>
+          <rect x="542" y="718" width="256" height="60" rx="8" class="c-security" data-animate="node" style="--step:9" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="security" class="semantic-sigil s-security" transform="translate(548 724) scale(0.6875)">
             <path d="M8 2.2 13 4v3.5c0 3.1-1.8 5.4-5 6.5-3.2-1.1-5-3.4-5-6.5V4Z"/>
             <path d="m5.8 8 1.5 1.5 3-3"/>
           </g>
-          <text data-node-label="" data-detail-anchor="" x="400.5" y="746" class="t-primary" font-size="14" font-weight="600" text-anchor="middle">Policy guard</text>
-        <text data-detail="context" x="400.5" y="762" class="t-muted" font-size="10.5" text-anchor="middle">RBAC · ownership · SIU gate</text>
+          <text data-node-label="" data-detail-anchor="" x="670" y="746" class="t-primary" font-size="14" font-weight="600" text-anchor="middle">Policy guard</text>
+        <text data-detail="context" x="670" y="762" class="t-muted" font-size="9.6" text-anchor="middle">RBAC · ownership · SIU (password, managers)</text>
         </g>
 
         <g id="node-rules" data-node-id="rules" data-node-label="Rules engine" tabindex="0" role="button" aria-label="Focus Rules engine, payable · approver · garages, Cloud Run container" aria-pressed="false" data-node-kind="backend" data-node-sublabel="payable · approver · garages" data-node-context="Cloud Run container">
           <title>Rules engine · payable · approver · garages · Cloud Run container</title>
-          <rect x="308" y="846" width="185" height="60" rx="8" class="c-mask"/>
-          <rect x="308" y="846" width="185" height="60" rx="8" class="c-backend" data-animate="node" style="--step:11" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(314 852) scale(0.6875)">
+          <rect x="78" y="846" width="185" height="60" rx="8" class="c-mask"/>
+          <rect x="78" y="846" width="185" height="60" rx="8" class="c-backend" data-animate="node" style="--step:11" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(84 852) scale(0.6875)">
             <path d="M6 3 3 8l3 5M10 3l3 5-3 5"/>
           </g>
-          <text data-node-label="" data-detail-anchor="" x="400.5" y="874" class="t-primary" font-size="14" font-weight="600" text-anchor="middle">Rules engine</text>
-        <text data-detail="context" x="400.5" y="890" class="t-muted" font-size="10.5" text-anchor="middle">payable · approver · garages</text>
+          <text data-node-label="" data-detail-anchor="" x="170.5" y="874" class="t-primary" font-size="14" font-weight="600" text-anchor="middle">Rules engine</text>
+        <text data-detail="context" x="170.5" y="890" class="t-muted" font-size="10.5" text-anchor="middle">payable · approver · garages</text>
         </g>
 
         <g id="node-sql" data-node-id="sql" data-node-label="SQL tool" tabindex="0" role="button" aria-label="Focus SQL tool, SELECT templates · role filter, Cloud Run container" aria-pressed="false" data-node-kind="backend" data-node-sublabel="SELECT templates · role filter" data-node-context="Cloud Run container">
           <title>SQL tool · SELECT templates · role filter · Cloud Run container</title>
-          <rect x="557" y="846" width="197" height="60" rx="8" class="c-mask"/>
-          <rect x="557" y="846" width="197" height="60" rx="8" class="c-backend" data-animate="node" style="--step:12" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(563 852) scale(0.6875)">
+          <rect x="327" y="846" width="197" height="60" rx="8" class="c-mask"/>
+          <rect x="327" y="846" width="197" height="60" rx="8" class="c-backend" data-animate="node" style="--step:12" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(333 852) scale(0.6875)">
             <path d="M6 3 3 8l3 5M10 3l3 5-3 5"/>
           </g>
-          <text data-node-label="" data-detail-anchor="" x="655.5" y="874" class="t-primary" font-size="14" font-weight="600" text-anchor="middle">SQL tool</text>
-        <text data-detail="context" x="655.5" y="890" class="t-muted" font-size="10.5" text-anchor="middle">SELECT templates · role filter</text>
+          <text data-node-label="" data-detail-anchor="" x="425.5" y="874" class="t-primary" font-size="14" font-weight="600" text-anchor="middle">SQL tool</text>
+        <text data-detail="context" x="425.5" y="890" class="t-muted" font-size="10.5" text-anchor="middle">SELECT templates · role filter</text>
         </g>
 
         <g id="node-retrieve" data-node-id="retrieve" data-node-label="Hybrid retrieval" tabindex="0" role="button" aria-label="Focus Hybrid retrieval, BM25 + dense · RRF, Cloud Run container" aria-pressed="false" data-node-kind="backend" data-node-sublabel="BM25 + dense · RRF" data-node-context="Cloud Run container">
           <title>Hybrid retrieval · BM25 + dense · RRF · Cloud Run container</title>
-          <rect x="818" y="846" width="164" height="60" rx="8" class="c-mask"/>
-          <rect x="818" y="846" width="164" height="60" rx="8" class="c-backend" data-animate="node" style="--step:12" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(824 852) scale(0.6875)">
+          <rect x="588" y="846" width="164" height="60" rx="8" class="c-mask"/>
+          <rect x="588" y="846" width="164" height="60" rx="8" class="c-backend" data-animate="node" style="--step:12" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(594 852) scale(0.6875)">
             <path d="M6 3 3 8l3 5M10 3l3 5-3 5"/>
           </g>
-          <text data-node-label="" data-detail-anchor="" x="900" y="874" class="t-primary" font-size="12" font-weight="600" text-anchor="middle">Hybrid retrieval</text>
-        <text data-detail="context" x="900" y="890" class="t-muted" font-size="10.5" text-anchor="middle">BM25 + dense · RRF</text>
+          <text data-node-label="" data-detail-anchor="" x="670" y="874" class="t-primary" font-size="12" font-weight="600" text-anchor="middle">Hybrid retrieval</text>
+        <text data-detail="context" x="670" y="890" class="t-muted" font-size="10.5" text-anchor="middle">BM25 + dense · RRF</text>
         </g>
 
-        <g id="node-compose" data-node-id="compose" data-node-label="Answer composer" tabindex="0" role="button" aria-label="Focus Answer composer, templates · typed value · sources, Cloud Run container" aria-pressed="false" data-node-kind="backend" data-node-sublabel="templates · typed value · sources" data-node-context="Cloud Run container">
-          <title>Answer composer · templates · typed value · sources · Cloud Run container</title>
-          <rect x="292.5" y="974" width="216" height="60" rx="8" class="c-mask"/>
-          <rect x="292.5" y="974" width="216" height="60" rx="8" class="c-backend" data-animate="node" style="--step:12" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(298.5 980) scale(0.6875)">
+        <g id="node-generate" data-node-id="generate" data-node-label="generate.py" tabindex="0" role="button" aria-label="Focus generate.py, LLM draft · checks, Cloud Run container" aria-pressed="false" data-node-kind="backend" data-node-sublabel="LLM draft · checks" data-node-context="Cloud Run container">
+          <title>generate.py · LLM draft · checks · Cloud Run container</title>
+          <rect x="606" y="974" width="128" height="60" rx="8" class="c-mask"/>
+          <rect x="606" y="974" width="128" height="60" rx="8" class="c-backend" data-animate="node" style="--step:12" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(612 980) scale(0.6875)">
             <path d="M6 3 3 8l3 5M10 3l3 5-3 5"/>
           </g>
-          <text data-node-label="" data-detail-anchor="" x="400.5" y="1002" class="t-primary" font-size="14" font-weight="600" text-anchor="middle">Answer composer</text>
-        <text data-detail="context" x="400.5" y="1018" class="t-muted" font-size="10.5" text-anchor="middle">templates · typed value · sources</text>
+          <text data-node-label="" data-detail-anchor="" x="670" y="1002" class="t-primary" font-size="12.1" font-weight="600" text-anchor="middle">generate.py</text>
+        <text data-detail="context" x="670" y="1018" class="t-muted" font-size="10.5" text-anchor="middle">LLM draft · checks</text>
         </g>
 
-        <g id="node-post" data-node-id="post" data-node-label="Post-guard" tabindex="0" role="button" aria-label="Focus Post-guard, mask last 4 · Aadhaar last 4, Cloud Run container" aria-pressed="false" data-node-kind="security" data-node-sublabel="mask last 4 · Aadhaar last 4" data-node-context="Cloud Run container">
-          <title>Post-guard · mask last 4 · Aadhaar last 4 · Cloud Run container</title>
-          <rect x="308" y="1102" width="185" height="60" rx="8" class="c-mask"/>
-          <rect x="308" y="1102" width="185" height="60" rx="8" class="c-security" data-animate="node" style="--step:10" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="security" class="semantic-sigil s-security" transform="translate(314 1108) scale(0.6875)">
-            <path d="M8 2.2 13 4v3.5c0 3.1-1.8 5.4-5 6.5-3.2-1.1-5-3.4-5-6.5V4Z"/>
-            <path d="m5.8 8 1.5 1.5 3-3"/>
+        <g id="node-compose" data-node-id="compose" data-node-label="Answer + post-guard" tabindex="0" role="button" aria-label="Focus Answer + post-guard, typed value · sources · masking, Cloud Run container" aria-pressed="false" data-node-kind="backend" data-node-sublabel="typed value · sources · masking" data-node-context="Cloud Run container">
+          <title>Answer + post-guard · typed value · sources · masking · Cloud Run container</title>
+          <rect x="568" y="1102" width="204" height="60" rx="8" class="c-mask"/>
+          <rect x="568" y="1102" width="204" height="60" rx="8" class="c-backend" data-animate="node" style="--step:10" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(574 1108) scale(0.6875)">
+            <path d="M6 3 3 8l3 5M10 3l3 5-3 5"/>
           </g>
-          <text data-node-label="" data-detail-anchor="" x="400.5" y="1130" class="t-primary" font-size="14" font-weight="600" text-anchor="middle">Post-guard</text>
-        <text data-detail="context" x="400.5" y="1146" class="t-muted" font-size="10.5" text-anchor="middle">mask last 4 · Aadhaar last 4</text>
+          <text data-node-label="" data-detail-anchor="" x="670" y="1130" class="t-primary" font-size="13.6" font-weight="600" text-anchor="middle">Answer + post-guard</text>
+        <text data-detail="context" x="670" y="1146" class="t-muted" font-size="10.5" text-anchor="middle">typed value · sources · masking</text>
         </g>
 
         <g id="node-index" data-node-id="index" data-node-label="Clause index" tabindex="0" role="button" aria-label="Focus Clause index, BM25 · metadata, Cloud Run container" aria-pressed="false" data-node-kind="database" data-node-sublabel="BM25 · metadata" data-node-context="Cloud Run container">
           <title>Clause index · BM25 · metadata · Cloud Run container</title>
-          <rect x="846.5" y="974" width="135" height="60" rx="8" class="c-mask"/>
-          <rect x="846.5" y="974" width="135" height="60" rx="8" class="c-database" data-animate="node" style="--step:12" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="database" class="semantic-sigil s-database" transform="translate(852.5 980) scale(0.6875)">
+          <rect x="798" y="974" width="135" height="60" rx="8" class="c-mask"/>
+          <rect x="798" y="974" width="135" height="60" rx="8" class="c-database" data-animate="node" style="--step:12" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="database" class="semantic-sigil s-database" transform="translate(804 980) scale(0.6875)">
             <ellipse cx="8" cy="4" rx="5" ry="2"/>
             <path d="M3 4v8c0 1.1 2.2 2 5 2s5-.9 5-2V4M3 8c0 1.1 2.2 2 5 2s5-.9 5-2"/>
           </g>
-          <text data-node-label="" data-detail-anchor="" x="914" y="1002" class="t-primary" font-size="12" font-weight="600" text-anchor="middle">Clause index</text>
-        <text data-detail="context" x="914" y="1018" class="t-muted" font-size="10.5" text-anchor="middle">BM25 · metadata</text>
+          <text data-node-label="" data-detail-anchor="" x="865.5" y="1002" class="t-primary" font-size="12" font-weight="600" text-anchor="middle">Clause index</text>
+        <text data-detail="context" x="865.5" y="1018" class="t-muted" font-size="10.5" text-anchor="middle">BM25 · metadata</text>
         </g>
 
         <g id="node-tables" data-node-id="tables" data-node-label="Rule tables" tabindex="0" role="button" aria-label="Focus Rule tables, parsed from wordings + circulars, Cloud Run container" aria-pressed="false" data-node-kind="database" data-node-sublabel="parsed from wordings + circulars" data-node-context="Cloud Run container">
           <title>Rule tables · parsed from wordings + circulars · Cloud Run container</title>
-          <rect x="572.5" y="974" width="210" height="60" rx="8" class="c-mask"/>
-          <rect x="572.5" y="974" width="210" height="60" rx="8" class="c-database" data-animate="node" style="--step:12" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="database" class="semantic-sigil s-database" transform="translate(578.5 980) scale(0.6875)">
+          <rect x="332" y="974" width="210" height="60" rx="8" class="c-mask"/>
+          <rect x="332" y="974" width="210" height="60" rx="8" class="c-database" data-animate="node" style="--step:12" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="database" class="semantic-sigil s-database" transform="translate(338 980) scale(0.6875)">
             <ellipse cx="8" cy="4" rx="5" ry="2"/>
             <path d="M3 4v8c0 1.1 2.2 2 5 2s5-.9 5-2V4M3 8c0 1.1 2.2 2 5 2s5-.9 5-2"/>
           </g>
-          <text data-node-label="" data-detail-anchor="" x="677.5" y="1002" class="t-primary" font-size="14" font-weight="600" text-anchor="middle">Rule tables</text>
-        <text data-detail="context" x="677.5" y="1018" class="t-muted" font-size="10.5" text-anchor="middle">parsed from wordings + circulars</text>
+          <text data-node-label="" data-detail-anchor="" x="437" y="1002" class="t-primary" font-size="14" font-weight="600" text-anchor="middle">Rule tables</text>
+        <text data-detail="context" x="437" y="1018" class="t-muted" font-size="10.5" text-anchor="middle">parsed from wordings + circulars</text>
         </g>
 
-        <g id="node-ingest" data-node-id="ingest" data-node-label="Ingest at startup" tabindex="0" role="button" aria-label="Focus Ingest at startup, PDF · Word · Excel · CSV, Cloud Run container" aria-pressed="false" data-node-kind="backend" data-node-sublabel="PDF · Word · Excel · CSV" data-node-context="Cloud Run container">
-          <title>Ingest at startup · PDF · Word · Excel · CSV · Cloud Run container</title>
-          <rect x="560.5" y="462" width="171" height="60" rx="8" class="c-mask"/>
-          <rect x="560.5" y="462" width="171" height="60" rx="8" class="c-backend" data-animate="node" style="--step:12" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(566.5 468) scale(0.6875)">
+        <g id="node-ingest" data-node-id="ingest" data-node-label="Ingest at startup" tabindex="0" role="button" aria-label="Focus Ingest at startup, docs + verified media cache, Cloud Run container" aria-pressed="false" data-node-kind="backend" data-node-sublabel="docs + verified media cache" data-node-context="Cloud Run container">
+          <title>Ingest at startup · docs + verified media cache · Cloud Run container</title>
+          <rect x="810.5" y="334" width="179" height="60" rx="8" class="c-mask"/>
+          <rect x="810.5" y="334" width="179" height="60" rx="8" class="c-backend" data-animate="node" style="--step:12" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(816.5 340) scale(0.6875)">
             <path d="M6 3 3 8l3 5M10 3l3 5-3 5"/>
           </g>
-          <text data-node-label="" data-detail-anchor="" x="646" y="490" class="t-primary" font-size="12" font-weight="600" text-anchor="middle">Ingest at startup</text>
-        <text data-detail="context" x="646" y="506" class="t-muted" font-size="10.5" text-anchor="middle">PDF · Word · Excel · CSV</text>
-        </g>
-
-        <g id="node-media" data-node-id="media" data-node-label="Media cache" tabindex="0" role="button" aria-label="Focus Media cache, scans · images · audio · SHA-256, Cloud Run container" aria-pressed="false" data-node-kind="database" data-node-sublabel="scans · images · audio · SHA-256" data-node-context="Cloud Run container">
-          <title>Media cache · scans · images · audio · SHA-256 · Cloud Run container</title>
-          <rect x="541" y="334" width="210" height="60" rx="8" class="c-mask"/>
-          <rect x="541" y="334" width="210" height="60" rx="8" class="c-database" data-animate="node" style="--step:12" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="database" class="semantic-sigil s-database" transform="translate(547 340) scale(0.6875)">
-            <ellipse cx="8" cy="4" rx="5" ry="2"/>
-            <path d="M3 4v8c0 1.1 2.2 2 5 2s5-.9 5-2V4M3 8c0 1.1 2.2 2 5 2s5-.9 5-2"/>
-          </g>
-          <text data-node-label="" data-detail-anchor="" x="646" y="362" class="t-primary" font-size="14" font-weight="600" text-anchor="middle">Media cache</text>
-        <text data-detail="context" x="646" y="378" class="t-muted" font-size="10.5" text-anchor="middle">scans · images · audio · SHA-256</text>
+          <text data-node-label="" data-detail-anchor="" x="900" y="362" class="t-primary" font-size="12.8" font-weight="600" text-anchor="middle">Ingest at startup</text>
+        <text data-detail="context" x="900" y="378" class="t-muted" font-size="10.5" text-anchor="middle">docs + verified media cache</text>
         </g>
 
         <g id="node-db" data-node-id="db" data-node-label="Claims DB" tabindex="0" role="button" aria-label="Focus Claims DB, SQLite mode=ro, Architecture component" aria-pressed="false" data-node-kind="database" data-node-sublabel="SQLite mode=ro" data-node-context="Architecture component">
           <title>Claims DB · SQLite mode=ro · Architecture component</title>
-          <rect x="470" y="1280" width="120" height="60" rx="8" class="c-mask"/>
-          <rect x="470" y="1280" width="120" height="60" rx="8" class="c-database" data-animate="node" style="--step:12" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="database" class="semantic-sigil s-database" transform="translate(476 1286) scale(0.6875)">
+          <rect x="473.75" y="1280" width="120" height="60" rx="8" class="c-mask"/>
+          <rect x="473.75" y="1280" width="120" height="60" rx="8" class="c-database" data-animate="node" style="--step:12" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="database" class="semantic-sigil s-database" transform="translate(479.75 1286) scale(0.6875)">
             <ellipse cx="8" cy="4" rx="5" ry="2"/>
             <path d="M3 4v8c0 1.1 2.2 2 5 2s5-.9 5-2V4M3 8c0 1.1 2.2 2 5 2s5-.9 5-2"/>
           </g>
-          <text data-node-label="" data-detail-anchor="" x="530" y="1308" class="t-primary" font-size="13.3" font-weight="600" text-anchor="middle">Claims DB</text>
-        <text data-detail="context" x="530" y="1324" class="t-muted" font-size="10.5" text-anchor="middle">SQLite mode=ro</text>
+          <text data-node-label="" data-detail-anchor="" x="533.75" y="1308" class="t-primary" font-size="13.3" font-weight="600" text-anchor="middle">Claims DB</text>
+        <text data-detail="context" x="533.75" y="1324" class="t-muted" font-size="10.5" text-anchor="middle">SQLite mode=ro</text>
         </g>
 
         <g id="node-room" data-node-id="room" data-node-label="Data room" tabindex="0" role="button" aria-label="Focus Data room, ~100 files, Architecture component" aria-pressed="false" data-node-kind="external" data-node-sublabel="~100 files" data-node-context="Architecture component">
           <title>Data room · ~100 files · Architecture component</title>
-          <rect x="876.5" y="48" width="120" height="60" rx="8" class="c-mask"/>
-          <rect x="876.5" y="48" width="120" height="60" rx="8" class="c-external" data-animate="node" style="--step:12" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="external" class="semantic-sigil s-external" transform="translate(882.5 54) scale(0.6875)">
+          <rect x="856.25" y="48" width="120" height="60" rx="8" class="c-mask"/>
+          <rect x="856.25" y="48" width="120" height="60" rx="8" class="c-external" data-animate="node" style="--step:12" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="external" class="semantic-sigil s-external" transform="translate(862.25 54) scale(0.6875)">
             <rect x="2.5" y="5" width="8.5" height="8" rx="1.5"/>
             <path d="M8 2.5h5.5V8M13.5 2.5 7.5 8.5"/>
           </g>
-          <text data-node-label="" data-detail-anchor="" x="936.5" y="76" class="t-primary" font-size="13.3" font-weight="600" text-anchor="middle">Data room</text>
-        <text data-detail="context" x="936.5" y="92" class="t-muted" font-size="10.5" text-anchor="middle">~100 files</text>
+          <text data-node-label="" data-detail-anchor="" x="916.25" y="76" class="t-primary" font-size="13.3" font-weight="600" text-anchor="middle">Data room</text>
+        <text data-detail="context" x="916.25" y="92" class="t-muted" font-size="10.5" text-anchor="middle">~100 files</text>
         </g>
 
         <g id="node-jev" data-node-id="jev" data-node-label="TypeSafe Jev" tabindex="0" role="button" aria-label="Focus TypeSafe Jev, /v1/systemone · probabilities, Architecture component" aria-pressed="false" data-node-kind="cloud" data-node-sublabel="/v1/systemone · probabilities" data-node-context="Architecture component">
           <title>TypeSafe Jev · /v1/systemone · probabilities · Architecture component</title>
-          <rect x="654" y="1280" width="191" height="60" rx="8" class="c-mask"/>
-          <rect x="654" y="1280" width="191" height="60" rx="8" class="c-cloud" data-animate="node" style="--step:8" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="cloud" class="semantic-sigil s-cloud" transform="translate(660 1286) scale(0.6875)">
+          <rect x="657.75" y="1280" width="191" height="60" rx="8" class="c-mask"/>
+          <rect x="657.75" y="1280" width="191" height="60" rx="8" class="c-cloud" data-animate="node" style="--step:8" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="cloud" class="semantic-sigil s-cloud" transform="translate(663.75 1286) scale(0.6875)">
             <path d="M4.3 12.5h7.3a2.4 2.4 0 0 0 .2-4.8 4 4 0 0 0-7.5-1.3A3.1 3.1 0 0 0 4.3 12.5Z"/>
           </g>
-          <text data-node-label="" data-detail-anchor="" x="749.5" y="1308" class="t-primary" font-size="14" font-weight="600" text-anchor="middle">TypeSafe Jev</text>
-        <text data-detail="context" x="749.5" y="1324" class="t-muted" font-size="10.5" text-anchor="middle">/v1/systemone · probabilities</text>
+          <text data-node-label="" data-detail-anchor="" x="753.25" y="1308" class="t-primary" font-size="14" font-weight="600" text-anchor="middle">TypeSafe Jev</text>
+        <text data-detail="context" x="753.25" y="1324" class="t-muted" font-size="10.5" text-anchor="middle">/v1/systemone · probabilities</text>
         </g>
 
         <g id="node-pinecone" data-node-id="pinecone" data-node-label="Pinecone" tabindex="0" role="button" aria-label="Focus Pinecone, lanesure-clauses · llama-text-embed-v2, Architecture component" aria-pressed="false" data-node-kind="cloud" data-node-sublabel="lanesure-clauses · llama-text-embed-v2" data-node-context="Architecture component">
           <title>Pinecone · lanesure-clauses · llama-text-embed-v2 · Architecture component</title>
-          <rect x="909" y="1280" width="248" height="60" rx="8" class="c-mask"/>
-          <rect x="909" y="1280" width="248" height="60" rx="8" class="c-cloud" data-animate="node" style="--step:12" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="cloud" class="semantic-sigil s-cloud" transform="translate(915 1286) scale(0.6875)">
+          <rect x="912.75" y="1280" width="248" height="60" rx="8" class="c-mask"/>
+          <rect x="912.75" y="1280" width="248" height="60" rx="8" class="c-cloud" data-animate="node" style="--step:12" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="cloud" class="semantic-sigil s-cloud" transform="translate(918.75 1286) scale(0.6875)">
             <path d="M4.3 12.5h7.3a2.4 2.4 0 0 0 .2-4.8 4 4 0 0 0-7.5-1.3A3.1 3.1 0 0 0 4.3 12.5Z"/>
           </g>
-          <text data-node-label="" data-detail-anchor="" x="1033" y="1308" class="t-primary" font-size="14" font-weight="600" text-anchor="middle">Pinecone</text>
-        <text data-detail="context" x="1033" y="1324" class="t-muted" font-size="10.5" text-anchor="middle">lanesure-clauses · llama-text-embed-v2</text>
+          <text data-node-label="" data-detail-anchor="" x="1036.75" y="1308" class="t-primary" font-size="14" font-weight="600" text-anchor="middle">Pinecone</text>
+        <text data-detail="context" x="1036.75" y="1324" class="t-muted" font-size="10.5" text-anchor="middle">lanesure-clauses · llama-text-embed-v2</text>
         </g>
 
-        <g id="node-sarvam" data-node-id="sarvam" data-node-label="Sarvam AI" tabindex="0" role="button" aria-label="Focus Sarvam AI, Saaras v4 · Bulbul v4 Flash, Architecture component" aria-pressed="false" data-node-kind="cloud" data-node-sublabel="Saaras v4 · Bulbul v4 Flash" data-node-context="Architecture component">
-          <title>Sarvam AI · Saaras v4 · Bulbul v4 Flash · Architecture component</title>
-          <rect x="1221" y="1280" width="179" height="60" rx="8" class="c-mask"/>
-          <rect x="1221" y="1280" width="179" height="60" rx="8" class="c-cloud" data-animate="node" style="--step:5" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="cloud" class="semantic-sigil s-cloud" transform="translate(1227 1286) scale(0.6875)">
+        <g id="node-sarvam" data-node-id="sarvam" data-node-label="Sarvam AI" tabindex="0" role="button" aria-label="Focus Sarvam AI, Saaras · Bulbul · glm5.3-flash LLM, Architecture component" aria-pressed="false" data-node-kind="cloud" data-node-sublabel="Saaras · Bulbul · glm5.3-flash LLM" data-node-context="Architecture component">
+          <title>Sarvam AI · Saaras · Bulbul · glm5.3-flash LLM · Architecture component</title>
+          <rect x="1224.75" y="1280" width="223" height="60" rx="8" class="c-mask"/>
+          <rect x="1224.75" y="1280" width="223" height="60" rx="8" class="c-cloud" data-animate="node" style="--step:5" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="cloud" class="semantic-sigil s-cloud" transform="translate(1230.75 1286) scale(0.6875)">
             <path d="M4.3 12.5h7.3a2.4 2.4 0 0 0 .2-4.8 4 4 0 0 0-7.5-1.3A3.1 3.1 0 0 0 4.3 12.5Z"/>
           </g>
-          <text data-node-label="" data-detail-anchor="" x="1310.5" y="1308" class="t-primary" font-size="14" font-weight="600" text-anchor="middle">Sarvam AI</text>
-        <text data-detail="context" x="1310.5" y="1324" class="t-muted" font-size="10.5" text-anchor="middle">Saaras v4 · Bulbul v4 Flash</text>
+          <text data-node-label="" data-detail-anchor="" x="1336.25" y="1308" class="t-primary" font-size="14" font-weight="600" text-anchor="middle">Sarvam AI</text>
+        <text data-detail="context" x="1336.25" y="1324" class="t-muted" font-size="10.5" text-anchor="middle">Saaras · Bulbul · glm5.3-flash LLM</text>
         </g>
 
         <!-- Connection labels -->
         <g data-detail="context" data-edge-from="people" data-edge-to="ui" data-edge-label="type · speak" data-edge-key="0" data-edge-id="people-ui">
-          <rect x="456.4" y="135" width="67.6" height="14" rx="3" class="c-mask"/>
-          <text x="490.2" y="145" class="t-edge-default" font-size="10" font-weight="500" textLength="63.599999999999994" lengthAdjust="spacingAndGlyphs" text-anchor="middle">type · speak</text>
+          <rect x="460.15" y="135" width="67.6" height="14" rx="3" class="c-mask"/>
+          <text x="493.95" y="145" class="t-edge-default" font-size="10" font-weight="500" textLength="63.599999999999994" lengthAdjust="spacingAndGlyphs" text-anchor="middle">type · speak</text>
         </g>
         <g data-detail="context" data-edge-from="ui" data-edge-to="ask" data-edge-label="JSON · audio" data-edge-key="1" data-edge-id="ui-ask">
-          <rect x="366.7" y="257" width="67.6" height="14" rx="3" class="c-mask"/>
-          <text x="400.5" y="267" class="t-edge-emphasis" font-size="10" font-weight="500" textLength="63.599999999999994" lengthAdjust="spacingAndGlyphs" text-anchor="middle">JSON · audio</text>
+          <rect x="629.2" y="250" width="67.6" height="14" rx="3" class="c-mask"/>
+          <text x="663" y="260" class="t-edge-emphasis" font-size="10" font-weight="500" textLength="63.599999999999994" lengthAdjust="spacingAndGlyphs" text-anchor="middle">JSON · audio</text>
         </g>
         <g data-detail="context" data-edge-from="scorer" data-edge-to="ask" data-edge-label="53 questions" data-edge-key="2" data-edge-id="scorer-ask">
-          <rect x="550.225" y="272" width="67.6" height="14" rx="3" class="c-mask"/>
-          <text x="584.025" y="282" class="t-edge-default" font-size="10" font-weight="500" textLength="63.599999999999994" lengthAdjust="spacingAndGlyphs" text-anchor="middle">53 questions</text>
+          <rect x="736.5" y="214" width="67.6" height="14" rx="3" class="c-mask"/>
+          <text x="770.3" y="224" class="t-edge-default" font-size="10" font-weight="500" textLength="63.599999999999994" lengthAdjust="spacingAndGlyphs" text-anchor="middle">53 questions</text>
         </g>
         <g data-detail="context" data-edge-from="ask" data-edge-to="voice" data-edge-label="/voice" data-edge-key="3" data-edge-id="ask-voice">
-          <rect x="208.6" y="400" width="38.8" height="14" rx="3" class="c-mask"/>
-          <text x="228" y="410" class="t-edge-default" font-size="10" font-weight="500" textLength="34.8" lengthAdjust="spacingAndGlyphs" text-anchor="middle">/voice</text>
+          <rect x="478.1" y="400" width="38.8" height="14" rx="3" class="c-mask"/>
+          <text x="497.5" y="410" class="t-edge-default" font-size="10" font-weight="500" textLength="34.8" lengthAdjust="spacingAndGlyphs" text-anchor="middle">/voice</text>
         </g>
         <g data-detail="context" data-edge-from="voice" data-edge-to="sarvam" data-edge-label="STT · TTS" data-edge-key="4" data-edge-id="voice-sarvam">
-          <rect x="100" y="932" width="53.199999999999996" height="14" rx="3" class="c-mask"/>
-          <text x="126.6" y="942" class="t-edge-dashed" font-size="10" font-weight="500" textLength="49.199999999999996" lengthAdjust="spacingAndGlyphs" text-anchor="middle">STT · TTS</text>
+          <rect x="371.29999999999995" y="547.5" width="53.199999999999996" height="14" rx="3" class="c-mask"/>
+          <text x="397.9" y="557.5" class="t-edge-dashed" font-size="10" font-weight="500" textLength="49.199999999999996" lengthAdjust="spacingAndGlyphs" text-anchor="middle">STT · TTS</text>
         </g>
         <g data-detail="context" data-edge-from="ask" data-edge-to="memory" data-edge-label="/ask" data-edge-key="5" data-edge-id="ask-memory">
-          <rect x="430" y="421" width="30" height="14" rx="3" class="c-mask"/>
-          <text x="445" y="431" class="t-edge-emphasis" font-size="10" font-weight="500" text-anchor="middle">/ask</text>
+          <rect x="631.9" y="421" width="30" height="14" rx="3" class="c-mask"/>
+          <text x="646.9" y="431" class="t-edge-emphasis" font-size="10" font-weight="500" text-anchor="middle">/ask</text>
         </g>
         <g data-detail="context" data-edge-from="memory" data-edge-to="judge" data-edge-label="carried slots" data-edge-key="6" data-edge-id="memory-judge">
-          <rect x="322.1" y="549" width="72.4" height="14" rx="3" class="c-mask"/>
-          <text x="358.3" y="559" class="t-edge-emphasis" font-size="10" font-weight="500" textLength="68.4" lengthAdjust="spacingAndGlyphs" text-anchor="middle">carried slots</text>
+          <rect x="591.5999999999999" y="549" width="72.4" height="14" rx="3" class="c-mask"/>
+          <text x="627.8" y="559" class="t-edge-emphasis" font-size="10" font-weight="500" textLength="68.4" lengthAdjust="spacingAndGlyphs" text-anchor="middle">carried slots</text>
         </g>
         <g data-detail="context" data-edge-from="judge" data-edge-to="jev" data-edge-label="fan-out · 20 s" data-edge-key="7" data-edge-id="judge-jev">
-          <rect x="560" y="1105.75" width="77.2" height="14" rx="3" class="c-mask"/>
-          <text x="598.6" y="1115.75" class="t-edge-dashed" font-size="10" font-weight="500" textLength="73.2" lengthAdjust="spacingAndGlyphs" text-anchor="middle">fan-out · 20 s</text>
+          <rect x="401.775" y="600" width="77.2" height="14" rx="3" class="c-mask"/>
+          <text x="440.375" y="610" class="t-edge-dashed" font-size="10" font-weight="500" textLength="73.2" lengthAdjust="spacingAndGlyphs" text-anchor="middle">fan-out · 20 s</text>
         </g>
         <g data-detail="context" data-edge-from="judge" data-edge-to="guard" data-edge-label="intent · flags" data-edge-key="8" data-edge-id="judge-guard">
-          <rect x="317.29999999999995" y="677" width="77.2" height="14" rx="3" class="c-mask"/>
-          <text x="355.9" y="687" class="t-edge-emphasis" font-size="10" font-weight="500" textLength="73.2" lengthAdjust="spacingAndGlyphs" text-anchor="middle">intent · flags</text>
+          <rect x="578.75" y="677" width="77.2" height="14" rx="3" class="c-mask"/>
+          <text x="617.35" y="687" class="t-edge-emphasis" font-size="10" font-weight="500" textLength="73.2" lengthAdjust="spacingAndGlyphs" text-anchor="middle">intent · flags</text>
         </g>
-        <g data-detail="context" data-edge-from="guard" data-edge-to="post" data-edge-label="decline" data-edge-key="9" data-edge-id="guard-decline">
-          <rect x="294" y="933" width="43.6" height="14" rx="3" class="c-mask"/>
-          <text x="315.8" y="943" class="t-edge-security" font-size="10" font-weight="500" textLength="39.6" lengthAdjust="spacingAndGlyphs" text-anchor="middle">decline</text>
+        <g data-detail="context" data-edge-from="guard" data-edge-to="compose" data-edge-label="decline" data-edge-key="9" data-edge-id="guard-decline">
+          <rect x="742.575" y="823" width="43.6" height="14" rx="3" class="c-mask"/>
+          <text x="764.375" y="833" class="t-edge-security" font-size="10" font-weight="500" textLength="39.6" lengthAdjust="spacingAndGlyphs" text-anchor="middle">decline</text>
         </g>
         <g data-detail="context" data-edge-from="guard" data-edge-to="rules" data-edge-label="claim task" data-edge-key="10" data-edge-id="guard-rules">
-          <rect x="329.5" y="805" width="58" height="14" rx="3" class="c-mask"/>
-          <text x="358.5" y="815" class="t-edge-default" font-size="10" font-weight="500" textLength="54" lengthAdjust="spacingAndGlyphs" text-anchor="middle">claim task</text>
+          <rect x="141.5" y="784" width="58" height="14" rx="3" class="c-mask"/>
+          <text x="170.5" y="794" class="t-edge-default" font-size="10" font-weight="500" textLength="54" lengthAdjust="spacingAndGlyphs" text-anchor="middle">claim task</text>
         </g>
         <g data-detail="context" data-edge-from="guard" data-edge-to="sql" data-edge-label="count" data-edge-key="11" data-edge-id="guard-sql">
-          <rect x="493.75" y="772" width="34" height="14" rx="3" class="c-mask"/>
-          <text x="510.75" y="782" class="t-edge-default" font-size="10" font-weight="500" text-anchor="middle">count</text>
+          <rect x="518" y="813" width="34" height="14" rx="3" class="c-mask"/>
+          <text x="535" y="823" class="t-edge-default" font-size="10" font-weight="500" text-anchor="middle">count</text>
         </g>
         <g data-detail="context" data-edge-from="guard" data-edge-to="retrieve" data-edge-label="doc question" data-edge-key="12" data-edge-id="guard-retrieve">
-          <rect x="800.2" y="770" width="67.6" height="14" rx="3" class="c-mask"/>
-          <text x="834" y="780" class="t-edge-default" font-size="10" font-weight="500" textLength="63.599999999999994" lengthAdjust="spacingAndGlyphs" text-anchor="middle">doc question</text>
+          <rect x="594.562913907284" y="805" width="67.6" height="14" rx="3" class="c-mask"/>
+          <text x="628.362913907284" y="815" class="t-edge-default" font-size="10" font-weight="500" textLength="63.599999999999994" lengthAdjust="spacingAndGlyphs" text-anchor="middle">doc question</text>
         </g>
         <g data-detail="context" data-edge-from="rules" data-edge-to="tables" data-edge-label="rates · limits" data-edge-key="13" data-edge-id="rules-tables">
-          <rect x="420.5" y="921" width="77.2" height="14" rx="3" class="c-mask"/>
-          <text x="459.1" y="931" class="t-edge-default" font-size="10" font-weight="500" textLength="73.2" lengthAdjust="spacingAndGlyphs" text-anchor="middle">rates · limits</text>
+          <rect x="208.4" y="948" width="77.2" height="14" rx="3" class="c-mask"/>
+          <text x="247" y="958" class="t-edge-default" font-size="10" font-weight="500" textLength="73.2" lengthAdjust="spacingAndGlyphs" text-anchor="middle">rates · limits</text>
         </g>
         <g data-detail="context" data-edge-from="rules" data-edge-to="db" data-edge-label="claim + items" data-edge-key="14" data-edge-id="rules-db">
-          <rect x="205.60000000000002" y="1086" width="72.4" height="14" rx="3" class="c-mask"/>
-          <text x="241.8" y="1096" class="t-edge-default" font-size="10" font-weight="500" textLength="68.4" lengthAdjust="spacingAndGlyphs" text-anchor="middle">claim + items</text>
+          <rect x="85.1" y="1094" width="72.4" height="14" rx="3" class="c-mask"/>
+          <text x="121.3" y="1104" class="t-edge-default" font-size="10" font-weight="500" textLength="68.4" lengthAdjust="spacingAndGlyphs" text-anchor="middle">claim + items</text>
         </g>
         <g data-detail="context" data-edge-from="sql" data-edge-to="db" data-edge-label="SELECT" data-edge-key="15" data-edge-id="sql-db">
-          <rect x="492.20000000000005" y="1078" width="38.8" height="14" rx="3" class="c-mask"/>
-          <text x="511.6" y="1088" class="t-edge-default" font-size="10" font-weight="500" textLength="34.8" lengthAdjust="spacingAndGlyphs" text-anchor="middle">SELECT</text>
+          <rect x="258.20000000000005" y="1059" width="38.8" height="14" rx="3" class="c-mask"/>
+          <text x="277.6" y="1069" class="t-edge-default" font-size="10" font-weight="500" textLength="34.8" lengthAdjust="spacingAndGlyphs" text-anchor="middle">SELECT</text>
         </g>
         <g data-detail="context" data-edge-from="retrieve" data-edge-to="index" data-edge-label="BM25" data-edge-key="16" data-edge-id="retrieve-index">
-          <rect x="864" y="933" width="30" height="14" rx="3" class="c-mask"/>
-          <text x="879" y="943" class="t-edge-default" font-size="10" font-weight="500" text-anchor="middle">BM25</text>
+          <rect x="749.25" y="920" width="30" height="14" rx="3" class="c-mask"/>
+          <text x="764.25" y="930" class="t-edge-default" font-size="10" font-weight="500" text-anchor="middle">BM25</text>
         </g>
         <g data-detail="context" data-edge-from="retrieve" data-edge-to="pinecone" data-edge-label="dense" data-edge-key="17" data-edge-id="retrieve-pinecone">
-          <rect x="986" y="1222.5" width="34" height="14" rx="3" class="c-mask"/>
-          <text x="1003" y="1232.5" class="t-edge-dashed" font-size="10" font-weight="500" text-anchor="middle">dense</text>
+          <rect x="804.4375" y="870" width="34" height="14" rx="3" class="c-mask"/>
+          <text x="821.4375" y="880" class="t-edge-dashed" font-size="10" font-weight="500" text-anchor="middle">dense</text>
         </g>
         <g data-detail="context" data-edge-from="rules" data-edge-to="compose" data-edge-label="amount" data-edge-key="18" data-edge-id="rules-compose">
-          <rect x="341.70000000000005" y="933" width="38.8" height="14" rx="3" class="c-mask"/>
-          <text x="361.1" y="943" class="t-edge-default" font-size="10" font-weight="500" textLength="34.8" lengthAdjust="spacingAndGlyphs" text-anchor="middle">amount</text>
+          <rect x="353.35" y="1098" width="38.8" height="14" rx="3" class="c-mask"/>
+          <text x="372.75" y="1108" class="t-edge-default" font-size="10" font-weight="500" textLength="34.8" lengthAdjust="spacingAndGlyphs" text-anchor="middle">amount</text>
         </g>
         <g data-detail="context" data-edge-from="sql" data-edge-to="compose" data-edge-label="rows" data-edge-key="19" data-edge-id="sql-compose">
-          <rect x="496.75" y="901" width="30" height="14" rx="3" class="c-mask"/>
-          <text x="511.75" y="911" class="t-edge-default" font-size="10" font-weight="500" text-anchor="middle">rows</text>
+          <rect x="569" y="976" width="30" height="14" rx="3" class="c-mask"/>
+          <text x="584" y="986" class="t-edge-default" font-size="10" font-weight="500" text-anchor="middle">rows</text>
         </g>
-        <g data-detail="context" data-edge-from="retrieve" data-edge-to="compose" data-edge-label="deciding clause" data-edge-key="20" data-edge-id="retrieve-compose">
-          <rect x="622.25" y="1060" width="82" height="14" rx="3" class="c-mask"/>
-          <text x="663.25" y="1070" class="t-edge-default" font-size="10" font-weight="500" textLength="78" lengthAdjust="spacingAndGlyphs" text-anchor="middle">deciding clause</text>
+        <g data-detail="context" data-edge-from="compose" data-edge-to="ask" data-edge-label="answer · value · sources" data-edge-key="20" data-edge-id="compose-ask">
+          <rect x="806.8363636363631" y="1065.6666666666656" width="125.19999999999999" height="14" rx="3" class="c-mask"/>
+          <text x="869.4363636363631" y="1075.6666666666656" class="t-edge-emphasis" font-size="10" font-weight="500" textLength="121.19999999999999" lengthAdjust="spacingAndGlyphs" text-anchor="middle">answer · value · sources</text>
         </g>
-
-        <g data-detail="context" data-edge-from="post" data-edge-to="ask" data-edge-label="answer · value · sources" data-edge-key="22" data-edge-id="post-ask">
-          <rect x="152.33636363636356" y="733" width="125.19999999999999" height="14" rx="3" class="c-mask"/>
-          <text x="214.93636363636355" y="743" class="t-edge-emphasis" font-size="10" font-weight="500" textLength="121.19999999999999" lengthAdjust="spacingAndGlyphs" text-anchor="middle">answer · value · sources</text>
+        <g data-detail="context" data-edge-from="room" data-edge-to="ingest" data-edge-label="files" data-edge-key="21" data-edge-id="room-ingest">
+          <rect x="876.25" y="214" width="34" height="14" rx="3" class="c-mask"/>
+          <text x="893.25" y="224" class="t-edge-default" font-size="10" font-weight="500" text-anchor="middle">files</text>
         </g>
-        <g data-detail="context" data-edge-from="room" data-edge-to="ingest" data-edge-label="files" data-edge-key="23" data-edge-id="room-ingest">
-          <rect x="777.75" y="418" width="34" height="14" rx="3" class="c-mask"/>
-          <text x="794.75" y="428" class="t-edge-default" font-size="10" font-weight="500" text-anchor="middle">files</text>
+        <g data-detail="context" data-edge-from="ingest" data-edge-to="index" data-edge-label="chunks" data-edge-key="22" data-edge-id="ingest-index">
+          <rect x="820.7" y="677" width="38.8" height="14" rx="3" class="c-mask"/>
+          <text x="840.1" y="687" class="t-edge-default" font-size="10" font-weight="500" textLength="34.8" lengthAdjust="spacingAndGlyphs" text-anchor="middle">chunks</text>
         </g>
-        <g data-detail="context" data-edge-from="media" data-edge-to="ingest" data-edge-label="verified text" data-edge-key="24" data-edge-id="media-ingest">
-          <rect x="560.5999999999999" y="421" width="72.4" height="14" rx="3" class="c-mask"/>
-          <text x="596.8" y="431" class="t-edge-default" font-size="10" font-weight="500" textLength="68.4" lengthAdjust="spacingAndGlyphs" text-anchor="middle">verified text</text>
+        <g data-detail="context" data-edge-from="ingest" data-edge-to="tables" data-edge-label="rules" data-edge-key="23" data-edge-id="ingest-tables">
+          <rect x="580" y="272" width="34" height="14" rx="3" class="c-mask"/>
+          <text x="597" y="282" class="t-edge-default" font-size="10" font-weight="500" text-anchor="middle">rules</text>
         </g>
-        <g data-detail="context" data-edge-from="ingest" data-edge-to="index" data-edge-label="chunks" data-edge-key="25" data-edge-id="ingest-index">
-          <rect x="803.6" y="526" width="38.8" height="14" rx="3" class="c-mask"/>
-          <text x="823" y="536" class="t-edge-default" font-size="10" font-weight="500" textLength="34.8" lengthAdjust="spacingAndGlyphs" text-anchor="middle">chunks</text>
+        <g data-detail="context" data-edge-from="ingest" data-edge-to="pinecone" data-edge-label="upsert once" data-edge-key="24" data-edge-id="ingest-pinecone">
+          <rect x="1049.75" y="815" width="62.8" height="14" rx="3" class="c-mask"/>
+          <text x="1081.15" y="825" class="t-edge-dashed" font-size="10" font-weight="500" textLength="58.8" lengthAdjust="spacingAndGlyphs" text-anchor="middle">upsert once</text>
         </g>
-        <g data-detail="context" data-edge-from="ingest" data-edge-to="tables" data-edge-label="rules" data-edge-key="26" data-edge-id="ingest-tables">
-          <rect x="682.25" y="748.9767441860449" width="34" height="14" rx="3" class="c-mask"/>
-          <text x="699.25" y="758.9767441860449" class="t-edge-default" font-size="10" font-weight="500" text-anchor="middle">rules</text>
+        <g data-detail="context" data-edge-from="retrieve" data-edge-to="generate" data-edge-label="top clauses" data-edge-key="25" data-edge-id="retrieve-generate">
+          <rect x="594.2" y="933" width="62.8" height="14" rx="3" class="c-mask"/>
+          <text x="625.6" y="943" class="t-edge-default" font-size="10" font-weight="500" textLength="58.8" lengthAdjust="spacingAndGlyphs" text-anchor="middle">top clauses</text>
         </g>
-        <g data-detail="context" data-edge-from="ingest" data-edge-to="pinecone" data-edge-label="upsert once" data-edge-key="27" data-edge-id="ingest-pinecone">
-          <rect x="854.35" y="486" width="62.8" height="14" rx="3" class="c-mask"/>
-          <text x="885.75" y="496" class="t-edge-dashed" font-size="10" font-weight="500" textLength="58.8" lengthAdjust="spacingAndGlyphs" text-anchor="middle">upsert once</text>
+        <g data-detail="context" data-edge-from="generate" data-edge-to="sarvam" data-edge-label="draft" data-edge-key="26" data-edge-id="generate-sarvam">
+          <rect x="962.375" y="1030" width="34" height="14" rx="3" class="c-mask"/>
+          <text x="979.375" y="1040" class="t-edge-dashed" font-size="10" font-weight="500" text-anchor="middle">draft</text>
+        </g>
+        <g data-detail="context" data-edge-from="generate" data-edge-to="compose" data-edge-label="checked answer" data-edge-key="27" data-edge-id="generate-compose">
+          <rect x="600.8" y="1061" width="77.2" height="14" rx="3" class="c-mask"/>
+          <text x="639.4" y="1071" class="t-edge-default" font-size="10" font-weight="500" textLength="73.2" lengthAdjust="spacingAndGlyphs" text-anchor="middle">checked answer</text>
         </g>
 
         <!-- Boundary labels (foreground masks keep routes out of titles) -->
         <g data-graph-role="structural-frame-label" data-composition-frame-id="0" data-composition-frame-kind="region" data-composition-frame-label="Cloud Run container">
-          <rect data-graph-role="structural-frame-label-mask" x="52" y="313" width="115.90968881935481" height="17" rx="3" class="c-mask"/>
-          <text data-boundary-label="" x="56" y="326.2903235806452" class="t-cloud" font-size="9.29032358064516" font-weight="600">Cloud Run container</text>
+          <rect data-graph-role="structural-frame-label-mask" x="52" y="313" width="119.44001139999999" height="17" rx="3" class="c-mask"/>
+          <text data-boundary-label="" x="56" y="326.600001" class="t-cloud" font-size="9.600000999999999" font-weight="600">Cloud Run container</text>
         </g>
 
         <!-- Legend -->
         <g data-legend="" data-legend-bridge="">
-          <text x="40" y="1388" class="t-primary" font-size="12" font-weight="650">Legend</text>
-          <g data-legend-semantic-kind="frontend" data-legend-kind="frontend" data-legend-label="Frontend" data-legend-x="40" data-legend-baseline="1408" data-legend-width="93">
-            <rect x="40" y="1399" width="16" height="10" rx="2.5" class="c-frontend" stroke-width="1"/>
-            <text x="62" y="1408" class="t-muted" font-size="10" font-weight="500">Frontend</text>
+          <text x="40" y="1372" class="t-primary" font-size="12" font-weight="650">Legend</text>
+          <g data-legend-semantic-kind="frontend" data-legend-kind="frontend" data-legend-label="Frontend" data-legend-x="40" data-legend-baseline="1392" data-legend-width="93">
+            <rect x="40" y="1383" width="16" height="10" rx="2.5" class="c-frontend" stroke-width="1"/>
+            <text x="62" y="1392" class="t-muted" font-size="10" font-weight="500">Frontend</text>
           </g>
-          <g data-legend-semantic-kind="backend" data-legend-kind="backend" data-legend-label="Backend" data-legend-x="155" data-legend-baseline="1408" data-legend-width="87">
-            <rect x="155" y="1399" width="16" height="10" rx="2.5" class="c-backend" stroke-width="1"/>
-            <text x="177" y="1408" class="t-muted" font-size="10" font-weight="500">Backend</text>
+          <g data-legend-semantic-kind="backend" data-legend-kind="backend" data-legend-label="Backend" data-legend-x="155" data-legend-baseline="1392" data-legend-width="87">
+            <rect x="155" y="1383" width="16" height="10" rx="2.5" class="c-backend" stroke-width="1"/>
+            <text x="177" y="1392" class="t-muted" font-size="10" font-weight="500">Backend</text>
           </g>
-          <g data-legend-semantic-kind="database" data-legend-kind="database" data-legend-label="Database" data-legend-x="264" data-legend-baseline="1408" data-legend-width="93">
-            <rect x="264" y="1399" width="16" height="10" rx="2.5" class="c-database" stroke-width="1"/>
-            <text x="286" y="1408" class="t-muted" font-size="10" font-weight="500">Database</text>
+          <g data-legend-semantic-kind="database" data-legend-kind="database" data-legend-label="Database" data-legend-x="264" data-legend-baseline="1392" data-legend-width="93">
+            <rect x="264" y="1383" width="16" height="10" rx="2.5" class="c-database" stroke-width="1"/>
+            <text x="286" y="1392" class="t-muted" font-size="10" font-weight="500">Database</text>
           </g>
-          <g data-legend-semantic-kind="cloud" data-legend-kind="cloud" data-legend-label="Cloud" data-legend-x="379" data-legend-baseline="1408" data-legend-width="74">
-            <rect x="379" y="1399" width="16" height="10" rx="2.5" class="c-cloud" stroke-width="1"/>
-            <text x="401" y="1408" class="t-muted" font-size="10" font-weight="500">Cloud</text>
+          <g data-legend-semantic-kind="cloud" data-legend-kind="cloud" data-legend-label="Cloud" data-legend-x="379" data-legend-baseline="1392" data-legend-width="74">
+            <rect x="379" y="1383" width="16" height="10" rx="2.5" class="c-cloud" stroke-width="1"/>
+            <text x="401" y="1392" class="t-muted" font-size="10" font-weight="500">Cloud</text>
           </g>
-          <g data-legend-semantic-kind="security" data-legend-kind="security" data-legend-label="Security" data-legend-x="475" data-legend-baseline="1408" data-legend-width="93">
-            <rect x="475" y="1399" width="16" height="10" rx="2.5" class="c-security" stroke-width="1"/>
-            <text x="497" y="1408" class="t-muted" font-size="10" font-weight="500">Security</text>
+          <g data-legend-semantic-kind="security" data-legend-kind="security" data-legend-label="Security" data-legend-x="475" data-legend-baseline="1392" data-legend-width="93">
+            <rect x="475" y="1383" width="16" height="10" rx="2.5" class="c-security" stroke-width="1"/>
+            <text x="497" y="1392" class="t-muted" font-size="10" font-weight="500">Security</text>
           </g>
-          <g data-legend-semantic-kind="external" data-legend-kind="external" data-legend-label="External" data-legend-x="590" data-legend-baseline="1408" data-legend-width="93">
-            <rect x="590" y="1399" width="16" height="10" rx="2.5" class="c-external" stroke-width="1"/>
-            <text x="612" y="1408" class="t-muted" font-size="10" font-weight="500">External</text>
+          <g data-legend-semantic-kind="external" data-legend-kind="external" data-legend-label="External" data-legend-x="590" data-legend-baseline="1392" data-legend-width="93">
+            <rect x="590" y="1383" width="16" height="10" rx="2.5" class="c-external" stroke-width="1"/>
+            <text x="612" y="1392" class="t-muted" font-size="10" font-weight="500">External</text>
           </g>
         </g>
       </svg>
@@ -6987,9 +6977,9 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
           <h3>AI only where needed</h3>
         </div>
         <ul>
-          <li>Jev skipped on clear routes; one fan-out request for open questions, 20 s cap</li>
-          <li>Pinecone dense search fused with BM25 by RRF</li>
-          <li>Sarvam voice in and out; no model writes answers</li>
+          <li>Jev: intent, declines, deciding clause; warm keep-alive, 20 s cap</li>
+          <li>LLM (Sarvam glm5.3-flash) drafts document answers; code checks citations and numbers</li>
+          <li>Amounts, approvers and dates are computed in code, never generated</li>
         </ul>
       </div>
 
