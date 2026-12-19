@@ -7,7 +7,7 @@ An assistant for LaneSure's own-damage claims desk. Customers, claims executives
 | | |
 |---|---|
 | Live assistant | [https://fde-academy-hackathon-ragnarok-71906693212.asia-south1.run.app/ui](https://fde-academy-hackathon-ragnarok-71906693212.asia-south1.run.app/ui) to try it with voice, [/docs](https://fde-academy-hackathon-ragnarok-71906693212.asia-south1.run.app/docs) for the API, `POST https://fde-academy-hackathon-ragnarok-71906693212.asia-south1.run.app/ask` |
-| Video walkthrough | [Watch the 9 min 52 s walkthrough](https://drive.google.com/file/d/1NehTwPY6GyfUzJHyIhEqzutrzQ-8OQij/view?usp=drivesdk) |
+| Video walkthrough | [Watch the 9 min 52 s walkthrough](https://drive.google.com/file/d/1kUtufsP6N0WXVNt1vIsJUHQM2Np1Fg2T/view) |
 | Presentation (Google Slides) | [Open the 18-slide deck](https://docs.google.com/presentation/d/1jHFmklK6ysczQoTa6Z9v4MguV15LLqhUrosv6Q96v-I/view) |
 | Team | **Odin's Ledger**: Ashadeepa Debnath ([@Ashadeepa](https://github.com/Ashadeepa)), Divakaran Ramu, Sajitha Sivan, Nisad Ghogre (see [TEAM.md](TEAM.md)) |
 
