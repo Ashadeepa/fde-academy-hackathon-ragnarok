@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "9a869902-c8a7-47dd-a609-7a3e7a09530d",
+  "status": "current",
+  "command": "deliver",
+  "type": "architecture",
+  "input": "/Users/ashadeepa/Documents/Projects/fde-academy-hackathon-ragnarok/docs/architecture/deployment/candidate.json",
+  "output": "/Users/ashadeepa/Documents/Projects/fde-academy-hackathon-ragnarok/docs/architecture/deployment/deployment.html",
+  "specification": {
+    "sha256": "78948278e60bba73c0c392c13a23fdeeb1b815ffc249bbe7b6e429751d361abe",
+    "bytes": 3798
+  },
+  "artifact": {
+    "sha256": "191ec0f76695fec92ad06941d7c4de5a448e151b3c49e5f5f9154d2ebd6944e6",
+    "bytes": 949981
+  }
+}

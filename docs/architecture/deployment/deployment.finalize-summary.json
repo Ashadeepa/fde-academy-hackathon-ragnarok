@@ -1,0 +1,51 @@
+{
+  "schemaVersion": 1,
+  "ok": true,
+  "command": "finalize",
+  "status": "pass",
+  "type": "architecture",
+  "quality": "showcase",
+  "specification": {
+    "path": "/Users/ashadeepa/Documents/Projects/fde-academy-hackathon-ragnarok/docs/architecture/deployment/candidate.json",
+    "sha256": "78948278e60bba73c0c392c13a23fdeeb1b815ffc249bbe7b6e429751d361abe",
+    "bytes": 3798
+  },
+  "artifact": {
+    "path": "/Users/ashadeepa/Documents/Projects/fde-academy-hackathon-ragnarok/docs/architecture/deployment/deployment.html",
+    "sha256": "191ec0f76695fec92ad06941d7c4de5a448e151b3c49e5f5f9154d2ebd6944e6",
+    "bytes": 949981
+  },
+  "gates": {
+    "validate": "pass",
+    "deliver": "pass",
+    "check": "pass",
+    "browser-check": "pass"
+  },
+  "diagnostics": [],
+  "diagnosticSummary": {
+    "total": 0,
+    "shown": 0,
+    "truncated": false
+  },
+  "evidence": {
+    "receipt": "/Users/ashadeepa/Documents/Projects/fde-academy-hackathon-ragnarok/docs/architecture/deployment/deployment.finalize.json",
+    "summaryReceipt": "/Users/ashadeepa/Documents/Projects/fde-academy-hackathon-ragnarok/docs/architecture/deployment/deployment.finalize-summary.json",
+    "browserCheckReceipt": "/Users/ashadeepa/Documents/Projects/fde-academy-hackathon-ragnarok/docs/architecture/deployment/deployment.browser-check.json"
+  },
+  "update": {
+    "status": "current",
+    "installedVersion": "3.3.5",
+    "availableVersion": "3.3.5",
+    "releaseNotes": null,
+    "checkedAt": "2026-12-18T17:54:07.071Z",
+    "source": "cache",
+    "noticeRequired": false,
+    "noticeText": null
+  },
+  "visualReview": "not-requested",
+  "durationMs": 3224,
+  "browserCheck": {
+    "requested": true,
+    "ran": true
+  }
+}

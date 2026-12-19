@@ -1,0 +1,46 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "LaneSure claims assistant: deployment on Cloud Run",
+    "output": "docs/architecture/deployment/deployment.html",
+    "quality_profile": "showcase",
+    "locale": "en"
+  },
+  "layout": { "mode": "grid", "cols": 5, "cellW": 180, "cellH": 66, "gapX": 52, "gapY": 60, "origin": [40, 40] },
+  "components": [
+    { "id": "env", "type": "security", "label": "Secrets", "sublabel": "env vars · not in image or repo", "row": 0, "col": 2 },
+    { "id": "judges", "type": "external", "label": "Judges · users", "sublabel": "browser · mobile · voice", "icon": "person", "row": 0, "col": 3 },
+    { "id": "scorer", "type": "external", "label": "Scorer", "sublabel": "tools/runner.py", "row": 0, "col": 4 },
+
+    { "id": "repo", "type": "external", "label": "GitHub repo", "sublabel": "Ashadeepa/fde-academy-…", "row": 1, "col": 0 },
+    { "id": "build", "type": "cloud", "label": "Cloud Build", "sublabel": "Dockerfile · python:3.12-slim", "row": 1, "col": 1 },
+    { "id": "registry", "type": "cloud", "label": "Artifact Registry", "sublabel": "container image", "row": 1, "col": 2 },
+    { "id": "run", "type": "backend", "label": "Cloud Run service", "sublabel": "asia-south1 · 1–3 instances", "emphasis": true, "explanation": "fde-academy-hackathon-ragnarok. 2 vCPU, 2 GiB, CPU boost, CPU always allocated so the Jev keep-alive works. Public HTTPS. FastAPI serves /ask, /voice, /health and /ui; the data room is baked into the image.", "row": 1, "col": 3 },
+
+    { "id": "jev", "type": "cloud", "label": "TypeSafe Jev", "sublabel": "judgments", "row": 2, "col": 1 },
+    { "id": "pinecone", "type": "cloud", "label": "Pinecone", "sublabel": "dense vectors", "row": 2, "col": 2 },
+    { "id": "sarvam", "type": "cloud", "label": "Sarvam AI", "sublabel": "voice · LLM answers", "row": 2, "col": 3 },
+    { "id": "redis", "type": "database", "label": "Upstash Redis", "sublabel": "conversation memory", "row": 2, "col": 4 }
+  ],
+  "boundaries": [
+    { "kind": "region", "label": "Google Cloud project", "wraps": ["build", "registry", "run"] }
+  ],
+  "connections": [
+    { "id": "repo-build", "from": "repo", "to": "build", "label": "gcloud run deploy --source", "variant": "emphasis" },
+    { "id": "build-registry", "from": "build", "to": "registry", "label": "push", "variant": "emphasis" },
+    { "id": "registry-run", "from": "registry", "to": "run", "label": "revision", "variant": "emphasis" },
+    { "id": "env-run", "from": "env", "to": "run", "label": "at deploy", "variant": "security" },
+    { "id": "judges-run", "from": "judges", "to": "run", "label": "HTTPS" },
+    { "id": "scorer-run", "from": "scorer", "to": "run", "label": "POST /ask" },
+    { "id": "run-jev", "from": "run", "to": "jev", "label": "judge", "variant": "dashed" },
+    { "id": "run-pinecone", "from": "run", "to": "pinecone", "label": "search", "variant": "dashed" },
+    { "id": "run-sarvam", "from": "run", "to": "sarvam", "label": "voice · LLM", "variant": "dashed" },
+    { "id": "run-redis", "from": "run", "to": "redis", "label": "memory", "variant": "dashed" }
+  ],
+  "cards": [
+    { "dot": "cyan", "title": "Deploy", "items": ["gcloud run deploy --source builds the Dockerfile in Cloud Build", "poppler installed for PDF tables; pure-Python fallback if missing", "Redeploy after code changes; the live URL stays the same"] },
+    { "dot": "emerald", "title": "Run", "items": ["Public HTTPS service in asia-south1", "1 instance always warm, up to 3 under load", "Memory in Upstash, so any instance serves any turn"] },
+    { "dot": "rose", "title": "Safety", "items": ["Keys are env vars set at deploy, never in the image or repo", "Database opened read-only", "Startup self-check reports /health rules_ok"] }
+  ]
+}

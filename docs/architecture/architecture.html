@@ -63,7 +63,7 @@
   <h1>LaneSure claims assistant: architecture</h1>
   <p class="lede">Jev makes the judgments (what is being asked, whether to decline, which clause decides it) and returns probabilities, never prose. Code owns every lookup, rule, rupee and sentence, so the same question always gets the same answer and the same sources.</p>
 
-  <p class="lede"><a href="blocks/architecture.html">Architecture blocks</a> · <a href="archify/lanesure-assistant.html">Detailed diagram (Archify)</a> · <a href="techstack/techstack.html">Tech stack</a> · <a href="ragnarok_system_architecture_mermaid.html">Flowchart view (Mermaid)</a> · <a href="architecture.txt">Component tree (archify)</a></p>
+  <p class="lede"><a href="blocks/architecture.html">Architecture blocks</a> · <a href="archify/lanesure-assistant.html">Detailed diagram (Archify)</a> · <a href="techstack/techstack.html">Tech stack</a> · <a href="deployment/deployment.html">Deployment (Cloud Run)</a> · <a href="ragnarok_system_architecture_mermaid.html">Flowchart view (Mermaid)</a> · <a href="architecture.txt">Component tree (archify)</a></p>
   <div class="legend">
     <span><i class="sw" style="border-color:var(--jev);background:var(--jev-bg)"></i>Jev judgment (TypeSafe System One)</span>
     <span><i class="sw" style="border-color:var(--code);background:var(--code-bg)"></i>Deterministic code</span>
@@ -92,7 +92,7 @@
 
       <div class="step"><div class="num">1</div>
         <div class="box code"><b>Entity extraction and memory <span class="tag">code</span></b>
-          <small>Regex for claim, policy, garage and staff IDs, dates, rupee amounts and cities. The conversation_id keeps the last claim, policy and garage, so "And how much will it pay?" resolves.</small></div></div>
+          <small>Regex for claim, policy, garage and staff IDs, dates, rupee amounts and cities. The conversation_id keeps the last claim, policy and garage, so "And how much will it pay?" resolves. Memory is scoped to role, user and conversation, and stored in <b style="display:inline">Upstash Redis</b> (2 h TTL), so any Cloud Run instance can serve any turn; it falls back to in-process memory if Redis is down.</small></div></div>
       <div class="down">↓</div>
 
       <div class="step"><div class="num">2</div>
@@ -153,9 +153,10 @@
         <div class="box jev"><b>TypeSafe Jev</b><small>api.typesafe.ai/v1/systemone. Choice and Noul with probabilities; no text generation; warm keep-alive</small></div>
         <div class="box data"><b>Pinecone</b><small>Index lanesure-clauses, integrated embedding llama-text-embed-v2</small></div>
         <div class="box"><b>Sarvam AI</b><small>Saaras v4 speech in, Bulbul v4 Flash speech out, glm5.3-flash LLM for answer drafts</small></div>
+        <div class="box data"><b>Upstash Redis</b><small>Conversation memory over REST. Keys scoped by role, user and conversation, 2 h TTL, automatic fallback to in-process memory</small></div>
         <div class="box data"><b>SQLite claims DB</b><small>mode=ro, 9 tables</small></div>
         <div class="box data"><b>Data room</b><small>About 100 files</small></div>
-        <div class="box"><b>Whisper (Groq)</b><small>Optional audio fallback</small></div>
+        <div class="box"><b>Whisper (Groq)</b><small>Optional audio fallback when Sarvam is not set</small></div>
       </div>
       <div class="lane" style="margin-bottom:14px">
         <h2>Index artifacts · committed</h2>
@@ -236,7 +237,7 @@
 ├─┬ OFFLINE  ·  app/ingest.py
 │ ├── Text loaders: pdftotext / pypdf · docx XML (tracked changes kept apart) · openpyxl formulas + hidden sheets · chardet CSV · PDFs via pdftotext or pypdf layout fallback; startup self-check that rule tables parsed (/health rules_ok)
 │ ├── Media: scans, handwriting, chat screenshot, table image → transcribed once into media cache
-│ ├── Audio: helpline WAV → Whisper (Groq) → media cache
+│ ├── Audio: helpline WAV → Sarvam Saaras (Groq Whisper as fallback) → media cache
 │ ├── Protected: SIU PDF opened at runtime only with SIU_PDF_PASSWORD env, manager requests only
 │ ├── Damaged / illegible: recorded as unreadable (manual 2.8), never guessed
 │ ├── Quarantine: _archive, DRAFT, other insurers, facilities notice → indexed with status, never a rule

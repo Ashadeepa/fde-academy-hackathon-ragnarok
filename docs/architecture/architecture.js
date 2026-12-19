@@ -76,7 +76,7 @@ const GRAPH = {
   "OFFLINE  ·  app/ingest.py": [
     "Text loaders: pdftotext / pypdf · docx XML (tracked changes kept apart) · openpyxl formulas + hidden sheets · chardet CSV · PDFs via pdftotext or pypdf layout fallback; startup self-check that rule tables parsed (/health rules_ok)",
     "Media: scans, handwriting, chat screenshot, table image → transcribed once into media cache",
-    "Audio: helpline WAV → Whisper (Groq) → media cache",
+    "Audio: helpline WAV → Sarvam Saaras (Groq Whisper as fallback) → media cache",
     "Protected: SIU PDF opened at runtime only with SIU_PDF_PASSWORD env, manager requests only",
     "Damaged / illegible: recorded as unreadable (manual 2.8), never guessed",
     "Quarantine: _archive, DRAFT, other insurers, facilities notice → indexed with status, never a rule",

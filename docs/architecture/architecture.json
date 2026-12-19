@@ -220,7 +220,7 @@
           "nodes": []
         },
         {
-          "label": "Audio: helpline WAV → Whisper (Groq) → media cache",
+          "label": "Audio: helpline WAV → Sarvam Saaras (Groq Whisper as fallback) → media cache",
           "nodes": []
         },
         {

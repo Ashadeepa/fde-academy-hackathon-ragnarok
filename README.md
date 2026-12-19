@@ -18,7 +18,7 @@ An assistant for LaneSure's own-damage claims desk. Customers, claims executives
 
 ## How it works
 
-Diagrams: [architecture blocks](docs/architecture/blocks/architecture.html) · [detailed (Archify)](docs/architecture/archify/lanesure-assistant.html) · [tech stack](docs/architecture/techstack/techstack.html) · [one page with legend](docs/architecture/architecture.html) · [flowchart (Mermaid)](docs/architecture/ragnarok_system_architecture_mermaid.html) · [component tree](docs/architecture/architecture.txt)
+Diagrams: [architecture blocks](docs/architecture/blocks/architecture.html) · [detailed (Archify)](docs/architecture/archify/lanesure-assistant.html) · [tech stack](docs/architecture/techstack/techstack.html) · [deployment](docs/architecture/deployment/deployment.html) · [one page with legend](docs/architecture/architecture.html) · [flowchart (Mermaid)](docs/architecture/ragnarok_system_architecture_mermaid.html) · [component tree](docs/architecture/architecture.txt)
 
 ```mermaid
 flowchart LR
