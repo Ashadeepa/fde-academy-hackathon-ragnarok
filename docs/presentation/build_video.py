@@ -10,8 +10,8 @@ import subprocess
 D = os.path.dirname(os.path.abspath(__file__))
 V = os.path.join(D, "video")
 os.makedirs(V, exist_ok=True)
-N = 17
-VOICE_SLIDE = 12
+N = 18
+VOICE_SLIDE = 13
 LEAD, TAIL = 0.35, 0.6
 
 
