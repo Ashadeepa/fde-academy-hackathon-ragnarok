@@ -109,7 +109,7 @@ def voice_tts(req: Speak):
 def health():
     kb = ASSISTANT.kb
     return {"ok": True, "chunks": len(kb.chunks), "wordings": sorted(kb.wordings), "circulars": len(kb.circulars),
-            "unreadable": sorted(kb.unreadable), "jev": jev.status(), "voice": "sarvam" if voice.enabled() else "browser", "rules_ok": not _PROBLEMS, "rule_problems": _PROBLEMS}
+            "unreadable": sorted(kb.unreadable), "jev": jev.status(), "voice": "sarvam" if voice.enabled() else "browser", "memory": ASSISTANT.memory.status(), "rules_ok": not _PROBLEMS, "rule_problems": _PROBLEMS}
 
 
 @app.get("/ui")
