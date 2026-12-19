@@ -28,7 +28,7 @@ if os.path.exists(_ENV):
 
 from fastapi import FastAPI, File, Form, HTTPException, UploadFile  # noqa: E402
 from fastapi.responses import FileResponse, RedirectResponse, Response  # noqa: E402
-from pydantic import BaseModel  # noqa: E402
+from pydantic import BaseModel, Field  # noqa: E402
 
 import jev  # noqa: E402
 import voice  # noqa: E402
@@ -37,6 +37,9 @@ from assistant import Assistant  # noqa: E402
 DATA_DIR = os.environ.get("DATA_DIR", os.path.join(APP_DIR, "..", "data"))
 _t = time.time()
 ASSISTANT = Assistant(DATA_DIR)
+_PROBLEMS = ASSISTANT.kb.health_check()
+for _p in _PROBLEMS:
+    print(f"WARNING rule table not parsed: {_p}")
 print(f"indexed {len(ASSISTANT.kb.chunks)} chunks from {DATA_DIR} in {time.time() - _t:.1f}s; Jev {'on' if jev.enabled() else 'off (keyword fallback)'}")
 
 jev.start_keepalive()  # warm the Jev connection in the background; the first cold connection is slow
@@ -49,8 +52,11 @@ class User(BaseModel):
     role: str
 
 
+MAX_QUESTION = int(os.environ.get("MAX_QUESTION_CHARS", 2000))
+
+
 class Ask(BaseModel):
-    question: str
+    question: str = Field(min_length=1, max_length=MAX_QUESTION)  # an oversized or empty prompt is rejected with 422
     user: User
     conversation_id: str | None = None
 
@@ -103,7 +109,7 @@ def voice_tts(req: Speak):
 def health():
     kb = ASSISTANT.kb
     return {"ok": True, "chunks": len(kb.chunks), "wordings": sorted(kb.wordings), "circulars": len(kb.circulars),
-            "unreadable": sorted(kb.unreadable), "jev": jev.status(), "voice": "sarvam" if voice.enabled() else "browser"}
+            "unreadable": sorted(kb.unreadable), "jev": jev.status(), "voice": "sarvam" if voice.enabled() else "browser", "rules_ok": not _PROBLEMS, "rule_problems": _PROBLEMS}
 
 
 @app.get("/ui")

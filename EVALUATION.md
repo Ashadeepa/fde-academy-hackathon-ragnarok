@@ -49,3 +49,20 @@ A second measured change was the calculator. Before exception E4 was applied, 81
 | + Pinecone hybrid (RRF) | 10% | **50%** |
 
 Dense search helps most where wording differs; recall@1 stays low on this set, which is why Jev reranks the shortlist.
+
+## 6. QA catalogue (Ragnarok_Critical_QA_Test_Catalogue.xlsx)
+
+A tester ran the official checks on a machine without poppler and logged failures (A2, A3, A4, B4, D2, D3, E6, RAG-09): B4 gave ₹42,000 instead of ₹35,970, tyres lost 0%, towing was ₹1,500 instead of ₹2,500. Cause: without `pdftotext`, the fallback PDF reader lost the table columns, so Schedule A and the endorsement register parsed empty and every rate became 0%.
+
+Fixes, all in `eval/test_catalogue.py` (46 checks, passing with and without `pdftotext`):
+
+| Issue | Fix |
+|---|---|
+| Tables empty without poppler | pypdf layout mode as the fallback; startup self-check; `/health` shows `rules_ok` and any table that failed to parse |
+| Claim IDs could be probed (SEC-02) | A customer gets the same refusal for another person's claim and for a claim that does not exist |
+| Role came only from the request body (SEC-07) | Staff roles are checked against the `staff` table and lowered if the record does not give them; unknown roles mean customer |
+| Missing or negative item costs (CAL-08) | No amount is given; the answer names the bad items |
+| Manager asks for a fraud flag (SEC-06) | Managers get yes or no; everyone else is declined |
+| Oversized or empty question (API-05) | Rejected with 422 (`MAX_QUESTION_CHARS`, default 2000) |
+
+Also covered: malformed JSON, provider failure, SQL-like input, write attempts, completed-month and wording-version boundaries, the exact 75% total-loss boundary, and 30 parallel requests with no context mixing. Docker build and restart (NFR-03, NFR-04) are checked manually at deployment.

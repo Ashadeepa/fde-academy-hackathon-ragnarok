@@ -77,6 +77,11 @@ def pdf_text(path: str, layout: bool = True) -> str:
         r = PdfReader(path, strict=False)
         if r.is_encrypted:
             return ""
+        if layout:  # pure-Python fallback that keeps table columns, so the rules parse without poppler installed
+            try:
+                return "\n".join((p.extract_text(extraction_mode="layout") or "") for p in r.pages)
+            except TypeError:  # older pypdf without layout mode
+                pass
         return "\n".join((p.extract_text() or "") for p in r.pages)
     except Exception:
         return ""
@@ -722,6 +727,33 @@ class KB:
                 self.add(rel, "whole file", text, dtype, status)
         else:
             self.add(rel, "whole file", text, dtype, status)
+
+    def health_check(self) -> list[str]:
+        """What a correct parse must contain. A non-empty result means a rule table failed to parse, and amounts
+        would be wrong; it is logged loudly at startup and shown on /health."""
+        problems = []
+        if not self.wordings:
+            problems.append("no policy wordings parsed")
+        for v, w in sorted(self.wordings.items()):
+            if not w.get("schedule_a") or "tyre" not in w["schedule_a"] or "plastic" not in w["schedule_a"]:
+                problems.append(f"wording v{v}: Schedule A rates not parsed")
+            if len(w.get("metal_by_months", [])) < 6:
+                problems.append(f"wording v{v}: metal depreciation-by-age bands not parsed")
+            if len(w.get("deductible", [])) < 2:
+                problems.append(f"wording v{v}: Schedule B deductibles not parsed")
+            if not w.get("intimation"):
+                problems.append(f"wording v{v}: clause F1 intimation limit not parsed")
+        if not self.manual.get("endorsements"):
+            problems.append("manual Annexure C endorsements not parsed")
+        if not self.manual.get("towing") or not self.manual.get("metro_cities"):
+            problems.append("manual towing limits or Metro City list not parsed")
+        if not self.sop.get("exec_limit"):
+            problems.append("SOP approval limits not parsed")
+        if not self.labour or not self.labour.get("rates"):
+            problems.append("labour rate card not parsed")
+        if not self.garage_register.get("garages"):
+            problems.append("network garage register not parsed")
+        return problems
 
     # ------------------------------------------------ lookups used by the rules engine
 

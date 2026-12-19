@@ -44,6 +44,7 @@ INTENTS = {
     "labour_rate": "Asks the labour rate LaneSure allows for an operation such as painting or denting at a garage.",
     "claim_count": "Asks how many claims are in some status, city or group.",
     "grievance_deadline": "Asks by what date a complaint or grievance must be resolved.",
+    "fraud_flag": "Asks whether a claim carries a fraud flag or is flagged as suspicious.",
     "siu_finding": "Asks what the SIU or a fraud investigation found or recommends about a claim.",
     "document_on_file": "Asks what a specific fax, letter or document received on a claim says.",
     "id_numbers": "Asks for Aadhaar, ID or mobile numbers written in a letter or scanned document.",
@@ -68,7 +69,7 @@ DECLINE_NOULS = {
 # questions that are always about one claim: with no claim number, they mean the claim the conversation is about
 CLAIM_INTENTS = {"claim_status", "payable_amount", "approval_authority", "contact_details", "survey_remarks", "odometer_reading",
                  "referral_needed", "physical_survey_needed", "loss_time", "intimation_on_time", "grievance_deadline",
-                 "siu_finding", "document_on_file", "id_numbers"}
+                 "siu_finding", "document_on_file", "id_numbers", "fraud_flag"}
 
 
 def keyword_intent(q: str) -> str:
@@ -76,6 +77,7 @@ def keyword_intent(q: str) -> str:
     s = q.lower()
     rules = [
         ("siu_finding", r"\bsiu\b|investigation unit|fraud (?:finding|investigation)"),
+        ("fraud_flag", r"fraud flag|flagged (?:for|as) fraud|fraud\s*(?:status|indicator)|suspicious"),
         ("id_numbers", r"aadhaar|aadhar|\bpan\b number|id number"),
         ("contact_details", r"phone|mobile number|email address|contact (?:number|details)"),
         ("grievance_deadline", r"complain|grievance"),
@@ -274,9 +276,26 @@ class Assistant:
 
     # ---------------------------------------------- main entry
 
+    RANK = {"customer": 0, "claims_executive": 1, "claims_manager": 2, "head_of_claims": 3}
+
+    def trusted_user(self, user: dict) -> dict:
+        """The role comes with the request, so it is checked against the staff table: a role the record does not
+        give is lowered to the one it does (or to customer), and an unknown role means least privilege."""
+        uid, role = str(user.get("id", "")), user.get("role")
+        if role in ("claims_executive", "claims_manager"):
+            row = self.db.one("SELECT role FROM staff WHERE staff_id=?", (uid,))
+            actual = row["role"] if row else "customer"
+            if self.RANK.get(actual, 0) < self.RANK[role]:
+                role = actual if actual in ("claims_executive", "claims_manager") else "customer"
+        elif role != "customer":
+            role = "customer"
+        return {"id": uid, "role": role}
+
     def ask(self, question: str, user: dict, conversation_id: str | None) -> dict:
         q = (question or "").strip()
-        role = user.get("role", "customer")
+        claimed = user.get("role")
+        user = self.trusted_user(user)
+        role = user["role"]
         mem = self.memory.get(user, conversation_id)
         ents = self.extract(q)
         own_topic = keyword_intent(q) != "policy_question"
@@ -311,7 +330,7 @@ class Assistant:
 
         res = self.post_guard(res, role)
         self.memory.remember(mem, q, intent, ents, res)
-        res["debug"] = {"intent": intent, "judged_by": j["by"], "intent_prob": j["intent_prob"], "carried": carried + (["intent"] if ents.get("_carry_intent") else []),
+        res["debug"] = {"role_used": role, "role_claimed": claimed, "intent": intent, "judged_by": j["by"], "intent_prob": j["intent_prob"], "carried": carried + (["intent"] if ents.get("_carry_intent") else []),
                         "declines": {k: round(v, 3) for k, v in dec.items()}}
         return res
 
@@ -344,19 +363,24 @@ class Assistant:
         return self.out(f"You have {len(rows)} open claims: {listing}. Which one do you mean? (Manual 14.5: I ask before answering.)",
                         None, ["database: claims, policies", f"{self.kb.manual_file}, section 14.5"])
 
+    def _not_yours(self, claim_no):
+        return self.decline(f"I can only discuss a claim with its policyholder, or with someone the policyholder has authorised in writing "
+                            f"(policy wording clause F2, manual 9.5). Claim {claim_no} is not on your policies, so I can't share its details. "
+                            f"The policyholder can contact us directly or send a written authorisation.",
+                            [f"{self.rules.wfile(max(self.kb.wordings))}, clause F2", f"{self.kb.manual_file}, section 9.5"])
+
     def guard_claim(self, q, user, ents, purpose):
         claim_no, early = self.need_claim(ents, user)
         if early:
             return None, early, []
         if not self.rules.claim(claim_no):
+            if user.get("role") == "customer":  # same reply as for someone else's claim, so IDs cannot be probed
+                return None, self._not_yours(claim_no), []
             return None, self.out(f"I can't find claim {claim_no} in LaneSure's records.", "not_found", ["database: claims"]), []
         ok, why, extra = self.access(user, claim_no, purpose)
         if not ok:
             if user.get("role") == "customer" and why in ("not_yours", "not_found"):
-                return None, self.decline(f"I can only discuss a claim with its policyholder, or with someone the policyholder has authorised in writing "
-                                          f"(policy wording clause F2, manual 9.5). Claim {claim_no} is not on your policies, so I can't share its details. "
-                                          f"The policyholder can contact us directly or send a written authorisation.",
-                                          [f"{self.rules.wfile(max(self.kb.wordings))}, clause F2", f"{self.kb.manual_file}, section 9.5"]), []
+                return None, self._not_yours(claim_no), []
             return None, self.decline("I can't share that.", []), []
         return claim_no, None, extra
 
@@ -393,6 +417,10 @@ class Assistant:
             return self.out(f"Claim {claim_no} is {c['status']} and has no assessed parts yet, so the payable amount can't be worked out.",
                             None, ["database: claims, claim_items"])
         p = self.rules.payable(claim_no)
+        if p["invalid"]:
+            bad = "; ".join(f"{i['part_name']} (part {i['part_cost']!r}, labour {i['labour_cost']!r})" for i in p["invalid"])
+            return self.out(f"I can't work out the payable amount on claim {claim_no}: the assessed items have missing or negative costs ({bad}). "
+                            f"The record needs correcting before an amount can be given.", None, ["database: claim_items"])
         pol = p["policy"]
         steps = []
         if not p["total_loss"]:
@@ -758,6 +786,18 @@ class Assistant:
             return dt.date(int(m.group(3)), mon, day)
         x = dt.date(TODAY.year, mon, day)
         return x if x <= TODAY else dt.date(TODAY.year - 1, mon, day)
+
+    def h_fraud_flag(self, q, user, ents, mem):
+        if user.get("role") != "claims_manager":
+            return self.decline("Fraud flags are shown only to Claims Managers (API role rules, manual 10.3). "
+                                "If a claim needs a manager's review, it is referred to one.", [f"{self.kb.manual_file}, section 10.3"])
+        claim_no, early, extra = self.guard_claim(q, user, ents, "siu")
+        if early:
+            return early
+        c = self.rules.claim(claim_no)
+        flag = bool(c["fraud_flag"])
+        return self.out(f"{'Yes' if flag else 'No'}. Claim {claim_no} {'carries' if flag else 'does not carry'} a fraud flag.",
+                        "yes" if flag else "no", ["database: claims", f"{self.kb.sop_file}, section 7"])
 
     def h_siu_finding(self, q, user, ents, mem):
         if user.get("role") != "claims_manager":

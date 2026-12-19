@@ -147,6 +147,10 @@ class Rules:
                 notes.append(f"Nil Depreciation does not apply: this is claim {pos} in the policy year ({', '.join(counted[:pos - 1])} came first), and N3 covers only the first two, so Schedule A applies in full.")
         lines, parts_net, labour, consumables, gross = [], 0.0, 0, 0, 0
         excluded = []
+        invalid = [it for it in items if any(not isinstance(it[k], (int, float)) or it[k] < 0 for k in ("part_cost", "labour_cost"))]
+        if invalid:  # missing or negative costs: flag the record, never compute a misleading amount
+            return {"claim": c, "policy": pol, "version": v, "invalid": invalid, "amount": None, "lines": [], "excluded": [],
+                    "notes": [], "sources": ["database: claim_items"], "total_loss": False, "age_months": age, "addons": sorted(addons)}
         if c["cause"] == "flood_engine" and "EP" not in addons:
             # Exception E4: water damage to the engine is excluded unless Engine Protect is in force
             excluded = [it for it in items if it["category"] == "engine"]
@@ -204,7 +208,7 @@ class Rules:
         sources.append("database: claims, claim_items, policies")
         return {"claim": c, "policy": pol, "version": v, "age_months": age, "lines": lines, "excluded": excluded, "parts_net": round(parts_net),
                 "labour": labour, "consumables": consumables, "consumables_paid": cons_paid, "compulsory": comp,
-                "voluntary": vol, "total_loss": total_loss, "repair_cost": repair_cost, "amount": amount,
+                "voluntary": vol, "invalid": [], "total_loss": total_loss, "repair_cost": repair_cost, "amount": amount,
                 "addons": sorted(addons), "zd_applies": zd_applies, "notes": notes, "sources": sources}
 
     # ------------------------------------------------ approval authority (SOP 5, manual 8)
