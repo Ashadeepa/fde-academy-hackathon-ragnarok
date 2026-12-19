@@ -44,7 +44,9 @@ print(f"indexed {len(ASSISTANT.kb.chunks)} chunks from {DATA_DIR} in {time.time(
 
 jev.start_keepalive()  # warm the Jev connection in the background; the first cold connection is slow
 
-app = FastAPI(title="LaneSure claims assistant", description="Ask about LaneSure motor policies and claims. Jev judges, code computes.")
+app = FastAPI(title="LaneSure claims assistant · Odin's Ledger",
+              description="Ask about LaneSure motor policies and claims. Jev judges, code computes. "
+                          "Team Odin's Ledger: Ashadeepa Debnath, Divakaran Ramu, Sajitha Sivan, Nisad Ghogre. RAGnarök, FDE Academy Founding Summit.")
 
 
 class User(BaseModel):
