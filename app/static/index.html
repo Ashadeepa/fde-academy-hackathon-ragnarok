@@ -372,6 +372,20 @@ function micState(state) {
     : state === "transcribing" ? "Transcribing…" : "";
 }
 
+async function toWav(blob) {
+  const ac = new (window.AudioContext || window.webkitAudioContext)({ sampleRate: 16000 });
+  const d = (await ac.decodeAudioData(await blob.arrayBuffer())).getChannelData(0);
+  ac.close();
+  const v = new DataView(new ArrayBuffer(44 + d.length * 2));
+  const tag = (o, s) => { for (let i = 0; i < s.length; i++) v.setUint8(o + i, s.charCodeAt(i)); };
+  tag(0, "RIFF"); v.setUint32(4, 36 + d.length * 2, true); tag(8, "WAVEfmt ");
+  v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+  v.setUint32(24, 16000, true); v.setUint32(28, 32000, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true);
+  tag(36, "data"); v.setUint32(40, d.length * 2, true);
+  for (let i = 0; i < d.length; i++) v.setInt16(44 + i * 2, Math.max(-1, Math.min(1, d[i])) * 32767, true);
+  return new Blob([v], { type: "audio/wav" });
+}
+
 async function startSarvam() {
   const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
   chunks = [];
@@ -382,7 +396,10 @@ async function startSarvam() {
     listening = false; clearTimeout(stopTimer);
     micState("transcribing");
     const fd = new FormData();
-    fd.append("file", new Blob(chunks, { type: recorder.mimeType || "audio/webm" }), "question.webm");
+    const raw = new Blob(chunks, { type: recorder.mimeType || "audio/webm" });
+    // Sarvam rejects the browser's streamed WebM/MP4 with a 502, so send 16 kHz mono WAV instead.
+    try { fd.append("file", await toWav(raw), "question.wav"); }
+    catch (e) { fd.append("file", raw, "question.webm"); }
     try {
       const r = await fetch("/voice/stt", { method: "POST", body: fd });
       const j = await r.json();
