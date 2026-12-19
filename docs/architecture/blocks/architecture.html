@@ -6283,8 +6283,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
           <path data-edge-from="scorer" data-edge-to="api" data-edge-label="POST /ask" data-edge-key="2" data-edge-id="scorer-api" data-composition-points="488,100;488,174;160,174" data-composition-crossover="halo" data-composition-independent="true" d="M 488 100 L 488 166 Q 488 174 480 174 L 160 174" class="a-default" data-animate="edge" style="--step:2" stroke-width="1.5" marker-end="url(#arrowhead)"/>
         </g>
         <g data-graph-role="automatic-crossover" style="--step:3">
-          <path data-graph-role="automatic-crossover-underlay" d="M 160 202 L 1128 202 Q 1136 202 1136 210 L 1136 276" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="api" data-edge-to="sarvam" data-edge-label="voice" data-edge-key="3" data-edge-id="api-sarvam" data-composition-points="160,202;1136,202;1136,276" data-composition-crossover="halo" data-composition-independent="true" d="M 160 202 L 1128 202 Q 1136 202 1136 210 L 1136 276" class="a-dashed" data-animate="edge" style="--step:3" stroke-width="1.5" marker-end="url(#arrowhead-dashed)"/>
+          <path data-graph-role="automatic-crossover-underlay" d="M 107 218 L 107 239 Q 107 247 115 247 L 1172 247 Q 1180 247 1180 255 L 1180 276" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="api" data-edge-to="sarvam" data-edge-label="voice" data-edge-key="3" data-edge-id="api-sarvam" data-composition-points="107,218;107,247;1180,247;1180,276" data-composition-crossover="halo" data-composition-independent="true" d="M 107 218 L 107 239 Q 107 247 115 247 L 1172 247 Q 1180 247 1180 255 L 1180 276" class="a-dashed" data-animate="edge" style="--step:3" stroke-width="1.5" marker-end="url(#arrowhead-dashed)"/>
         </g>
         <g data-graph-role="automatic-crossover" style="--step:4">
           <path data-graph-role="automatic-crossover-underlay" d="M 91.95 218 L 91.95 276" fill="none" stroke="var(--mask)" stroke-width="5.8" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
@@ -6337,6 +6337,10 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         <g data-graph-role="automatic-crossover" style="--step:16">
           <path data-graph-role="automatic-crossover-underlay" d="M 1024 306 L 1120 306" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
           <path data-edge-from="compose" data-edge-to="sarvam" data-edge-label="draft" data-edge-key="16" data-edge-id="compose-sarvam" data-composition-points="1024,306;1120,306" data-composition-crossover="halo" data-composition-independent="true" d="M 1024 306 L 1120 306" class="a-dashed" data-animate="edge" style="--step:12" stroke-width="1.5" marker-end="url(#arrowhead-dashed)"/>
+        </g>
+        <g data-graph-role="automatic-crossover" style="--step:17">
+          <path data-graph-role="automatic-crossover-underlay" d="M 160 188 L 1120 188" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="api" data-edge-to="redis" data-edge-label="memory" data-edge-key="17" data-edge-id="memory-redis" data-composition-points="160,188;1120,188" data-composition-crossover="halo" data-composition-independent="true" d="M 160 188 L 1120 188" class="a-dashed" data-animate="edge" style="--step:12" stroke-width="1.5" marker-end="url(#arrowhead-dashed)"/>
         </g>
 
         <!-- Components -->
@@ -6537,6 +6541,17 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         <text data-detail="context" x="532" y="556" class="t-muted" font-size="10.5" text-anchor="middle">dense vectors</text>
         </g>
 
+        <g id="node-redis" data-node-id="redis" data-node-label="Upstash Redis" tabindex="0" role="button" aria-label="Focus Upstash Redis, memory · 2 h TTL, Architecture component" aria-pressed="false" data-node-kind="cloud" data-node-sublabel="memory · 2 h TTL" data-node-context="Architecture component">
+          <title>Upstash Redis · memory · 2 h TTL · Architecture component</title>
+          <rect x="1120" y="158" width="120" height="60" rx="8" class="c-mask"/>
+          <rect x="1120" y="158" width="120" height="60" rx="8" class="c-cloud" data-animate="node" style="--step:12" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="cloud" class="semantic-sigil s-cloud" transform="translate(1126 164) scale(0.6875)">
+            <path d="M4.3 12.5h7.3a2.4 2.4 0 0 0 .2-4.8 4 4 0 0 0-7.5-1.3A3.1 3.1 0 0 0 4.3 12.5Z"/>
+          </g>
+          <text data-node-label="" data-detail-anchor="" x="1180" y="186" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">Upstash Redis</text>
+        <text data-detail="context" x="1180" y="202" class="t-muted" font-size="10.5" text-anchor="middle">memory · 2 h TTL</text>
+        </g>
+
         <!-- Connection labels -->
         <g data-detail="context" data-edge-from="users" data-edge-to="ui" data-edge-label="ask" data-edge-key="0" data-edge-id="users-ui">
           <rect x="193" y="50" width="30" height="14" rx="3" class="c-mask"/>
@@ -6551,8 +6566,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
           <text x="324" y="164" class="t-edge-default" font-size="10" font-weight="500" textLength="49.199999999999996" lengthAdjust="spacingAndGlyphs" text-anchor="middle">POST /ask</text>
         </g>
         <g data-detail="context" data-edge-from="api" data-edge-to="sarvam" data-edge-label="voice" data-edge-key="3" data-edge-id="api-sarvam">
-          <rect x="1119" y="219" width="34" height="14" rx="3" class="c-mask"/>
-          <text x="1136" y="229" class="t-edge-dashed" font-size="10" font-weight="500" text-anchor="middle">voice</text>
+          <rect x="626.5" y="227" width="34" height="14" rx="3" class="c-mask"/>
+          <text x="643.5" y="237" class="t-edge-dashed" font-size="10" font-weight="500" text-anchor="middle">voice</text>
         </g>
 
 
@@ -6581,6 +6596,10 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         <g data-detail="context" data-edge-from="compose" data-edge-to="sarvam" data-edge-label="draft" data-edge-key="16" data-edge-id="compose-sarvam">
           <rect x="1055" y="286" width="34" height="14" rx="3" class="c-mask"/>
           <text x="1072" y="296" class="t-edge-dashed" font-size="10" font-weight="500" text-anchor="middle">draft</text>
+        </g>
+        <g data-detail="context" data-edge-from="api" data-edge-to="redis" data-edge-label="memory" data-edge-key="17" data-edge-id="memory-redis">
+          <rect x="620.6" y="168" width="38.8" height="14" rx="3" class="c-mask"/>
+          <text x="640" y="178" class="t-edge-dashed" font-size="10" font-weight="500" textLength="34.8" lengthAdjust="spacingAndGlyphs" text-anchor="middle">memory</text>
         </g>
 
         <!-- Boundary labels (foreground masks keep routes out of titles) -->
@@ -6837,6 +6856,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
           <li>Jev: intent, declines, which clause decides (warm keep-alive)</li>
           <li>Pinecone: meaning-based clause search</li>
           <li>Sarvam: voice, and an LLM that drafts document answers; code checks citations and numbers</li>
+          <li>Upstash Redis keeps memory across restarts and instances</li>
         </ul>
       </div>
 
@@ -6846,9 +6866,9 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
           <h3>Safety</h3>
         </div>
         <ul>
-          <li>Role filter before any query; DB is read-only</li>
-          <li>Masks phones, emails, Aadhaar</li>
-          <li>Drafts, archive, other insurers never used as rules</li>
+          <li>Role checked against the staff table; unknown role = customer</li>
+          <li>Same refusal for others&#39; and non-existent claim IDs</li>
+          <li>Fraud flag and SIU file: managers only; DB read-only; bad costs flagged</li>
         </ul>
       </div>
     </div>

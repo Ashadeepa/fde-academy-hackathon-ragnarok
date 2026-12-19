@@ -1,298 +1,312 @@
 {
- "schema_version": 1,
- "diagram_type": "architecture",
- "meta": {
-  "title": "LaneSure claims assistant: tech stack",
-  "output": "docs/architecture/techstack/techstack.html",
-  "quality_profile": "showcase",
-  "locale": "en"
- },
- "layout": {
-  "mode": "auto"
- },
- "components": [
-  {
-   "id": "user",
-   "type": "external",
-   "label": "Desk users",
-   "sublabel": "browser · mic",
-   "icon": "person"
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "LaneSure claims assistant: tech stack",
+    "output": "docs/architecture/techstack/techstack.html",
+    "quality_profile": "showcase",
+    "locale": "en"
   },
-  {
-   "id": "scorer",
-   "type": "external",
-   "label": "Scorer",
-   "sublabel": "tools/runner.py"
+  "layout": {
+    "mode": "auto"
   },
-  {
-   "id": "ui",
-   "type": "frontend",
-   "label": "HTML UI /ui",
-   "sublabel": "vanilla JS · MediaRecorder",
-   "explanation": "Single static page served by FastAPI. Records the question with MediaRecorder and plays Sarvam audio. Falls back to the Web Speech API and speechSynthesis without a Sarvam key."
-  },
-  {
-   "id": "api",
-   "type": "backend",
-   "label": "FastAPI + uvicorn",
-   "sublabel": "/ask · /voice · /health",
-   "emphasis": true
-  },
-  {
-   "id": "voice",
-   "type": "backend",
-   "label": "voice.py",
-   "sublabel": "httpx · ID normaliser"
-  },
-  {
-   "id": "assistant",
-   "type": "backend",
-   "label": "assistant.py",
-   "sublabel": "router · guard · handlers",
-   "explanation": "Entity regex, conversation memory (memory.py), the Jev judgment pass, access control, deterministic handlers and the post-guard that masks contact and Aadhaar numbers."
-  },
-  {
-   "id": "jevpy",
-   "type": "backend",
-   "label": "jev.py",
-   "sublabel": "httpx keep-alive · 20 s cap"
-  },
-  {
-   "id": "memory",
-   "type": "backend",
-   "label": "memory.py",
-   "sublabel": "scoped · TTL 2 h"
-  },
-  {
-   "id": "rules",
-   "type": "backend",
-   "label": "rules.py",
-   "sublabel": "payable C8 · approver · garages"
-  },
-  {
-   "id": "bm25",
-   "type": "backend",
-   "label": "rank-bm25 + RRF",
-   "sublabel": "fused with Pinecone"
-  },
-  {
-   "id": "genpy",
-   "type": "backend",
-   "label": "generate.py",
-   "sublabel": "LLM draft · citation + number checks"
-  },
-  {
-   "id": "ingest",
-   "type": "backend",
-   "label": "ingest.py",
-   "sublabel": "pdftotext · pypdf · openpyxl · docx XML"
-  },
-  {
-   "id": "media",
-   "type": "database",
-   "label": "media_cache.json",
-   "sublabel": "scans · images · audio by SHA-256"
-  },
-  {
-   "id": "sqlite",
-   "type": "database",
-   "label": "SQLite",
-   "sublabel": "lanesure_claims.db · mode=ro"
-  },
-  {
-   "id": "docs",
-   "type": "database",
-   "label": "Data room",
-   "sublabel": "PDF · DOCX · XLSX · CSV · MD"
-  },
-  {
-   "id": "jev",
-   "type": "cloud",
-   "label": "TypeSafe Jev",
-   "sublabel": "System One · jev-latest"
-  },
-  {
-   "id": "sarvam",
-   "type": "cloud",
-   "label": "Sarvam AI",
-   "sublabel": "Saaras · Bulbul · glm5.3-flash"
-  },
-  {
-   "id": "pinecone",
-   "type": "cloud",
-   "label": "Pinecone",
-   "sublabel": "pinecone SDK · llama-text-embed-v2"
-  }
- ],
- "boundaries": [
-  {
-   "kind": "region",
-   "label": "Docker · python:3.12-slim · Cloud Run",
-   "wraps": [
-    "api",
-    "voice",
-    "assistant",
-    "jevpy",
-    "rules",
-    "bm25",
-    "ingest",
-    "media",
-    "sqlite",
-    "docs",
-    "memory",
-    "genpy"
-   ]
-  }
- ],
- "connections": [
-  {
-   "id": "user-ui",
-   "from": "user",
-   "to": "ui",
-   "label": "type · speak"
-  },
-  {
-   "id": "ui-api",
-   "from": "ui",
-   "to": "api",
-   "label": "fetch JSON · audio",
-   "variant": "emphasis"
-  },
-  {
-   "id": "scorer-api",
-   "from": "scorer",
-   "to": "api",
-   "label": "POST /ask"
-  },
-  {
-   "id": "api-assistant",
-   "from": "api",
-   "to": "assistant",
-   "label": "/ask",
-   "variant": "emphasis"
-  },
-  {
-   "id": "api-voice",
-   "from": "api",
-   "to": "voice",
-   "label": "/voice/stt · tts"
-  },
-  {
-   "id": "voice-sarvam",
-   "from": "voice",
-   "to": "sarvam",
-   "label": "HTTPS",
-   "variant": "dashed"
-  },
-  {
-   "id": "assistant-jevpy",
-   "from": "assistant",
-   "to": "jevpy",
-   "label": "open questions only"
-  },
-  {
-   "id": "jevpy-jev",
-   "from": "jevpy",
-   "to": "jev",
-   "label": "Choice · Nouls",
-   "variant": "dashed"
-  },
-  {
-   "id": "assistant-rules",
-   "from": "assistant",
-   "to": "rules",
-   "label": "claim tasks"
-  },
-  {
-   "id": "assistant-bm25",
-   "from": "assistant",
-   "to": "bm25",
-   "label": "doc questions"
-  },
-  {
-   "id": "rules-sqlite",
-   "from": "rules",
-   "to": "sqlite",
-   "label": "SELECT"
-  },
-  {
-   "id": "ingest-docs",
-   "from": "ingest",
-   "to": "docs",
-   "label": "read at startup"
-  },
-  {
-   "id": "ingest-media",
-   "from": "ingest",
-   "to": "media",
-   "label": "verified text"
-  },
-  {
-   "id": "ingest-bm25",
-   "from": "ingest",
-   "to": "bm25",
-   "label": "clause chunks"
-  },
-  {
-   "id": "ingest-rules",
-   "from": "ingest",
-   "to": "rules",
-   "label": "rule tables"
-  },
-  {
-   "id": "assistant-memory",
-   "from": "assistant",
-   "to": "memory",
-   "label": "follow-ups"
-  },
-  {
-   "id": "bm25-pinecone",
-   "from": "bm25",
-   "to": "pinecone",
-   "label": "dense search",
-   "variant": "dashed"
-  },
-  {
-   "id": "assistant-genpy",
-   "from": "assistant",
-   "to": "genpy",
-   "label": "doc answers"
-  },
-  {
-   "id": "genpy-sarvam",
-   "from": "genpy",
-   "to": "sarvam",
-   "label": "chat completions",
-   "variant": "dashed"
-  }
- ],
- "cards": [
-  {
-   "dot": "emerald",
-   "title": "Backend",
-   "items": [
-    "Python 3.12, FastAPI, uvicorn, python-multipart, httpx",
-    "rank-bm25 + Pinecone hybrid retrieval; rules parsed from documents",
-    "SQLite read-only; conversation memory in-process"
-   ]
-  },
-  {
-   "dot": "violet",
-   "title": "AI services",
-   "items": [
-    "TypeSafe Jev for judgments only (JEV_MODE, JEV_TIMEOUT, warm keep-alive)",
-    "Pinecone integrated embedding, fused with BM25",
-    "Sarvam: voice, plus glm5.3-flash drafting document answers that code checks"
-   ]
-  },
-  {
-   "dot": "cyan",
-   "title": "Parsing and ops",
-   "items": [
-    "pdftotext (poppler), pypdf + cryptography, openpyxl",
-    "Docker on Cloud Run; keys as env vars",
-    "eval/ scripts and tools/score.py for checks"
-   ]
-  }
- ]
+  "components": [
+    {
+      "id": "user",
+      "type": "external",
+      "label": "Desk users",
+      "sublabel": "browser · mic",
+      "icon": "person"
+    },
+    {
+      "id": "scorer",
+      "type": "external",
+      "label": "Scorer",
+      "sublabel": "tools/runner.py"
+    },
+    {
+      "id": "ui",
+      "type": "frontend",
+      "label": "HTML UI /ui",
+      "sublabel": "vanilla JS · MediaRecorder",
+      "explanation": "Single static page served by FastAPI. Records the question with MediaRecorder and plays Sarvam audio. Falls back to the Web Speech API and speechSynthesis without a Sarvam key."
+    },
+    {
+      "id": "api",
+      "type": "backend",
+      "label": "FastAPI + uvicorn",
+      "sublabel": "/ask · /voice · /health",
+      "emphasis": true
+    },
+    {
+      "id": "voice",
+      "type": "backend",
+      "label": "voice.py",
+      "sublabel": "httpx · ID normaliser"
+    },
+    {
+      "id": "assistant",
+      "type": "backend",
+      "label": "assistant.py",
+      "sublabel": "router · guard · handlers",
+      "explanation": "Entity regex, conversation memory (memory.py), the Jev judgment pass, access control, deterministic handlers and the post-guard that masks contact and Aadhaar numbers."
+    },
+    {
+      "id": "jevpy",
+      "type": "backend",
+      "label": "jev.py",
+      "sublabel": "httpx keep-alive · 20 s cap"
+    },
+    {
+      "id": "memory",
+      "type": "backend",
+      "label": "memory.py",
+      "sublabel": "scoped · TTL 2 h · Redis or in-process"
+    },
+    {
+      "id": "rules",
+      "type": "backend",
+      "label": "rules.py",
+      "sublabel": "payable C8 · approver · garages"
+    },
+    {
+      "id": "bm25",
+      "type": "backend",
+      "label": "rank-bm25 + RRF",
+      "sublabel": "fused with Pinecone"
+    },
+    {
+      "id": "genpy",
+      "type": "backend",
+      "label": "generate.py",
+      "sublabel": "LLM draft · citation + number checks"
+    },
+    {
+      "id": "ingest",
+      "type": "backend",
+      "label": "ingest.py",
+      "sublabel": "pdftotext/pypdf · openpyxl · docx"
+    },
+    {
+      "id": "media",
+      "type": "database",
+      "label": "media_cache.json",
+      "sublabel": "scans · images · audio by SHA-256"
+    },
+    {
+      "id": "sqlite",
+      "type": "database",
+      "label": "SQLite",
+      "sublabel": "lanesure_claims.db · mode=ro"
+    },
+    {
+      "id": "docs",
+      "type": "database",
+      "label": "Data room",
+      "sublabel": "PDF · DOCX · XLSX · CSV · MD"
+    },
+    {
+      "id": "jev",
+      "type": "cloud",
+      "label": "TypeSafe Jev",
+      "sublabel": "System One · jev-latest"
+    },
+    {
+      "id": "sarvam",
+      "type": "cloud",
+      "label": "Sarvam AI",
+      "sublabel": "Saaras · Bulbul · glm5.3-flash"
+    },
+    {
+      "id": "pinecone",
+      "type": "cloud",
+      "label": "Pinecone",
+      "sublabel": "pinecone SDK · llama-text-embed-v2"
+    },
+    {
+      "id": "redis",
+      "type": "cloud",
+      "label": "Upstash Redis",
+      "sublabel": "REST · httpx · memory store"
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "Docker · python:3.12-slim · Cloud Run",
+      "wraps": [
+        "api",
+        "voice",
+        "assistant",
+        "jevpy",
+        "rules",
+        "bm25",
+        "ingest",
+        "media",
+        "sqlite",
+        "docs",
+        "memory",
+        "genpy"
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "id": "user-ui",
+      "from": "user",
+      "to": "ui",
+      "label": "ask"
+    },
+    {
+      "id": "ui-api",
+      "from": "ui",
+      "to": "api",
+      "label": "JSON",
+      "variant": "emphasis"
+    },
+    {
+      "id": "scorer-api",
+      "from": "scorer",
+      "to": "api",
+      "label": "POST /ask"
+    },
+    {
+      "id": "api-assistant",
+      "from": "api",
+      "to": "assistant",
+      "label": "/ask",
+      "variant": "emphasis"
+    },
+    {
+      "id": "api-voice",
+      "from": "api",
+      "to": "voice",
+      "label": "voice"
+    },
+    {
+      "id": "voice-sarvam",
+      "from": "voice",
+      "to": "sarvam",
+      "label": "HTTPS",
+      "variant": "dashed"
+    },
+    {
+      "id": "assistant-jevpy",
+      "from": "assistant",
+      "to": "jevpy",
+      "label": "open Qs"
+    },
+    {
+      "id": "jevpy-jev",
+      "from": "jevpy",
+      "to": "jev",
+      "label": "judge",
+      "variant": "dashed"
+    },
+    {
+      "id": "assistant-rules",
+      "from": "assistant",
+      "to": "rules",
+      "label": "claims"
+    },
+    {
+      "id": "assistant-bm25",
+      "from": "assistant",
+      "to": "bm25",
+      "label": "doc Q"
+    },
+    {
+      "id": "rules-sqlite",
+      "from": "rules",
+      "to": "sqlite",
+      "label": "SELECT"
+    },
+    {
+      "id": "ingest-docs",
+      "from": "ingest",
+      "to": "docs",
+      "label": "read"
+    },
+    {
+      "id": "ingest-media",
+      "from": "ingest",
+      "to": "media",
+      "label": "text"
+    },
+    {
+      "id": "ingest-bm25",
+      "from": "ingest",
+      "to": "bm25",
+      "label": "chunks"
+    },
+    {
+      "id": "ingest-rules",
+      "from": "ingest",
+      "to": "rules",
+      "label": "rules"
+    },
+    {
+      "id": "assistant-memory",
+      "from": "assistant",
+      "to": "memory",
+      "label": "slots"
+    },
+    {
+      "id": "bm25-pinecone",
+      "from": "bm25",
+      "to": "pinecone",
+      "label": "dense",
+      "variant": "dashed"
+    },
+    {
+      "id": "assistant-genpy",
+      "from": "assistant",
+      "to": "genpy",
+      "label": "answer"
+    },
+    {
+      "id": "genpy-sarvam",
+      "from": "genpy",
+      "to": "sarvam",
+      "label": "LLM",
+      "variant": "dashed"
+    },
+    {
+      "id": "memory-redis",
+      "from": "memory",
+      "to": "redis",
+      "label": "REST",
+      "variant": "dashed"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "emerald",
+      "title": "Backend",
+      "items": [
+        "Python 3.12, FastAPI, uvicorn, python-multipart, httpx",
+        "rank-bm25 + Pinecone hybrid retrieval; rules parsed from documents",
+        "SQLite read-only; conversation memory in-process"
+      ]
+    },
+    {
+      "dot": "violet",
+      "title": "AI services",
+      "items": [
+        "TypeSafe Jev for judgments only (JEV_MODE, JEV_TIMEOUT, warm keep-alive)",
+        "Pinecone integrated embedding, fused with BM25",
+        "Sarvam: voice, plus glm5.3-flash drafting document answers that code checks"
+      ]
+    },
+    {
+      "dot": "cyan",
+      "title": "Parsing and ops",
+      "items": [
+        "pdftotext (poppler), pypdf + cryptography, openpyxl",
+        "Docker on Cloud Run; keys as env vars",
+        "eval/ scripts and tools/score.py for checks",
+        "Startup rule-table self-check; /health rules_ok"
+      ]
+    }
+  ]
 }

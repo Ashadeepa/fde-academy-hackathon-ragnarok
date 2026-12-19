@@ -19,6 +19,7 @@ const GRAPH = {
   "1  Entity extraction + memory": [
     "regex: claim, policy, garage, staff IDs · dates · rupee amounts · cities",
     "memory.py: scoped to role + user + conversation, 2 h TTL; follow-ups carry claim, policy, garage, city, part, intent",
+    "memory store: Upstash Redis (REST) when configured, so conversations survive restarts and any instance can serve any turn; falls back to in-process if Redis is down",
     "2  Jev judgment pass  (one System One request, questions in parallel)",
   ],
   "2  Jev judgment pass  (one System One request, questions in parallel)": [
@@ -32,7 +33,8 @@ const GRAPH = {
     "3  Policy guard  (code, deterministic)",
   ],
   "3  Policy guard  (code, deterministic)": [
-    "RBAC: customer → own claims only · executive → masked contacts · manager → all",
+    "RBAC: customer → own claims only · executive → masked contacts · manager → all; the role in the request is checked against the staff table and lowered if the record does not give it",
+    "same refusal for others' and non-existent claim IDs (no ID probing) · missing or negative item costs flagged, no amount given · fraud flag: managers only",
     "ownership via policies.customer_id · written authorisation (manual 9.5) from the scanned letter",
     "SIU gate: manager only (manual 10.3), file opened with SIU_PDF_PASSWORD · decline paths → refused: true",
     "4  Deterministic handlers  (code owns every number)",
@@ -72,7 +74,7 @@ const GRAPH = {
     "index/media_cache.json  ·  transcripts of scans, images, audio, keyed by SHA-256",
   ],
   "OFFLINE  ·  app/ingest.py": [
-    "Text loaders: pdftotext / pypdf · docx XML (tracked changes kept apart) · openpyxl formulas + hidden sheets · chardet CSV",
+    "Text loaders: pdftotext / pypdf · docx XML (tracked changes kept apart) · openpyxl formulas + hidden sheets · chardet CSV · PDFs via pdftotext or pypdf layout fallback; startup self-check that rule tables parsed (/health rules_ok)",
     "Media: scans, handwriting, chat screenshot, table image → transcribed once into media cache",
     "Audio: helpline WAV → Whisper (Groq) → media cache",
     "Protected: SIU PDF opened at runtime only with SIU_PDF_PASSWORD env, manager requests only",
@@ -83,6 +85,7 @@ const GRAPH = {
   "EXTERNAL": [
     "TypeSafe Jev  ·  api.typesafe.ai/v1/systemone  (Choice / Noul, probabilities, no text generation)",
     "Pinecone  ·  index lanesure-clauses, integrated embedding llama-text-embed-v2",
+    "Upstash Redis  ·  conversation memory over REST, scoped keys, 2 h TTL, in-process fallback",
     "Sarvam AI  ·  Saaras v4 STT, Bulbul v4 Flash TTS, glm5.3-flash LLM for answer drafts",
     "SQLite claims DB  ·  mode=ro",
     "Data room  ·  ~100 files",

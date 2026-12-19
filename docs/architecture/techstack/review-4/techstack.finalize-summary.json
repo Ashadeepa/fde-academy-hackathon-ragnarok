@@ -1,0 +1,243 @@
+{
+  "schemaVersion": 1,
+  "ok": true,
+  "command": "finalize",
+  "status": "pass",
+  "type": "architecture",
+  "quality": "showcase",
+  "specification": {
+    "path": "/Users/ashadeepa/Documents/Projects/fde-academy-hackathon-ragnarok/docs/architecture/techstack/candidate.json",
+    "sha256": "fbfbd0df7f062d6893971cf3f2a61c861d253a32611ff3e647f47a87e6ce6888",
+    "bytes": 7041
+  },
+  "artifact": {
+    "path": "/Users/ashadeepa/Documents/Projects/fde-academy-hackathon-ragnarok/docs/architecture/techstack/techstack.html",
+    "sha256": "453f195311270006db1c2e9d533cd66487e0e663d1e3e855e4f91331db0e6e4c",
+    "bytes": 971849
+  },
+  "gates": {
+    "validate": "pass",
+    "deliver": "pass",
+    "check": "pass",
+    "browser-check": "pass"
+  },
+  "diagnostics": [],
+  "diagnosticSummary": {
+    "total": 0,
+    "shown": 0,
+    "truncated": false
+  },
+  "evidence": {
+    "receipt": "/Users/ashadeepa/Documents/Projects/fde-academy-hackathon-ragnarok/docs/architecture/techstack/review-4/techstack.finalize.json",
+    "summaryReceipt": "/Users/ashadeepa/Documents/Projects/fde-academy-hackathon-ragnarok/docs/architecture/techstack/review-4/techstack.finalize-summary.json",
+    "browserCheckReceipt": "/Users/ashadeepa/Documents/Projects/fde-academy-hackathon-ragnarok/docs/architecture/techstack/review-4/techstack.browser-check.json"
+  },
+  "update": {
+    "status": "current",
+    "installedVersion": "3.3.5",
+    "availableVersion": "3.3.5",
+    "releaseNotes": null,
+    "checkedAt": "2026-12-18T17:54:07.071Z",
+    "source": "cache",
+    "noticeRequired": false,
+    "noticeText": null
+  },
+  "visualReview": "not-requested",
+  "durationMs": 11638,
+  "browserCheck": {
+    "requested": true,
+    "ran": true
+  },
+  "visualReviewRecommendation": {
+    "action": "inspect-route-readability",
+    "signals": {
+      "resolvedCrossovers": 7,
+      "routesOverSuggestedBends": 1
+    },
+    "reason": "Automated gates passed, but crossings or detours still need perceptual review before claiming visual quality.",
+    "affectedRoutes": {
+      "crossings": [
+        {
+          "left": {
+            "id": "ui-api",
+            "from": "ui",
+            "to": "api",
+            "label": "JSON",
+            "collectionIndex": 1,
+            "artifactIndex": 2
+          },
+          "right": {
+            "id": "jevpy-jev",
+            "from": "jevpy",
+            "to": "jev",
+            "label": "judge",
+            "collectionIndex": 7,
+            "artifactIndex": 8
+          },
+          "point": [
+            424.95,
+            357
+          ]
+        },
+        {
+          "left": {
+            "id": "scorer-api",
+            "from": "scorer",
+            "to": "api",
+            "label": "POST /ask",
+            "collectionIndex": 2,
+            "artifactIndex": 3
+          },
+          "right": {
+            "id": "jevpy-jev",
+            "from": "jevpy",
+            "to": "jev",
+            "label": "judge",
+            "collectionIndex": 7,
+            "artifactIndex": 8
+          },
+          "point": [
+            441.05,
+            357
+          ]
+        },
+        {
+          "left": {
+            "id": "api-assistant",
+            "from": "api",
+            "to": "assistant",
+            "label": "/ask",
+            "collectionIndex": 3,
+            "artifactIndex": 4
+          },
+          "right": {
+            "id": "voice-sarvam",
+            "from": "voice",
+            "to": "sarvam",
+            "label": "HTTPS",
+            "collectionIndex": 5,
+            "artifactIndex": 6
+          },
+          "point": [
+            611.5,
+            662
+          ]
+        },
+        {
+          "left": {
+            "id": "voice-sarvam",
+            "from": "voice",
+            "to": "sarvam",
+            "label": "HTTPS",
+            "collectionIndex": 5,
+            "artifactIndex": 6
+          },
+          "right": {
+            "id": "assistant-genpy",
+            "from": "assistant",
+            "to": "genpy",
+            "label": "answer",
+            "collectionIndex": 17,
+            "artifactIndex": 18
+          },
+          "point": [
+            611.5,
+            690
+          ]
+        },
+        {
+          "left": {
+            "id": "assistant-bm25",
+            "from": "assistant",
+            "to": "bm25",
+            "label": "doc Q",
+            "collectionIndex": 9,
+            "artifactIndex": 10
+          },
+          "right": {
+            "id": "ingest-docs",
+            "from": "ingest",
+            "to": "docs",
+            "label": "read",
+            "collectionIndex": 11,
+            "artifactIndex": 12
+          },
+          "point": [
+            887.5,
+            974
+          ]
+        },
+        {
+          "left": {
+            "id": "assistant-bm25",
+            "from": "assistant",
+            "to": "bm25",
+            "label": "doc Q",
+            "collectionIndex": 9,
+            "artifactIndex": 10
+          },
+          "right": {
+            "id": "ingest-media",
+            "from": "ingest",
+            "to": "media",
+            "label": "text",
+            "collectionIndex": 12,
+            "artifactIndex": 13
+          },
+          "point": [
+            887.5,
+            825
+          ]
+        },
+        {
+          "left": {
+            "id": "rules-sqlite",
+            "from": "rules",
+            "to": "sqlite",
+            "label": "SELECT",
+            "collectionIndex": 10,
+            "artifactIndex": 11
+          },
+          "right": {
+            "id": "memory-redis",
+            "from": "memory",
+            "to": "redis",
+            "label": "REST",
+            "collectionIndex": 19,
+            "artifactIndex": 20
+          },
+          "point": [
+            1220,
+            676
+          ]
+        }
+      ],
+      "detours": [
+        {
+          "relationship": {
+            "id": "assistant-jevpy",
+            "from": "assistant",
+            "to": "jevpy",
+            "label": "open Qs",
+            "collectionIndex": 6,
+            "artifactIndex": 7
+          },
+          "bends": 3,
+          "stretch": 1
+        }
+      ],
+      "truncated": false
+    },
+    "hints": [
+      "assistant has 4 relationships facing its right side, which fits 3 ports: make that side at least 74px, or move some of those neighbours so they face another side of assistant.",
+      "ui → api crosses jevpy → jev: move the node of whichever is a branch, return, or second entrance to the other side of the main path, so that relationship runs through an empty corridor.",
+      "scorer → api crosses jevpy → jev: move the node of whichever is a branch, return, or second entrance to the other side of the main path, so that relationship runs through an empty corridor.",
+      "api → assistant crosses voice → sarvam: move the node of whichever is a branch, return, or second entrance to the other side of the main path, so that relationship runs through an empty corridor.",
+      "voice → sarvam crosses assistant → genpy: move the node of whichever is a branch, return, or second entrance to the other side of the main path, so that relationship runs through an empty corridor.",
+      "assistant → bm25 crosses ingest → docs: move the node of whichever is a branch, return, or second entrance to the other side of the main path, so that relationship runs through an empty corridor.",
+      "assistant → bm25 crosses ingest → media: move the node of whichever is a branch, return, or second entrance to the other side of the main path, so that relationship runs through an empty corridor.",
+      "rules → sqlite crosses memory → redis: move the node of whichever is a branch, return, or second entrance to the other side of the main path, so that relationship runs through an empty corridor."
+    ],
+    "repair": "Trace these relationships at the desktop viewport. For Architecture, use references/architecture-layout-repair.md: reflow a blocked main path or tangled connected scene, and repair an isolated defect locally only when the surrounding composition is accepted. Preserve all semantic content and user-fixed geometry. Rerun finalize once after the edit."
+  }
+}

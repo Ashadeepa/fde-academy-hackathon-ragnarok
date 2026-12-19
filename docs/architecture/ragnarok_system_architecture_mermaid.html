@@ -118,9 +118,9 @@ const src = `flowchart TB
   subgraph ONLINE["ONLINE · Cloud Run container · FastAPI /ask · /voice/stt · /voice/tts · /health"]
     API["POST /ask"]
     VO["voice.py<br/>Sarvam STT/TTS · spoken-ID normaliser"]
-    MEM["Conversation memory<br/>role+user+conversation · 2 h TTL<br/>carries claim · policy · garage · city · part · intent"]
+    MEM["Conversation memory<br/>role+user+conversation · 2 h TTL · falls back to in-process<br/>carries claim · policy · garage · city · part · intent"]
     RT{{"Jev judgment pass · only when needed<br/>clear routes skip Jev · 1 fan-out request · warm keep-alive<br/>intent · declines · rerank + yes/no per passage · 20 s cap"}}
-    PG["Policy guard<br/>RBAC · ownership · written authorisation<br/>SIU gate: managers only, SIU_PDF_PASSWORD"]
+    PG["Policy guard<br/>role verified against staff table · ownership · written authorisation<br/>same refusal for others' and non-existent claim IDs · bad costs flagged<br/>fraud flag + SIU gate: managers only, SIU_PDF_PASSWORD"]
     RULES["Rules engine<br/>payable C8 · approver · intimation · garages<br/>towing · labour · survey"]
     RET["Hybrid retrieval<br/>BM25 + Pinecone dense · RRF<br/>filters: status · version · source type"]
     SQL["SQL tool<br/>read-only SELECT templates · role filter"]
@@ -135,7 +135,7 @@ const src = `flowchart TB
     MC[("Media cache · committed<br/>scans · images · helpline audio · SHA-256")]
   end
   subgraph OFFLINE["INGEST · app/ingest.py"]
-    L1["Loaders<br/>pdftotext/pypdf · docx XML · openpyxl · chardet"]
+    L1["Loaders<br/>pdftotext or pypdf layout · docx XML · openpyxl · chardet<br/>startup self-check: rule tables parsed (/health rules_ok)"]
     CL["Clause splitter + metadata tagger"]
     Q["Quarantine<br/>_archive · DRAFT · other insurers · damaged"]
   end
@@ -145,6 +145,7 @@ const src = `flowchart TB
     JEV["TypeSafe Jev<br/>/v1/systemone"]
     PC[("Pinecone<br/>lanesure-clauses · llama-text-embed-v2")]
     SV["Sarvam AI<br/>Saaras v4 · Bulbul v4 Flash · glm5.3-flash LLM"]
+    RD[("Upstash Redis<br/>conversation memory · REST · TTL")]
   end
   U1 --> U3
   U2 --> API
@@ -152,6 +153,7 @@ const src = `flowchart TB
   U3 -.-> VO
   VO -.-> SV
   API --> MEM --> RT --> PG
+  MEM -.-> RD
   PG -- "decline" --> POST
   PG --> RULES
   PG --> RET

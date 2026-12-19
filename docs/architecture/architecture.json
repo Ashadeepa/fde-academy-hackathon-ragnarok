@@ -36,6 +36,10 @@
                   "nodes": []
                 },
                 {
+                  "label": "memory store: Upstash Redis (REST) when configured, so conversations survive restarts and any instance can serve any turn; falls back to in-process if Redis is down",
+                  "nodes": []
+                },
+                {
                   "label": "2  Jev judgment pass  (one System One request, questions in parallel)",
                   "nodes": [
                     {
@@ -70,7 +74,11 @@
                       "label": "3  Policy guard  (code, deterministic)",
                       "nodes": [
                         {
-                          "label": "RBAC: customer → own claims only · executive → masked contacts · manager → all",
+                          "label": "RBAC: customer → own claims only · executive → masked contacts · manager → all; the role in the request is checked against the staff table and lowered if the record does not give it",
+                          "nodes": []
+                        },
+                        {
+                          "label": "same refusal for others' and non-existent claim IDs (no ID probing) · missing or negative item costs flagged, no amount given · fraud flag: managers only",
                           "nodes": []
                         },
                         {
@@ -204,7 +212,7 @@
       "label": "OFFLINE  ·  app/ingest.py",
       "nodes": [
         {
-          "label": "Text loaders: pdftotext / pypdf · docx XML (tracked changes kept apart) · openpyxl formulas + hidden sheets · chardet CSV",
+          "label": "Text loaders: pdftotext / pypdf · docx XML (tracked changes kept apart) · openpyxl formulas + hidden sheets · chardet CSV · PDFs via pdftotext or pypdf layout fallback; startup self-check that rule tables parsed (/health rules_ok)",
           "nodes": []
         },
         {
@@ -242,6 +250,10 @@
         },
         {
           "label": "Pinecone  ·  index lanesure-clauses, integrated embedding llama-text-embed-v2",
+          "nodes": []
+        },
+        {
+          "label": "Upstash Redis  ·  conversation memory over REST, scoped keys, 2 h TTL, in-process fallback",
           "nodes": []
         },
         {

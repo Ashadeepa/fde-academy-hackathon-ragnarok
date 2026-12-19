@@ -27,8 +27,9 @@ flowchart LR
     M([Claims manager]) --> A
     UI["HTML UI /ui<br/>voice in and out"] --> A
     A["POST /ask"] --> X["Entity extraction<br/>+ conversation memory"]
+    X -.-> RD[("Upstash Redis<br/>memory, 2 h TTL")]
     X --> J{{"Jev judgment pass<br/>Choice: intent · Nouls: declines"}}
-    J --> G["Policy guard<br/>role · ownership · authorisation · SIU"]
+    J --> G["Policy guard<br/>role vs staff table · ownership · authorisation · SIU"]
     G -- decline --> P
     G --> R["Rules engine<br/>C8 payable · approver · intimation<br/>garages · towing · labour · survey"]
     G --> S["Read-only SQL<br/>fixed SELECTs, role filter first"]
