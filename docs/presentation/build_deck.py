@@ -153,7 +153,22 @@ slide('<div class="kicker">Read it like a skeptic</div><h2>Four traps <span clas
       '<div class="card"><h3 class="red">A missing tool</h3><p>Without poppler, tables lost their columns and every depreciation rate became 0%. Our tester caught it; we added a fallback and a startup check.</p></div></div>',
       "We read the data room like skeptics, and caught four traps. A scanned circular has a hidden text layer that says one lakh sixty thousand rupees. The image says one lakh. Trusting the text flips an approver, so we read scans from transcripts we checked. A README comment, an archive file and a surveyor's remark all tell an AI what to do. We treated every one as data. The archive's draft wording claims to be the master copy, but the manual says drafts have no effect. And on a machine without poppler, tables lost their columns and every depreciation rate became zero. Our tester caught it, and we added a fallback and a startup check.")
 
-# 7 ─ demo payable
+
+# 9 ─ testing and use-case verification
+slide('<div class="kicker">Testing and use-case verification</div><h2>A 109-case test catalogue <span class="gold">found bugs we had missed.</span></h2><div class="grid g2" style="gap:36px">'
+      '<div class="card"><h3 class="gold">What it covers</h3><ul>'
+      '<li><b>53</b> official scenario checks</li>'
+      '<li><b>56</b> critical cases: API, retrieval, database, calculations, security, ingestion, citations, conversation, deployment</li>'
+      '<li><b>46</b> of them run as code in eval/test_catalogue.py, with and without pdftotext</li></ul></div>'
+      '<div class="card"><h3 class="gold">What it found, now fixed</h3><ul>'
+      '<li>No poppler: tables lost their columns and claim CL-26-0004802 came out as <b class="red">₹42,000</b> instead of <b class="grn">₹35,970</b></li>'
+      '<li>Claim numbers could be probed</li>'
+      '<li>Roles came only from the request</li>'
+      '<li>A missing cost still produced an amount</li></ul></div></div>'
+      '<p class="lead" style="margin-top:34px;font-size:32px">Testing and use cases: <b class="gold">Divakaran Ramu</b></p>',
+      "Divakaran Ramu led testing and use case verification. He built a catalogue of one hundred and nine cases: the fifty three official scenarios plus fifty six critical cases across the API, retrieval, database, calculations, security, ingestion, citations, conversation and deployment. It found bugs we had missed. Without poppler, tables lost their columns and one claim came out at forty two thousand rupees instead of thirty five thousand nine hundred and seventy. Claim numbers could be probed, roles came only from the request, and a missing cost still produced an amount. All fixed, and forty six of the cases now run as code.")
+
+# 10 ─ demo payable
 slide('<div class="kicker">Live · payable amount</div><h2 style="margin-bottom:26px">₹35,970, <span class="gold">worked out in code.</span></h2><div class="grid g2" style="gap:50px">'
       + chat("payable", 330) +
       '<div><div class="who">Clause C8, in order</div><div class="wf">'
@@ -231,13 +246,19 @@ slide('<div class="kicker">Honest remarks</div><h2>Trade-offs and <span class="g
 
 # 13 ─ team
 slide('<div style="margin-top:150px"><div class="kicker">Thank you</div><h1 class="gold">Odin&rsquo;s Ledger</h1>'
-      '<p class="lead" style="margin-top:34px">Ashadeepa Debnath · Divakaran Ramu · Sajitha Sivan · Nisad Ghogre</p>'
+      '<p class="lead" style="margin-top:34px">Ashadeepa Debnath · Divakaran Ramu <span class="mut" style="font-size:26px">(testing and use cases)</span> · Sajitha Sivan · Nisad Ghogre</p>'
       f'<p class="lead" style="margin-top:56px">Try it live: <b class="grn">{URL}/ui</b></p>'
       '<p class="lead mut" style="font-size:30px;margin-top:20px">Code and docs: github.com/Ashadeepa/fde-academy-hackathon-ragnarok</p>'
       '<p class="lead" style="margin-top:50px;font-size:34px">Models judge. Code computes. Every answer cites.</p></div>',
       "Thank you. We are Odin's Ledger: Ashadeepa Debnath, Divakaran Ramu, Sajitha Sivan and Nisad Ghogre. The assistant is live on Cloud Run, and the code and documents are on GitHub. Models judge, code computes, and every answer cites its clause.")
 
 JS = "const h=(location.hash||'#1').slice(1);document.getElementById('s'+h).classList.add('on');"
+
+NAR[1] = ("This is how we built it. We read the pack and the data room first, and found three wording versions, circular chains, files that are not text, and instructions aimed at AI tools. Then the core, in code: the payable calculator, declines and database questions. Then the messy files, then retrieval depth with filters, Pinecone, Jev and checked LLM answers, then voice, the mobile page and memory. Our test catalogue found a real bug, we fixed it, deployed, and scored all one hundred and ten on the live URL. We used Claude Code for much of the code, and we checked what it wrote. For example, it first read a scan's hidden text, and we caught the wrong limit by comparing the image.")
+NAR[4] = ("Here is where everything lives. App ingest reads every file type and parses the rules from the documents. App rules is the calculator, approver logic, garages, towing and labour. App assistant is the pipeline: extract, judge, guard, compute, answer and mask. Jev, vectors and generate hold the judgments, Pinecone search and the checked LLM answer. Memory and voice hold conversation memory and speech. The eval folder has our own tests, and keys live in a git ignored environment file, never in the repository.")
+NAR[15] = ("A few honest remarks. Code computes every number, so answers are exact and auditable, but the wording is templated; an LLM words document answers, and code checks it. We parse rules from the documents at startup, so a new kind of circular needs a new parser. And a new scan waits for transcription. Weak today: recall at one is only about fifty to sixty percent, and Jev is slow on a cold start. With another week we would add live OCR checked against the image, a larger test set, cost monitoring and a review queue. For a real insurer: real sign in, access logs, and people approving every payout.")
+NAR[16] = ("Thank you. We are Odin's Ledger: Ashadeepa Debnath, Divakaran Ramu on testing and use cases, Sajitha Sivan and Nisad Ghogre. The assistant is live on Cloud Run, and the code is on GitHub. Models judge, code computes, and every answer cites its clause.")
+
 TOTAL = len(S)
 S = [x.replace("@@TOTAL@@", str(TOTAL)) for x in S]
 open(os.path.join(D, "slides.html"), "w", encoding="utf-8").write(
