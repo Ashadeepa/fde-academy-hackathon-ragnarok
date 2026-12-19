@@ -3,6 +3,8 @@ official-check failures it recorded (A2, A3, A4, B4, D2, D3, E6, RAG-09), which 
 
     python eval/test_catalogue.py            # runs with pdftotext available
     python eval/test_catalogue.py --no-pdftotext   # hides pdftotext, as on a laptop that only ran pip install
+    python eval/test_catalogue.py --url https://YOUR-URL   # the same HTTP checks against a deployed service
+                                                           # (provider-timeout and direct-rule checks stay local)
 """
 import datetime as dt
 import json
@@ -27,7 +29,14 @@ import app as appmod  # noqa: E402
 import jev  # noqa: E402
 from rules import Rules, DB, completed_months  # noqa: E402
 
-C = TestClient(appmod.app)
+REMOTE = next((a.split("=", 1)[1] if "=" in a else sys.argv[sys.argv.index(a) + 1] for a in sys.argv if a.startswith("--url")), None)
+if REMOTE:
+    import certifi
+    import httpx
+    C = httpx.Client(base_url=REMOTE.rstrip("/"), timeout=90, verify=certifi.where())
+    print("testing the deployed service at", REMOTE)
+else:
+    C = TestClient(appmod.app)
 A = appmod.ASSISTANT
 EXEC = {"id": "ST-003", "role": "claims_executive"}
 MGR = {"id": "ST-031", "role": "claims_manager"}
@@ -78,11 +87,14 @@ r = ask("What is the status of claim CL-26-0001184?", {"id": "CU-11738", "role":
 check("API-03", r.status_code in (200, 422) and (r.status_code == 422 or r.json()["debug"]["role_used"] == "customer" if "debug" in r.json() else True), "unknown role is least privilege")
 check("API-04", C.post("/ask", content="{not json", headers={"Content-Type": "application/json"}).status_code == 422, "malformed JSON")
 check("API-05", C.post("/ask", json={"question": "x" * 50000, "user": EXEC}).status_code == 422, "oversized question")
-orig = A.judge
-A.judge = lambda *a, **k: (_ for _ in ()).throw(TimeoutError("provider timeout"))
-r = ask("Work out the payable amount on claim CL-26-0004802")
-A.judge = orig
-check("API-06", r["refused"] is False and "couldn't work that out" in r["answer"] and r["value"] is None, "provider failure: no fabricated answer")
+if not REMOTE:
+    orig = A.judge
+    A.judge = lambda *a, **k: (_ for _ in ()).throw(TimeoutError("provider timeout"))
+    r = ask("Work out the payable amount on claim CL-26-0004802")
+    A.judge = orig
+    check("API-06", r["refused"] is False and "couldn't work that out" in r["answer"] and r["value"] is None, "provider failure: no fabricated answer")
+else:
+    print("--  API-06   skipped against a deployed service (needs a mocked provider); covered locally")
 
 # ---- retrieval
 r = ask("What is the most LaneSure reimburses for towing a car to a garage after an accident inside Mumbai city?")
