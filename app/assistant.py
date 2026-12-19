@@ -18,7 +18,7 @@ from vectors import VectorSearch
 from ingest import KB, TODAY, all_dates, cities_in, parse_date, KNOWN_CITIES
 from rules import DB, Rules, completed_months, d, fmt_date, fmt_inr
 
-CLAIM_RE = re.compile(r"\bCL-?\s?(\d{2})-?(\d{7})\b", re.I)
+CLAIM_RE = re.compile(r"\bCL[-\s]?(\d{2})[-\s]?((?:\d[-\s]?){6}\d)(?!\d)", re.I)  # tolerates CL-26-000-2747 and spoken groupings
 POLICY_RE = re.compile(r"\bLS-PC-(\d{2})-(\d{6})\b", re.I)
 GARAGE_RE = re.compile(r"\bG-\d{3}\b", re.I)
 MONEY_Q = re.compile(r"(?:₹|\bRs\.?|\bINR)\s*([\d,]+)", re.I)
@@ -192,7 +192,7 @@ class Assistant:
     # ---------------------------------------------- entities and memory
 
     def extract(self, q: str) -> dict:
-        claims = [f"CL-{a}-{b}" for a, b in CLAIM_RE.findall(q)]
+        claims = ["CL-" + a + "-" + re.sub(r"\D", "", b) for a, b in CLAIM_RE.findall(q)]
         dates = all_dates(q)
         s = q.lower()
         if re.search(r"\b(today|now|currently|current|this week)\b", s) and not dates:

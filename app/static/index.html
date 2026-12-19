@@ -400,8 +400,9 @@ async function startSarvam() {
     // Sarvam rejects the browser's streamed WebM/MP4 with a 502, so send 16 kHz mono WAV instead.
     try { fd.append("file", await toWav(raw), "question.wav"); }
     catch (e) { fd.append("file", raw, "question.webm"); }
+    fd.append("mode", "translate");  // the assistant works in English: Tamil, Hindi etc. come back translated, English is unchanged
     try {
-      const r = await fetch("/voice/stt", { method: "POST", body: fd });
+      const r = await fetch("/voice/stt",{ method: "POST", body: fd });
       const j = await r.json();
       micState("idle");
       if (j.transcript) ask(j.transcript);
