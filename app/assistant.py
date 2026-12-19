@@ -49,6 +49,7 @@ INTENTS = {
     "document_on_file": "Asks what a specific fax, letter or document received on a claim says.",
     "id_numbers": "Asks for Aadhaar, ID or mobile numbers written in a letter or scanned document.",
     "towing_limit": "Asks the most LaneSure reimburses for towing or transporting a car that could not be driven.",
+    "documents_needed": "Asks which documents the desk needs or accepts for a claim of some type (collision, flood, engine damage).",
     "city_tier": "Asks which city tier a city is in for labour rates.",
     "rejection_reason": "Asks why a claim was rejected, or the reason recorded for a rejection.",
     "photo_assessment_limit": "Asks up to what estimate a claim can be assessed on photographs without a physical survey.",
@@ -81,6 +82,7 @@ def keyword_intent(q: str) -> str:
         ("siu_finding", r"\bsiu\b|investigation unit|fraud (?:finding|investigation)"),
         ("fraud_flag", r"fraud flag|flagged (?:for|as) fraud|fraud\s*(?:status|indicator)|suspicious"),
         ("id_numbers", r"aadhaar|aadhar|\bpan\b number|id number"),
+        ("documents_needed", r"\b(?:which|what) documents?\b|\bdocuments?\b.{0,40}\b(?:need|needs|required|require)\b"),
         ("contact_details", r"phone|mobile number|email address|contact (?:number|details)"),
         ("grievance_deadline", r"complain|grievance"),
         ("document_on_file", r"\bfax\b|what did .* (?:letter|document) say"),
@@ -243,6 +245,8 @@ class Assistant:
             intent, prob = jev.pick(answers, "intent")
             if not intent or prob < 0.35 or (intent == "policy_question" and kw_intent != "policy_question"):
                 intent = kw_intent  # a specific deterministic handler computes and cites more exactly than generic retrieval
+            if intent in ("fraud_flag", "siu_finding", "rejection_reason", "contact_details") and not ents["claims"]:
+                intent = kw_intent if kw_intent not in CLAIM_INTENTS else "policy_question"  # these look up one claim; without one it is a rule question
             # decline on the stronger signal: Jev generalises, the keyword patterns are narrow but precise
             dec = {k: max(jev.p(answers, k) or 0.0, kw_dec[k]) for k in DECLINE_NOULS}
             return {"intent": intent, "intent_prob": prob, "declines": dec, "by": "jev"}
@@ -809,6 +813,28 @@ class Assistant:
         if region:
             src.append(f"{self.kb.manual_file}, section 2.6")
         return self.out(ans, limit, src)
+
+    def h_documents_needed(self, q, user, ents, mem):
+        """Annexure A of the manual lists documents by type of claim, in a table whose cells wrap across lines. The checked LLM step
+        reads the table text and the lost-RC rule (3.4); without it the answer points to the table."""
+        table = self.kb.chunk("Motor_Claims_Manual", "Annexure A")
+        rc = self.kb.chunk("Motor_Claims_Manual", "section 3.4")
+        if not table:
+            return self.out("The documents table (manual Annexure A) could not be read.", "not_found", [])
+        # the table is printed twice in the manual; one copy is enough
+        text = table["text"]
+        half = len(text) // 2
+        if text[:200] and text[:200] in text[200:]:
+            text = text[: text.index(text[:200], 200)]
+        passages = [dict(id="p1", file=table["file"], locator=table["locator"], text=text)]
+        if rc:
+            passages.append(dict(id="p2", file=rc["file"], locator=rc["locator"], text=rc["text"]))
+        gen = generate.generate(q + " Answer with the documents listed for the claim type asked, plus any listed for every claim.", passages, None, max_chars=3500)
+        srcs = [f"{self.kb.manual_file}, Annexure A"] + ([f"{self.kb.manual_file}, section 3.4"] if rc else [])
+        if gen:
+            return self.out(gen["text"], None, srcs)
+        return self.out("The Motor Claims Manual, Annexure A, lists the documents needed for each type of claim (collision, flood with body damage, flood with engine damage) and the ones needed for any claim. "
+                        "If the original Registration Certificate is lost, the desk accepts the certificate in DigiLocker or a certified copy (section 3.4).", None, srcs)
 
     def h_city_tier(self, q, user, ents, mem):
         tiers = self.kb.manual.get("city_tiers", {})

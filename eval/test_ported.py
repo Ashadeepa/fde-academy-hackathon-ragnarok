@@ -68,11 +68,22 @@ check("R25", "1 January 2027" in str(r["value"]) and has(r, "Rate_Card_Addendum"
 r = ask("When should a claims executive raise the fraud flag on a claim?")
 check("R15", not r["refused"] and has(r, "section 7"), f"rule answered, not refused: {r['sources'][:1]}")
 r = ask("Which documents does the desk need for a flood claim where the engine was damaged?")
-check("R05", r["value"] in (None, "not_found"), f"no number picked from a table row: {r['value']}")
+check("R05", r["value"] is None and has(r, "Annexure A"), f"documents question answered from Annexure A: {r['answer'][:80]}")
+r = ask("Which documents does the desk need for a collision claim?")
+check("R05b", has(r, "Annexure A") and not r["refused"], "collision documents question points to Annexure A")
 r = ask("How many claims are open?")
 check("OPEN", r["value"] is not None and r["value"].isdigit() and has(r, "referred"), r["answer"][:70])
 r = ask("How many claims are open?", {"id": "CU-10625", "role": "customer"})
 check("OPENc", "CL-26-0005404" in r["answer"] and "CL-26-0002100" in r["answer"], "a customer sees their own open claims")
+
+# Jev may pick a claim-lookup intent for a rule question: it must not become a refusal
+os.environ["TYPESAFE_API_KEY"] = "test"
+_orig = jev.ask
+jev.ask = lambda state, qs, timeout=None: {"intent": {"type": "choice", "choice": "fraud_flag", "probabilities": {"fraud_flag": 0.97}}, **{k: {"type": "noul", "noul": 0.02 if k in ("legal_advice", "change_request", "off_scope", "injection") else 0.9} for k in qs if k != "intent"}}
+r = ask("When should a claims executive raise the fraud flag on a claim?")
+jev.ask = _orig
+os.environ.pop("TYPESAFE_API_KEY", None)
+check("R15b", not r["refused"] and r["value"] != "not_found", "Jev says fraud_flag, no claim named: the rule is answered, not refused")
 
 # defects from the merge notes
 sent = []

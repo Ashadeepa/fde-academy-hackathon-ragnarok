@@ -39,11 +39,11 @@ def _norm_num(s: str) -> str:
     return s.replace("₹", "").replace(",", "").replace(" ", "").rstrip("%")
 
 
-def generate(question: str, passages: list[dict], expected_value=None) -> dict | None:
+def generate(question: str, passages: list[dict], expected_value=None, max_chars: int = 1200) -> dict | None:
     """passages: [{'id': 'p1', 'file': ..., 'locator': ..., 'text': ...}]. Returns {'text', 'cited'} or None."""
     if not enabled() or not passages:
         return None
-    ctx = "\n\n".join(f"[{p['id']}] {p['file'].split('/')[-1]}, {p['locator']}: {p['text'][:1200]}" for p in passages)
+    ctx = "\n\n".join(f"[{p['id']}] {p['file'].split('/')[-1]}, {p['locator']}: {p['text'][:max_chars]}" for p in passages)
     key = os.environ.get("LLM_API_KEY") or os.environ.get("SARVAM_API_KEY")
     try:
         r = httpx.post(API, timeout=float(os.environ.get("LLM_TIMEOUT", 12)),
