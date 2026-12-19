@@ -329,6 +329,10 @@ class Assistant:
             res = handler(q, user, ents, mem)
 
         res = self.post_guard(res, role)
+        generated = res.pop("_gen", False)
+        # how the answer was made, for the X-Answer-Path header: refusal, deterministic (code from the records and
+        # rules), retrieval (a clause quoted), or retrieval+llm (a checked LLM answer from retrieved clauses)
+        res["_path"] = "refusal" if res["refused"] else ("retrieval+llm" if generated else "retrieval" if intent == "policy_question" else "deterministic")
         self.memory.remember(mem, q, intent, ents, res)
         res["debug"] = {"role_used": role, "role_claimed": claimed, "intent": intent, "judged_by": j["by"], "intent_prob": j["intent_prob"], "carried": carried + (["intent"] if ents.get("_carry_intent") else []),
                         "declines": {k: round(v, 3) for k, v in dec.items()}}
@@ -1059,18 +1063,22 @@ class Assistant:
         lead = {"yes": "Yes.", "no": "No."}.get(value, "")
         quote = top["text"][:500]
         ans = f"{lead} {top['file'].split('/')[-1]}, {top['locator']}: \"{quote}\"".strip()
+        generated = False
         # augmentation: an LLM writes the answer from the top clauses; code checks it, else the quote above stands
         support = [top] + [c for c in cands[1:4] if c.get("p", 0) >= (0.5 if a else 0.6) and c["doc_type"] not in ("faq", "brochure")][:2]
         gen = generate.generate(q, [dict(id=f"p{i + 1}", file=c["file"], locator=c["locator"], text=c["text"]) for i, c in enumerate(support)], value)
         if gen:
             ans = gen["text"]
+            generated = True
             cited = [support[int(x[1:]) - 1] for x in gen["cited"]]
             sources = list(dict.fromkeys(sources + [f"{c['file']}, {c['locator']}" for c in cited]))
         conflict = [c for c in cands[1:4] if c["doc_type"] in ("faq", "brochure")]
         if re.search(r"\bfaq|brochure|website\b", q, re.I):
             ans += " The FAQ and brochure simplify the wording and are out of date in places; the policy wording prevails (clause A3, manual 2.1)."
             sources.append(f"{self.rules.wfile(v)}, clause A3")
-        return self.out(ans, value, sources)
+        out = self.out(ans, value, sources)
+        out["_gen"] = generated
+        return out
 
     def _extract_value(self, q, chunk, p_yes=None):
         text = chunk["text"]

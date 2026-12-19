@@ -294,7 +294,7 @@ function render(el, res) {
   el.appendChild(document.createTextNode(res.answer));
   const meta = document.createElement("div"); meta.className = "meta";
   if (res.value !== null && res.value !== undefined) meta.appendChild(chip("value", "Answer: " + res.value));
-  if (res.debug) meta.appendChild(chip("jev", res.debug.intent + (String(res.debug.judged_by).startsWith("jev") ? " · Jev" : " · rules")));
+  if (res.path) meta.appendChild(chip("jev", res.path + (res.intent ? " · " + res.intent : "")));
   if (meta.childNodes.length) el.appendChild(meta);
   if (res.sources?.length) {
     const d = document.createElement("details"); d.className = "src";
@@ -314,9 +314,11 @@ async function ask(question) {
   $("send").disabled = true;
   const pending = typing();
   try {
-    const r = await fetch("/ask?debug=true", { method: "POST", headers: { "Content-Type": "application/json" },
+    const r = await fetch("/ask", { method: "POST", headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ question, user: user(), conversation_id: conversationId }) });
     const res = await r.json();
+    res.path = r.headers.get("X-Answer-Path");
+    res.intent = r.headers.get("X-Answer-Intent");
     render(pending, res);
     speak(res.answer);
   } catch (e) {
@@ -415,7 +417,7 @@ $("mic").addEventListener("click", async () => {
 // ---------- service status ----------
 fetch("/health").then((r) => r.json()).then((h) => {
   VOICE = h.voice || "browser";
-  $("health").textContent = `${h.chunks} clause chunks · wordings v${h.wordings.join(", v")} · ${h.circulars} circulars · Jev ${h.jev.enabled ? "on (" + h.jev.model + ")" : "off: rules only"} · voice: ${VOICE === "sarvam" ? "Sarvam" : "browser"}`;
+  $("health").textContent = `${h.chunks} clause chunks · Jev ${h.jev.enabled ? "on" : "off: rules only"} · Pinecone ${h.pinecone && h.pinecone.ready ? "ready" : (h.pinecone && h.pinecone.enabled ? "indexing" : "off")} · memory: ${h.memory ? h.memory.backend : "in-process"} · voice: ${VOICE === "sarvam" ? "Sarvam" : "browser"}`;
 }).catch(() => { $("health").textContent = "The service is not reachable."; });
 </script>
 </body>

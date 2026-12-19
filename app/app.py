@@ -62,12 +62,15 @@ class Ask(BaseModel):
 
 
 @app.post("/ask")
-def ask(req: Ask, debug: bool = False):
+def ask(req: Ask, response: Response, debug: bool = False):
     try:
         res = ASSISTANT.ask(req.question, req.user.model_dump(), req.conversation_id)
     except Exception as e:  # never send a stack trace or partial private data back
         print(f"/ask error: {type(e).__name__}: {e}")
         res = {"answer": "Sorry, I couldn't work that out. Please rephrase, or give the claim or policy number.", "value": None, "sources": [], "refused": False}
+    path = res.pop("_path", "error")
+    response.headers["X-Answer-Path"] = path  # how the answer was made, without exposing debug fields
+    response.headers["X-Answer-Intent"] = str(res.get("debug", {}).get("intent", ""))
     if not debug:
         res.pop("debug", None)
     return res
@@ -109,7 +112,7 @@ def voice_tts(req: Speak):
 def health():
     kb = ASSISTANT.kb
     return {"ok": True, "chunks": len(kb.chunks), "wordings": sorted(kb.wordings), "circulars": len(kb.circulars),
-            "unreadable": sorted(kb.unreadable), "jev": jev.status(), "voice": "sarvam" if voice.enabled() else "browser", "memory": ASSISTANT.memory.status(), "rules_ok": not _PROBLEMS, "rule_problems": _PROBLEMS}
+            "unreadable": sorted(kb.unreadable), "jev": jev.status(), "voice": "sarvam" if voice.enabled() else "browser", "memory": ASSISTANT.memory.status(), "pinecone": ASSISTANT.vectors.status(), "rules_ok": not _PROBLEMS, "rule_problems": _PROBLEMS}
 
 
 @app.get("/ui")
