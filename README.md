@@ -8,7 +8,7 @@ An assistant for LaneSure's own-damage claims desk. Customers, claims executives
 |---|---|
 | Live assistant | [https://fde-academy-hackathon-ragnarok-71906693212.asia-south1.run.app/ui](https://fde-academy-hackathon-ragnarok-71906693212.asia-south1.run.app/ui) to try it with voice, [/docs](https://fde-academy-hackathon-ragnarok-71906693212.asia-south1.run.app/docs) for the API, `POST https://fde-academy-hackathon-ragnarok-71906693212.asia-south1.run.app/ask` |
 | Video walkthrough | [link, 8 to 10 minutes] |
-| Team | [name and GitHub handle] |
+| Team | **Odin's Ledger**: [Ashadeepa](https://github.com/Ashadeepa) (see [TEAM.md](TEAM.md)) |
 
 ## What it does
 
