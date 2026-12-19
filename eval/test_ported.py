@@ -85,6 +85,17 @@ jev.ask = _orig
 os.environ.pop("TYPESAFE_API_KEY", None)
 check("R15b", not r["refused"] and r["value"] != "not_found", "Jev says fraud_flag, no claim named: the rule is answered, not refused")
 
+
+# small talk gets a friendly reply, not "no rule found"
+for q, tag in (("hi", "hi"), ("Hello!", "hello"), ("hey there", "hey"), ("Namaste", "namaste"), ("good morning", "morning"), ("hi, how are you?", "how are you"),
+               ("thanks", "thanks"), ("thank you so much", "thank you"), ("bye", "bye"), ("what can you do?", "help"), ("help", "help2")):
+    r = ask(q, {"id": "CU-10625", "role": "customer"})
+    check("TALK-" + tag, not r["refused"] and r["value"] != "not_found" and "won't guess" not in r["answer"] and not r["sources"], r["answer"][:60])
+r = ask("hi")
+check("TALKb", "claim" in r["answer"].lower() and "CL-26-0004802" in r["answer"], "staff greeting shows an example")
+r = ask("hi, what is the status of claim CL-26-0001184?")
+check("TALKc", r["value"] == "settled", "a greeting followed by a question is still answered")
+
 # defects from the merge notes
 sent = []
 orig = jev.ask

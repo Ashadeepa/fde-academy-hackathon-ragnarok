@@ -69,6 +69,12 @@ DECLINE_NOULS = {
 }
 
 
+# small talk: greetings, thanks, goodbyes and "what can you do" get a friendly reply, with no lookup and no model call
+GREETING = re.compile(r"^\s*(?:hi+|hello+|hey+|hiya|namaste|namaskar|good\s+(?:morning|afternoon|evening)|greetings)\b[\s,!.]*(?:there|team|assistant|bot|ji|sir|madam)?[\s,!.]*(?:how are you(?: doing)?)?[\s!.?]*$", re.I)
+THANKS = re.compile(r"^\s*(?:(?:ok(?:ay)?|great|cool|perfect)[\s,]*)?(?:thanks|thank you|thx|shukriya|dhanyavad)\b[\s!.,a-z]{0,25}$", re.I)
+BYE = re.compile(r"^\s*(?:bye|goodbye|see you|good night|take care)\b[\s!.]*$", re.I)
+HELP = re.compile(r"^\s*(?:help|what can you do|how can you help(?: me)?|who are you|what do you do|what are you)\b[\s?!.]*$|^\s*(?:can|could) you help(?: me)?[\s?!.]*$", re.I)
+
 # questions that are always about one claim: with no claim number, they mean the claim the conversation is about
 CLAIM_INTENTS = {"claim_status", "payable_amount", "approval_authority", "contact_details", "survey_remarks", "odometer_reading",
                  "referral_needed", "physical_survey_needed", "loss_time", "intimation_on_time", "grievance_deadline",
@@ -301,11 +307,31 @@ class Assistant:
             role = "customer"
         return {"id": uid, "role": role}
 
+    def smalltalk(self, q: str, role: str) -> str | None:
+        if GREETING.match(q):
+            hello = "Namaste! " if re.match(r"\s*namas", q, re.I) else "Hello! "
+        elif THANKS.match(q):
+            return "You're welcome. Ask me anything else about LaneSure policies and claims."
+        elif BYE.match(q):
+            return "Goodbye. Come back any time you have a question about a policy or a claim."
+        elif HELP.match(q):
+            hello = ""
+        else:
+            return None
+        who = ("Ask me about your own policies and claims, for example: What is the status of my claim?" if role == "customer"
+               else "Ask me about any claim or policy, for example: Work out the payable amount on claim CL-26-0004802.")
+        return (f"{hello}I'm the LaneSure claims desk assistant. I answer questions about motor policies and claims from LaneSure's documents and records, "
+                f"work out payable amounts, and name the clause behind every answer. {who} I can't approve or change a claim, or give legal advice.")
+
     def ask(self, question: str, user: dict, conversation_id: str | None) -> dict:
         q = (question or "").strip()
         claimed = user.get("role")
         user = self.trusted_user(user)
         role = user["role"]
+        talk = self.smalltalk(q, role)
+        if talk:
+            return {"answer": talk, "value": None, "sources": [], "refused": False, "_path": "smalltalk",
+                    "debug": {"role_used": role, "role_claimed": claimed, "intent": "smalltalk", "judged_by": "rules", "intent_prob": None, "carried": [], "declines": {}}}
         mem = self.memory.get(user, conversation_id)
         ents = self.extract(q)
         own_topic = keyword_intent(q) != "policy_question"
