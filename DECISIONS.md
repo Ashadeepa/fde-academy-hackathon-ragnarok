@@ -40,3 +40,20 @@
 - **Chosen because:** On 20 labelled questions, recall@5 went from 70% (raw BM25) to 80% (status filter) to 100% (version and source-type filters plus section headings on chunks). Most errors were wrong-document errors, not wrong-wording errors, so filters beat embeddings here.
 - **Trade-off:** No semantic matching beyond a small synonym list when Jev is off. Hinglish and loose paraphrase depend on the specific handlers or on Jev.
 - **Revisit when:** Questions in other languages or loose paraphrase show recall drops in `eval/retrieval_recall.py`.
+
+## Decision 5: Conversation memory in Upstash Redis, with an in-process fallback
+- **Context:** Cloud Run can start several instances, and a follow-up ("And how much will it pay?") has to find the claim from the previous turn on whichever instance serves it. In-process memory also vanishes on a restart.
+- **Options:**
+  1. In-process memory and a single instance.
+  2. Sticky sessions.
+  3. Redis.
+- **Chosen because:** Upstash is free, speaks plain HTTPS (no extra library, no VPC), and a conversation survived a server restart and was read by a different instance in our tests. Keys are scoped by role, user and conversation, and expire after 2 hours.
+- **Trade-off:** One more external service. If Redis is down, memory falls back to in-process for 30 seconds at a time, so a follow-up may lose its context on another instance, but nothing fails.
+- **Revisit when:** Redis latency shows up in the answer time (it adds one round trip per turn), or conversations need to live longer than 2 hours.
+
+## Decision 6: Learn from a second build instead of defending ours
+- **Context:** A teammate built a separate version. Rather than pick one, we ran his 25 questions through ours and read his notes on what the safe design is.
+- **Options:** keep ours as is; switch to his code; port his ideas into ours.
+- **Chosen because:** switching would mean a rewrite of what was already deployed and scoring 110 of 110. His questions exposed 10 real gaps and his notes named four shared defects; fixing them lifted his questions from 15 of 25 to 23 of 25 on the live service with the official score unchanged.
+- **Trade-off:** We did not take his strict input allowlist (it would reject valid questions with curly apostrophes or accented letters) or his masking of managers' contact details (the API contract says managers see them in full).
+- **Revisit when:** The judges' unseen questions show a class we still miss. `eval/test_ported.py` is where the next one goes.

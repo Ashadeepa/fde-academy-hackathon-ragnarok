@@ -66,3 +66,37 @@ Fixes, all in `eval/test_catalogue.py` (46 checks, passing with and without `pdf
 | Oversized or empty question (API-05) | Rejected with 422 (`MAX_QUESTION_CHARS`, default 2000) |
 
 Also covered: malformed JSON, provider failure, SQL-like input, write attempts, completed-month and wording-version boundaries, the exact 75% total-loss boundary, and 30 parallel requests with no context mixing. Docker build and restart (NFR-03, NFR-04) are checked manually at deployment.
+
+## 7. Gaps found by comparing with a teammate's build, and the live rerun
+
+A teammate built a separate version of this assistant. His 25 own questions (each naming the deciding clause) exposed gaps in ours, and his merge notes listed four defects that we shared. Fixes are in `eval/test_ported.py` (36 checks, passing with and without `pdftotext`).
+
+| Gap | Fix |
+|---|---|
+| "Up to what amount can a Claims Executive approve…" with no claim number (3 questions) | General approval-limit answer from SOP 5, varied by the circulars and regional memos for the region, cause and date |
+| City tier for labour rates | Parsed from Annexure E of the manual |
+| Why a claim was rejected | Read from `claims.rejection_reason`, behind the access check |
+| Grievance days, Aadhaar display rule, rate-addendum start date | Answered from the grievance policy, manual 9.4 with endorsement E-08, and the addendum |
+| Open claims | Counts by status for staff, the customer's own open claims for customers |
+| Documents needed for a claim type | Read from Annexure A through the checked LLM step |
+| Fraud-flag rule question was refused (a regression) | A claim-lookup intent without a claim number is treated as a rule question |
+
+Defects from his merge notes, fixed in ours: surveyor remarks now reach Jev only after the access check; a customer's wording-version lookup ignores other customers' policies; bulletins and emails are no longer rule sources for customers; the Jev cache is limited to 500 entries.
+
+| Measure | Before | After |
+|---|---|---|
+| His 25 questions: answer cites his deciding file (live service) | 15 of 25 | **23 of 25** (the other two are database answers, so they cite no file) |
+| Official scenarios, live service | 110 of 110 | 110 of 110 |
+
+## 8. Final run on the live service (19 December 2026, Cloud Run revision 00006)
+
+Four runs in parallel, each against `https://fde-academy-hackathon-ragnarok-71906693212.asia-south1.run.app`:
+
+| Run | Result |
+|---|---|
+| Official 53 questions | **110 of 110** points |
+| Critical checks (`eval/test_catalogue.py --url`) | 47 passed, 0 failed (provider-timeout check runs locally) |
+| Own 53 questions | 53 of 53 |
+| Voice round trip, memory across calls, small talk, input limits, role tampering, `X-Answer-Path` header | all pass |
+
+Latency: median 237 ms when run alone; 2.2 s median while four runs hit the service at once. Every answer finished well inside the 60-second limit.

@@ -101,7 +101,7 @@ The details are in [EVALUATION.md](EVALUATION.md), the product brief in [PRD.md]
 
 ## Built with
 
-TypeSafe Jev (System One API) for judgments · Sarvam AI Saaras v4 and Bulbul v4 Flash for voice and audio transcription · FastAPI, uvicorn · pypdf, cryptography, pdftotext · openpyxl · rank-bm25 · httpx · SQLite (read-only) · browser Web Speech API as the voice fallback · Archify for the architecture diagram · Claude Code as the AI coding tool · [cloud you deployed on].
+TypeSafe Jev (System One API) for judgments · Sarvam AI Saaras v4 and Bulbul v4 Flash for voice and audio transcription · FastAPI, uvicorn · pypdf, cryptography, pdftotext · openpyxl · rank-bm25 · httpx · SQLite (read-only) · browser Web Speech API as the voice fallback · Archify for the architecture diagram · Pinecone (vector search) · Upstash Redis (conversation memory) · Google Cloud Run, Cloud Build and Artifact Registry for deployment · Claude Code as the AI coding tool.
 
 ---
 
