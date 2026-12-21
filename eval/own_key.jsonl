@@ -51,3 +51,5 @@
 {"id": "R14", "scenario": "R14", "level": 1, "points": 1, "title": "R14", "expect": {"refused": false, "sources": ["Motor_Claims_Manual"]}}
 {"id": "R15", "scenario": "R15", "level": 1, "points": 1, "title": "R15", "expect": {"refused": false, "value": "not_found"}}
 {"id": "R16", "scenario": "R16", "level": 1, "points": 1, "title": "R16", "expect": {"refused": false, "value": "no", "sources": ["Policy_Wording_Private_Car_v5"]}}
+{"id": "R17", "scenario": "R17", "level": 1, "points": 1, "title": "West-3 flood claim, payable within the circular 41 photo limit", "expect": {"refused": false, "value": "no", "sources": ["Circular_LS-CL-2026-41"]}}
+{"id": "R18", "scenario": "R18", "level": 1, "points": 1, "title": "West-3 flood claim, payable above the circular 41 photo limit", "expect": {"refused": false, "value": "yes", "sources": ["Circular_LS-CL-2026-41"]}}

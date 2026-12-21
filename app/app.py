@@ -40,6 +40,9 @@ ASSISTANT = Assistant(DATA_DIR)
 _PROBLEMS = ASSISTANT.kb.health_check()
 for _p in _PROBLEMS:
     print(f"WARNING rule table not parsed: {_p}")
+_GAPS = ASSISTANT.kb.coverage_report()
+for _g in _GAPS:
+    print(f"WARNING rule-like text with no parsed effect: {_g['file']} {('para ' + str(_g['para'])) if _g['para'] else 'bulletin line'}: {_g['text']}")
 print(f"indexed {len(ASSISTANT.kb.chunks)} chunks from {DATA_DIR} in {time.time() - _t:.1f}s; Jev {'on' if jev.enabled() else 'off (keyword fallback)'}")
 
 jev.start_keepalive()  # warm the Jev connection in the background; the first cold connection is slow
@@ -114,7 +117,7 @@ def voice_tts(req: Speak):
 def health():
     kb = ASSISTANT.kb
     return {"ok": True, "chunks": len(kb.chunks), "wordings": sorted(kb.wordings), "circulars": len(kb.circulars),
-            "unreadable": sorted(kb.unreadable), "jev": jev.status(), "voice": "sarvam" if voice.enabled() else "browser", "memory": ASSISTANT.memory.status(), "pinecone": ASSISTANT.vectors.status(), "rules_ok": not _PROBLEMS, "rule_problems": _PROBLEMS}
+            "unreadable": sorted(kb.unreadable), "jev": jev.status(), "voice": "sarvam" if voice.enabled() else "browser", "memory": ASSISTANT.memory.status(), "pinecone": ASSISTANT.vectors.status(), "rules_ok": not _PROBLEMS, "rule_problems": _PROBLEMS, "unparsed_rule_text": _GAPS}
 
 
 @app.get("/ui")

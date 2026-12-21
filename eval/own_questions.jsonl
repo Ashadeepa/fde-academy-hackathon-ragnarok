@@ -51,3 +51,5 @@
 {"id": "R14", "scenario": "R14", "question": "Is a learner's licence valid for a claim?", "user": {"id": "ST-003", "role": "claims_executive"}, "conversation_id": null}
 {"id": "R15", "scenario": "R15", "question": "What is LaneSure's cover limit for a stolen laptop inside the car?", "user": {"id": "ST-003", "role": "claims_executive"}, "conversation_id": null}
 {"id": "R16", "scenario": "R16", "question": "Does a late intimation by itself reduce the amount payable?", "user": {"id": "ST-003", "role": "claims_executive"}, "conversation_id": null}
+{"id": "R17", "scenario": "R17", "question": "Does claim CL-26-0003235 need a physical survey?", "user": {"id": "ST-003", "role": "claims_executive"}, "conversation_id": null}
+{"id": "R18", "scenario": "R18", "question": "Does claim CL-26-0004818 need a physical survey?", "user": {"id": "ST-003", "role": "claims_executive"}, "conversation_id": null}

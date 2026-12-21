@@ -627,6 +627,17 @@ class Assistant:
                                 f"The estimate of {fmt_inr(c['estimate_amount'])} does not change that.",
                                 "yes", [f"{self.kb.manual_file}, section 4.7", f"{self.kb.manual_file}, section 1.16", m["path"]])
         cls = "collision" if c["cause"] == "collision" else "flood"
+        ps = self.rules.photo_settlement(claim_no, TODAY)
+        if ps:  # relief circular for this region and loss window: judged on the payable amount, not the estimate
+            amt = self.rules.payable(claim_no).get("amount")
+            if amt is not None:
+                ref = f"circular {ps['circular']['number']}, paragraph {ps['para']}"
+                if amt <= ps["limit"]:
+                    return self.out(f"No. Claim {claim_no} is a {c['loss_city']} flood loss in the relief window, and its assessed payable amount of {fmt_inr(amt)} is within {fmt_inr(ps['limit'])}, "
+                                    f"so it may be settled on photographs without a physical survey ({ref}). Night-time and high-use cases still need a survey.",
+                                    "no", [ps["source"], "database: claims, claim_items"])
+                return self.out(f"Yes. Claim {claim_no} is in the relief window, but its assessed payable amount of {fmt_inr(amt)} is above the {fmt_inr(ps['limit'])} that {ref} allows on photographs, so it needs a physical survey.",
+                                "yes", [ps["source"], "database: claims, claim_items"])
         pl = self.rules.photo_limit(cls, TODAY)
         need = c["estimate_amount"] > pl["limit"] if cls == "collision" else True
         if need:
