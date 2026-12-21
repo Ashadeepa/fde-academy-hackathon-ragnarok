@@ -13,6 +13,15 @@ import time
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path[:0] = [os.path.join(ROOT, "app"), os.path.join(ROOT, "tools")]
 
+# Read app/.env like app/app.py does, so the eval runs with the same keys as the server (for example SIU_PDF_PASSWORD).
+# A variable already set in the environment wins.
+_ENV = os.path.join(ROOT, "app", ".env")
+if os.path.exists(_ENV):
+    for _line in open(_ENV, encoding="utf-8-sig"):
+        _key, _eq, _val = _line.strip().partition("=")
+        if _eq and not _key.startswith("#") and _val.strip():
+            os.environ.setdefault(_key.strip(), _val.strip())
+
 from assistant import Assistant  # noqa: E402
 from score import check  # noqa: E402
 

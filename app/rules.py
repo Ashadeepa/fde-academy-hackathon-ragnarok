@@ -355,6 +355,27 @@ class Rules:
 
     # ------------------------------------------------ photo-assessment limit (SOP 4 + circular chain)
 
+    def photo_settlement(self, claim_no: str, on: dt.date) -> dict | None:
+        """A relief circular can let a flood claim in its region be settled on photographs when the assessed
+        payable amount (not the garage estimate) is within a limit, e.g. LS/CL/2026/41 paragraph 3."""
+        c = self.claim(claim_no)
+        if not c or not c["cause"].startswith("flood"):
+            return None
+        loss = d(c["loss_date"])
+        for circ in sorted(self.kb.circulars, key=lambda x: x["date"] or dt.date.min, reverse=True):
+            for e in circ["effects"]:
+                if e["kind"] != "photo_settle_payable":
+                    continue
+                if circ["cities"] and c["loss_city"] not in circ["cities"]:
+                    continue
+                if e["loss_from"] and not (e["loss_from"] <= loss <= e["loss_to"]):
+                    continue
+                if not self.kb.circular_in_force(circ, on):
+                    continue
+                return {"circular": circ, "limit": e["limit"], "para": e["para"],
+                        "source": f"{circ['file']}, paragraph {e['para']}"}
+        return None
+
     def photo_limit(self, claim_class: str, on: dt.date) -> dict:
         limit = self.kb.sop.get("photo_limit")
         src = [f"{self.kb.sop_file}, section 4"]

@@ -275,6 +275,10 @@ def material_groups(label: str) -> list[str]:
     return out
 
 
+RULEISH_RE = re.compile(r"up to|limit|approv|withdrawn|lapse|with effect|effective|treated as|no longer|"
+                        r"increase|reduc|waive|suspend|cease|revis", re.I)
+
+
 def parse_circular(text: str, name: str) -> dict:
     flat = re.sub(r"\s+", " ", text)
     c = {"file": name, "text": flat}
@@ -314,6 +318,12 @@ def parse_circular(text: str, name: str) -> dict:
             effects.append({"kind": "photo_limit", "limit": money(m.group(1)), "para": n,
                             "claim_class": "collision" if "collision" in p else "any",
                             "from": parse_date(eff.group(0)) if eff else c["date"]})
+        m = re.search(r"assessed payable amount is up to " + MONEY_RE + r"[^.]*?settled on photographs", p)
+        if m:  # judged on the payable amount, not the garage estimate, and scoped by paragraph 1 (cities, loss window)
+            period = re.search(r"between " + DATE_RE + " and " + DATE_RE, c["paragraphs"].get(1, ""))
+            effects.append({"kind": "photo_settle_payable", "limit": money(m.group(1)), "para": n,
+                            "loss_from": all_dates(period.group(0))[0] if period else None,
+                            "loss_to": all_dates(period.group(0))[1] if period else None})
         m = re.search(r"(?:Circular )?(LS/CL/\d{4}/\d+)[^.]*? is withdrawn with effect from " + DATE_RE, p)
         if m:
             effects.append({"kind": "withdraws", "target": m.group(1), "from": parse_date(p[m.start(2) - 3:]), "para": n})
@@ -321,6 +331,14 @@ def parse_circular(text: str, name: str) -> dict:
         if m:
             effects.append({"kind": "lapses", "on": parse_date(m.group(0)), "para": n})
     c["effects"] = effects
+    # Coverage: a paragraph that reads like a rule change (money or a date, plus rule wording) but produced no
+    # structured effect is indexed for retrieval only. KB.coverage_report() lists these so they are never silent.
+    c["coverage"] = []
+    for n, p in c["paragraphs"].items():
+        if n == 1:  # scope paragraph: read by the effect parsers above
+            continue
+        ruleish = bool(RULEISH_RE.search(p)) and bool(re.search(MONEY_RE + "|" + DATE_RE, p))
+        c["coverage"].append({"para": n, "parsed": any(e["para"] == n for e in effects), "ruleish": ruleish})
     return c
 
 
@@ -424,8 +442,9 @@ def sop_sections(text: str) -> list[tuple[str, str]]:
     return out
 
 
-def parse_bulletin_events(path: str, text: str) -> list[dict]:
+def parse_bulletin_events(path: str, text: str, unparsed: list | None = None) -> list[dict]:
     name = os.path.basename(path)
+    unparsed = unparsed if unparsed is not None else []
     events = []
     for line in text.splitlines():
         line = line.strip("- ").strip()
@@ -438,6 +457,9 @@ def parse_bulletin_events(path: str, text: str) -> list[dict]:
         if m:
             kind = "suspended" if "suspended" in m.group(6) else "cashless"
             events.append({"garage": m.group(4), "name": m.group(5), "kind": kind, "date": parse_date(line), "file": name, "line": line})
+            continue
+        if re.search(r"\bG-\d+\b", line):  # names a garage but matched neither pattern: indexed, not applied
+            unparsed.append({"file": name, "line": line})
     return events
 
 
@@ -519,6 +541,7 @@ class KB:
         self.grievance = {}
         self.garage_register = {"garages": {}, "as_of": None}
         self.garage_events: list[dict] = []
+        self.unparsed_bulletin_lines: list[dict] = []
         self.labour = None
         self.labour_file = None
         self.rate_addendum = None
@@ -639,7 +662,8 @@ class KB:
         elif ext == ".md":
             text = open(path, encoding="utf-8-sig", errors="replace").read()
             if "bulletin" in low:
-                self.garage_events += parse_bulletin_events(path, text)
+                # quarantined bulletins (drafts, archive) report no gaps: they are never applied as rules anyway
+                self.garage_events += parse_bulletin_events(path, text, None if quarantine else self.unparsed_bulletin_lines)
                 d = re.search(r"(\d{4}-\d{2}-\d{2})", name)
                 for line in text.splitlines():
                     if line.strip().startswith("- "):
@@ -761,6 +785,21 @@ class KB:
         if not self.garage_register.get("garages"):
             problems.append("network garage register not parsed")
         return problems
+
+    def coverage_report(self) -> list[dict]:
+        """Rule-like text that was indexed for retrieval but produced no structured effect. These are the
+        silent misses of Decision 2: a changed data room with new wording could change a rule we do not apply."""
+        gaps = []
+        for c in self.circulars:
+            if c.get("date") is None and not c["paragraphs"]:
+                continue
+            for cv in c.get("coverage", []):
+                if cv["ruleish"] and not cv["parsed"]:
+                    gaps.append({"file": c["file"], "circular": c["number"], "para": cv["para"],
+                                 "text": c["paragraphs"][cv["para"]][:160]})
+        for u in self.unparsed_bulletin_lines:
+            gaps.append({"file": u["file"], "circular": None, "para": None, "text": u["line"][:160]})
+        return gaps
 
     # ------------------------------------------------ lookups used by the rules engine
 
