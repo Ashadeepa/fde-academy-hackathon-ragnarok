@@ -13,6 +13,8 @@ from rank_bm25 import BM25Okapi
 
 import generate
 import jev
+import tracing
+from tracing import traced
 from memory import ConversationMemory
 from vectors import VectorSearch
 from ingest import KB, TODAY, all_dates, cities_in, parse_date, KNOWN_CITIES
@@ -160,6 +162,7 @@ class Assistant:
         self.bm25 = BM25Okapi([self._tok(c["file"].split("/")[-1] + " " + c["locator"] + " " + c["text"]) for c in self.idx_chunks])
         self.vectors = VectorSearch(self.idx_chunks)  # Pinecone dense search, fused with BM25 when ready
 
+    @traced("retrieve", run_type="retriever", inputs=tracing.retrieve_in, outputs=tracing.retrieve_out)
     def retrieve(self, q: str, version: int | None, k: int = 8, include_status=("in_force",), allow_records: bool = False) -> list[dict]:
         toks = self._tok(q)
         toks += [s for t in toks for s in self.SYN.get(t, [])]
@@ -191,6 +194,7 @@ class Assistant:
 
     # ---------------------------------------------- entities and memory
 
+    @traced("extract", outputs=tracing.extract_out)
     def extract(self, q: str) -> dict:
         claims = ["CL-" + a + "-" + re.sub(r"\D", "", b) for a, b in CLAIM_RE.findall(q)]
         dates = all_dates(q)
@@ -208,6 +212,7 @@ class Assistant:
 
     # ---------------------------------------------- judgment pass (one Jev request)
 
+    @traced("judge", inputs=tracing.judge_in, outputs=tracing.judge_out)
     def judge(self, q: str, role: str, ents: dict, history: dict, user: dict) -> dict:
         """One Jev request per question (speculative fan-out): the intent, the decline checks, and, before we know
         whether they will be needed, a relevance and a yes/no reading of each retrieved clause, plus the
@@ -323,6 +328,7 @@ class Assistant:
         return (f"{hello}I'm the LaneSure claims desk assistant. I answer questions about motor policies and claims from LaneSure's documents and records, "
                 f"work out payable amounts, and name the clause behind every answer. {who} I can't approve or change a claim, or give legal advice.")
 
+    @traced("ask", inputs=tracing.ask_in, outputs=tracing.ask_out)
     def ask(self, question: str, user: dict, conversation_id: str | None) -> dict:
         q = (question or "").strip()
         claimed = user.get("role")
@@ -361,8 +367,7 @@ class Assistant:
         elif dec["off_scope"] > 0.8:
             res = self.decline("That is outside what the claims desk can help with. I can answer questions about LaneSure motor policies and claims.", [])
         else:
-            handler = getattr(self, "h_" + intent, None) or self.h_policy_question
-            res = handler(q, user, ents, mem)
+            res = self.run_handler(intent, q, user, ents, mem)
 
         res = self.post_guard(res, role)
         generated = res.pop("_gen", False)
@@ -373,6 +378,11 @@ class Assistant:
         res["debug"] = {"role_used": role, "role_claimed": claimed, "intent": intent, "judged_by": j["by"], "intent_prob": j["intent_prob"], "carried": carried + (["intent"] if ents.get("_carry_intent") else []),
                         "declines": {k: round(v, 3) for k, v in dec.items()}}
         return res
+
+    @traced("handler", inputs=lambda a: {"intent": a.get("intent")}, outputs=tracing.handler_out)
+    def run_handler(self, intent, q, user, ents, mem):
+        handler = getattr(self, "h_" + intent, None) or self.h_policy_question
+        return handler(q, user, ents, mem)
 
     # ---------------------------------------------- composer helpers
 

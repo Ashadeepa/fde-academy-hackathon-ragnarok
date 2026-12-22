@@ -7,3 +7,4 @@ openpyxl
 httpx
 python-multipart
 pinecone>=10.1.0
+langsmith>=0.18
