@@ -17,6 +17,8 @@ import re
 
 import httpx
 
+import tracing
+
 API = os.environ.get("LLM_API_URL", "https://api.sarvam.ai/v2/chat/completions")
 
 SYSTEM = """You are the LaneSure claims desk assistant. Answer the question using ONLY the numbered passages.
@@ -39,6 +41,7 @@ def _norm_num(s: str) -> str:
     return s.replace("₹", "").replace(",", "").replace(" ", "").rstrip("%")
 
 
+@tracing.traced("generate", run_type="llm", inputs=tracing.generate_in, outputs=tracing.generate_out)
 def generate(question: str, passages: list[dict], expected_value=None, max_chars: int = 1200) -> dict | None:
     """passages: [{'id': 'p1', 'file': ..., 'locator': ..., 'text': ...}]. Returns {'text', 'cited'} or None."""
     if not enabled() or not passages:
