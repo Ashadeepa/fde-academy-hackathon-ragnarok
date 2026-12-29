@@ -6,10 +6,25 @@ An assistant for LaneSure's own-damage claims desk. Customers, claims executives
 
 | | |
 |---|---|
-| Live assistant | [https://fde-academy-hackathon-ragnarok-71906693212.asia-south1.run.app/ui](https://fde-academy-hackathon-ragnarok-71906693212.asia-south1.run.app/ui) to try it with voice, [/docs](https://fde-academy-hackathon-ragnarok-71906693212.asia-south1.run.app/docs) for the API, `POST https://fde-academy-hackathon-ragnarok-71906693212.asia-south1.run.app/ask` |
+| Live assistant | [https://fde-academy-hackathon-ragnarok-71906693212.asia-south1.run.app/ui](https://fde-academy-hackathon-ragnarok-71906693212.asia-south1.run.app/ui) to try it with voice (now with sign-in, see [Since the submission](#since-the-submission)), [/docs](https://fde-academy-hackathon-ragnarok-71906693212.asia-south1.run.app/docs) for the API, `POST https://fde-academy-hackathon-ragnarok-71906693212.asia-south1.run.app/ask` |
 | Video walkthrough | [Watch the 9 min 52 s walkthrough](https://drive.google.com/file/d/1kUtufsP6N0WXVNt1vIsJUHQM2Np1Fg2T/view) |
 | Presentation (Google Slides) | [Open the 18-slide deck](https://docs.google.com/presentation/d/1jHFmklK6ysczQoTa6Z9v4MguV15LLqhUrosv6Q96v-I/view) |
 | Team | **Odin's Ledger**: Ashadeepa Debnath ([@Ashadeepa](https://github.com/Ashadeepa)), Divakaran Ramu, Sajitha Sivan, Nisad Ghogre (see [TEAM.md](TEAM.md)) |
+| Result | Shortlisted for the final 15 of 41 entries, presented live |
+
+## Since the submission
+
+The hackathon was judged on the version submitted on 19 December 2026 (commit [`9416e8e`](https://github.com/Ashadeepa/fde-academy-hackathon-ragnarok/commit/9416e8e) and earlier). Everything below was added afterwards, partly in response to the panel's feedback that the demo and UI needed to catch up with the idea. The live link above now serves this version.
+
+| Date | Improvement | Pull request |
+|---|---|---|
+| 29 Dec 2026 | **Sign-in.** ID and password, salted PBKDF2 hashes only, signed sessions, lockout after repeated failures. Roles always come from the staff and customer tables. `/ask` still accepts the user in the body for the official scorer unless `AUTH_REQUIRED=true`. 23 checks in `eval/test_auth.py`. | [#4](https://github.com/Ashadeepa/fde-academy-hackathon-ragnarok/pull/4) |
+| 29 Dec 2026 | **Manager KPI view.** For claims managers only: payouts 815 / 815 and approvers 815 / 815 recomputed from the database, claims reported on time, claims by stage and month, who approved, money and time, this service's answer paths and latency, and the test suite's results with dates. | [#4](https://github.com/Ashadeepa/fde-academy-hackathon-ragnarok/pull/4) |
+| 29 Dec 2026 | **A UI built around one demo flow.** A guided demo (payout computed in code, a follow-up from memory, a survey rule, two refusals), a "How this answer was made" panel showing each answer's six pipeline steps, answers that lead with the value and its source, and light and dark themes. | [#3](https://github.com/Ashadeepa/fde-academy-hackathon-ragnarok/pull/3) |
+| 22 Dec 2026 | **Observability.** LangSmith tracing of every `/ask` (extract, judge, retrieve, handler, generate), metadata only: no question, answer or clause text leaves the service. API keys moved to Google Secret Manager. | [#2](https://github.com/Ashadeepa/fde-academy-hackathon-ragnarok/pull/2) |
+| 21 Dec 2026 | **Rule coverage report.** Startup and `/health` list rule-like text that no parser turned into a rule. It found a missed rule: circular LS/CL/2026/41 paragraph 3 (flood claims up to a payable amount may be settled on photographs), now applied. | [#1](https://github.com/Ashadeepa/fde-academy-hackathon-ragnarok/pull/1) |
+
+**Trying the live UI.** The UI now asks for a staff or customer ID and password. Demo accounts are not published here; ask the team for one. The API at `/ask` is unchanged, so the official runner and scorer still work as before. The service now scales to zero when idle, so the first request after a quiet spell takes a few seconds.
 
 ## What it does
 
@@ -82,6 +97,7 @@ flowchart LR
 ```bash
 pip install -r app/requirements.txt
 cp app/.env.example app/.env        # then paste TYPESAFE_API_KEY and SARVAM_API_KEY (optionally SIU_PDF_PASSWORD)
+python tools/set_password.py --demo ST-003 ST-031 CU-11971   # sign-in accounts for the UI; passwords go to app/demo_logins.local.md
 python app/app.py                   # serves http://localhost:8000/ask and http://localhost:8000/ui
 ```
 
@@ -91,10 +107,11 @@ python app/app.py                   # serves http://localhost:8000/ask and http:
 
 | Test | Result |
 |---|---|
-| RAGnarök scenarios, from [SCORECARD.md](SCORECARD.md) | **110 of 110** checked against the live URL, plus voice (D9) in the video |
+| RAGnarök scenarios, from [SCORECARD.md](SCORECARD.md) | **110 of 110** checked against the live URL, plus voice (D9) in the video; still 110 of 110 on the current version (29 Dec 2026) |
 | Payable calculator vs approved amounts in the database | **815 of 815** to the rupee |
 | Approver role vs the recorded approver | **815 of 815** |
-| Own questions in `eval/` (other claims, new wording) | **53 of 53** |
+| Own questions in `eval/` (other claims, new wording) | **55 of 55** (53 at submission; 2 added for the circular 41 rule) |
+| Sign-in and access checks, `eval/test_auth.py` (added after the submission) | **23 of 23** |
 | Deciding clause in the top 5 (20 labelled questions) | **100%**, from 70% with raw BM25 |
 | Same, on 10 reworded questions | **50%** with Pinecone hybrid, from 20% with BM25 and filters |
 
@@ -102,7 +119,7 @@ The details are in [EVALUATION.md](EVALUATION.md), the product brief in [PRD.md]
 
 ## Built with
 
-TypeSafe Jev (System One API) for judgments · Sarvam AI Saaras v4 and Bulbul v4 Flash for voice and audio transcription · FastAPI, uvicorn · pypdf, cryptography, pdftotext · openpyxl · rank-bm25 · httpx · SQLite (read-only) · browser Web Speech API as the voice fallback · Archify for the architecture diagram · Pinecone (vector search) · Upstash Redis (conversation memory) · Google Cloud Run, Cloud Build and Artifact Registry for deployment · Claude Code as the AI coding tool.
+TypeSafe Jev (System One API) for judgments · Sarvam AI Saaras v4 and Bulbul v4 Flash for voice and audio transcription · FastAPI, uvicorn · pypdf, cryptography, pdftotext · openpyxl · rank-bm25 · httpx · SQLite (read-only) · browser Web Speech API as the voice fallback · Archify for the architecture diagram · Pinecone (vector search) · Upstash Redis (conversation memory) · Google Cloud Run, Cloud Build and Artifact Registry for deployment · Google Secret Manager for keys and sign-in secrets · LangSmith for tracing · Claude Code as the AI coding tool.
 
 ---
 
