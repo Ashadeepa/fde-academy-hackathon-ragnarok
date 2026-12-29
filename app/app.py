@@ -26,11 +26,13 @@ if os.path.exists(_ENV):
         if _eq and not _key.startswith("#") and _val.strip():
             os.environ.setdefault(_key.strip(), _val.strip())
 
-from fastapi import FastAPI, File, Form, HTTPException, UploadFile  # noqa: E402
+from fastapi import FastAPI, File, Form, Header, HTTPException, UploadFile  # noqa: E402
 from fastapi.responses import FileResponse, RedirectResponse, Response  # noqa: E402
 from pydantic import BaseModel, Field  # noqa: E402
 
+import auth  # noqa: E402
 import jev  # noqa: E402
+import kpi  # noqa: E402
 import voice  # noqa: E402
 from assistant import Assistant  # noqa: E402
 
@@ -46,6 +48,8 @@ for _g in _GAPS:
 print(f"indexed {len(ASSISTANT.kb.chunks)} chunks from {DATA_DIR} in {time.time() - _t:.1f}s; Jev {'on' if jev.enabled() else 'off (keyword fallback)'}")
 
 jev.start_keepalive()  # warm the Jev connection in the background; the first cold connection is slow
+print(f"sign-in: {len(auth.load_users())} accounts; sessions {'signed with AUTH_SECRET' if not auth.EPHEMERAL_SECRET else 'end on restart (no AUTH_SECRET)'}; "
+      f"/ask {'requires sign-in' if auth.REQUIRED else 'also accepts the user in the body (scorer)'}")
 
 app = FastAPI(title="LaneSure claims assistant · Odin's Ledger",
               description="Ask about LaneSure motor policies and claims. Jev judges, code computes. "
@@ -66,16 +70,57 @@ class Ask(BaseModel):
     conversation_id: str | None = None
 
 
+def signed_in(authorization: str | None) -> dict | None:
+    """The signed-in user's profile from the database, or None without a token. A bad token is a 401."""
+    token = auth.bearer(authorization)
+    if token is None:
+        return None
+    uid = auth.subject(token)
+    who = auth.profile(ASSISTANT.db, uid) if uid else None
+    if not who:
+        raise HTTPException(401, "Your session has ended. Please sign in again.")
+    return who
+
+
+class Login(BaseModel):
+    id: str = Field(min_length=1, max_length=40)
+    password: str = Field(min_length=1, max_length=200)
+
+
+@app.post("/auth/login")
+def login(req: Login):
+    ok, reason = auth.verify_login(req.id, req.password)
+    who = auth.profile(ASSISTANT.db, req.id.strip().upper()) if ok else None
+    if not who:
+        raise HTTPException(401, reason or "Wrong ID or password.")
+    token, exp = auth.issue(who["id"])
+    return {"token": token, "expires": exp, "user": who}
+
+
+@app.get("/auth/me")
+def me(authorization: str | None = Header(None)):
+    who = signed_in(authorization)
+    if not who:
+        raise HTTPException(401, "Not signed in.")
+    return who
+
+
 @app.post("/ask")
-def ask(req: Ask, response: Response, debug: bool = False):
+def ask(req: Ask, response: Response, debug: bool = False, authorization: str | None = Header(None)):
+    t0 = time.perf_counter()
+    who = signed_in(authorization)
+    if who is None and auth.REQUIRED:
+        raise HTTPException(401, "Please sign in.")
+    user = {"id": who["id"], "role": who["role"]} if who else req.user.model_dump()  # a session beats the body
     try:
-        res = ASSISTANT.ask(req.question, req.user.model_dump(), req.conversation_id)
+        res = ASSISTANT.ask(req.question, user, req.conversation_id)
     except Exception as e:  # never send a stack trace or partial private data back
         print(f"/ask error: {type(e).__name__}: {e}")
         res = {"answer": "Sorry, I couldn't work that out. Please rephrase, or give the claim or policy number.", "value": None, "sources": [], "refused": False}
     path = res.pop("_path", "error")
     response.headers["X-Answer-Path"] = path  # how the answer was made, without exposing debug fields
     response.headers["X-Answer-Intent"] = str(res.get("debug", {}).get("intent", ""))
+    kpi.LIVE.record(path, str(res.get("debug", {}).get("intent", "")), (time.perf_counter() - t0) * 1000)
     if not debug:
         res.pop("debug", None)
     return res
@@ -118,6 +163,17 @@ def health():
     kb = ASSISTANT.kb
     return {"ok": True, "chunks": len(kb.chunks), "wordings": sorted(kb.wordings), "circulars": len(kb.circulars),
             "unreadable": sorted(kb.unreadable), "jev": jev.status(), "voice": "sarvam" if voice.enabled() else "browser", "memory": ASSISTANT.memory.status(), "pinecone": ASSISTANT.vectors.status(), "rules_ok": not _PROBLEMS, "rule_problems": _PROBLEMS, "unparsed_rule_text": _GAPS}
+
+
+@app.get("/kpi")
+def kpi_report(authorization: str | None = Header(None)):
+    """Manager KPI view: needs a signed-in claims manager or Head of Claims. Aggregates only."""
+    who = signed_in(authorization)
+    if not who:
+        raise HTTPException(401, "Please sign in.")
+    if who["role"] != "claims_manager":
+        raise HTTPException(403, "The KPI view is for claims managers.")
+    return kpi.report(ASSISTANT.rules, ASSISTANT.db)
 
 
 @app.get("/ui")
