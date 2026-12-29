@@ -25,3 +25,7 @@ app/media_cache.local.json
 # Presentation build output (large)
 docs/presentation/video/
 docs/presentation/audio/
+
+# Sign-in accounts (password hashes) and demo passwords
+app/users.local.json
+app/demo_logins.local.md

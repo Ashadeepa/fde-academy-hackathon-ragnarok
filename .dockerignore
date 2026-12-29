@@ -9,3 +9,5 @@ hackathon
 docs
 eval
 node_modules
+**/users.local.json
+**/demo_logins.local.md
