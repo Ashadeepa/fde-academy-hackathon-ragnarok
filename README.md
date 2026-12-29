@@ -9,7 +9,7 @@ Built by team **Odin's Ledger** at the FDE Academy Hackathon RAGnarök (Goa, 18 
 | | |
 |---|---|
 | **Try it** | [Live app](https://fde-academy-hackathon-ragnarok-71906693212.asia-south1.run.app/ui) (sign-in required, ask the team for a demo account) · [API docs](https://fde-academy-hackathon-ragnarok-71906693212.asia-south1.run.app/docs) |
-| **Video** | [Video link](https://drive.google.com/file/d/1kUtufsP6N0WXVNt1vIsJUHQM2Np1Fg2T/view) |
+| **Video** | [Video link](https://drive.google.com/file/d/14bSXP0sCBXbWlrRfGSgz8iT48Cq4SX1m/view) · [Hackathon walkthrough](https://drive.google.com/file/d/1kUtufsP6N0WXVNt1vIsJUHQM2Np1Fg2T/view) |
 | **Slides** | [Deck link](https://docs.google.com/presentation/d/1jHFmklK6ysczQoTa6Z9v4MguV15LLqhUrosv6Q96v-I/view) |
 | **Team** | [TEAM.md](TEAM.md) |
 
